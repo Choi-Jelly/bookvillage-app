@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='3425332843';if(!V)return;
+(()=>{const V='4077245237';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -163,6 +163,7 @@ button,input,select{border-color:color-mix(in srgb,var(--sub) 38%,transparent);b
 <label>상태<select id="status"><option>읽는 중</option><option>완독</option><option>읽고 싶음</option><option>중단</option></select></label>
 <div class="two"><label>시작한 날<input id="start" type="date"></label><label>끝낸 날<input id="end" type="date"></label></div>
 <div class="two"><label>읽은 쪽<input id="page" type="number" min="0" inputmode="numeric"></label><label>전체 쪽<input id="pages" type="number" min="1" inputmode="numeric"></label></div>
+<label id="rebox" hidden>읽은 횟수<input id="renum" type="number" min="1" max="99" inputmode="numeric"></label>
 <label>표지 사진 (선택)<input id="photo" type="file" accept="image/*"></label>
 <label>별점 (선택)</label><div id="starbox"></div>
 <textarea id="memo" rows="3" maxlength="5000" aria-label="감상" placeholder="감상 (길게 써도 돼요, 선택)"></textarea>
@@ -262,7 +263,7 @@ button,input,select{border-color:color-mix(in srgb,var(--sub) 38%,transparent);b
 <script src="people.js?v=1428200043"></script>
 <script src="stories.js?v=1183120897"></script>
 <script src="comics.js?v=759730438"></script>
-<script src="wall.js?v=2701342230"></script>
+<script src="wall.js?v=1571054340"></script>
 <script>
 // 일반 웹 주소(깃허브 페이지)에서 열렸는지. Claude 안이나 스마트폰 앱에서는 false입니다
 const WEB=!window.claude&&!window.BOOKAPP;
@@ -2015,7 +2016,7 @@ function readWhen(b){const a=b.start||'',z=b.end||b.date||'',f=(d,y)=>DATE.test(
 // 건물을 누르면 뜨는 책 카드: 책 정보, 감상, 큰 단추 하나, 나머지는 글자 단추. 비어 있는 정보는 칸도 만들지 않습니다
 function showBook(b){sel=null;const st=b.status||'완독',inn=room===b;if(b.anon){card('친구가 읽은 책',[`${b.genre}, ${st}`],[]);cardB=b;return}
 card(b.title,[],[]);cardB=b;const btn=(t,fn,c)=>{const q=el('button',t,c);q.onclick=fn;return q},more=el('nav','','more');
-if(!visit){if(inn)more.append(btn(`인테리어: ${ROOMS[roomOf(b)].n}`,()=>{b.rm=(roomOf(b)+1)%ROOMS.length;store();redraw();showBook(b)}));more.append(btn('기록 수정',()=>edit(b)));if(st==='완독')more.append(btn('다시 읽었어요',()=>{reread(b);showBook(b)}));if(!inn)more.append(btn('건물 바꾸기',()=>houseColors(b)))}
+if(!visit){if(inn)more.append(btn(`인테리어: ${ROOMS[roomOf(b)].n}`,()=>{b.rm=(roomOf(b)+1)%ROOMS.length;store();redraw();showBook(b)}));more.append(btn('기록 수정',()=>edit(b)));if(!inn)more.append(btn('건물 바꾸기',()=>houseColors(b)))}
 if(inn&&wallUp){$('card').replaceChildren(more);$('card').hidden=visit;return}
 const pg=+b.page||0,all=+b.pages||0,box=el('div','','book'),txt=el('div',''),add=(t,c)=>{if(t)txt.append(el('small',t,c))};
 txt.append(el('b',b.title));add(b.author);add(starText(b.star),'st');add([st,+b.re>1?`${b.re}번 읽음`:'',all?st==='완독'||!pg?`${all}쪽`:`${pg} / ${all}쪽`:''].filter(Boolean).join(' · '));add(readWhen(b));
@@ -2276,8 +2277,8 @@ let guideAt=0;
 function guide(i){guideAt=i;const [t,x,a]=GUIDE[i];$('gt').textContent=t;$('gl').replaceChildren(...a.map(s=>el('li',s)));$('gn').textContent=`${i+1} / ${GUIDE.length}`;$('gprev').disabled=!i;$('gnext').textContent=i===GUIDE.length-1?'시작하기':'다음';$('gview').hidden=!R;drawFigure($('gview'),{h:undefined,p:'없음',...x});if(!$('guide').open)$('guide').showModal();$('gt').focus()}
 function endGuide(go){cfg.help=1;keep();$('guide').close();if(go&&!books.length)tab('기록하기')}
 $('gprev').onclick=()=>guide(guideAt-1);$('gnext').onclick=()=>guideAt===GUIDE.length-1?endGuide(true):guide(guideAt+1);$('gskip').onclick=()=>endGuide();$('guide').oncancel=()=>{cfg.help=1;keep()};$('helpb').onclick=()=>guide(0);
-function clear(){editing=null;$('editbar').hidden=true;$('delb').hidden=true;$('delb').textContent='기록 삭제';F.forEach(k=>$(k).value='');$('genre').value=pick;$('status').value='읽는 중';$('start').value=today();$('photo').value='';cover='';$('save').textContent='기록 저장';setStar(0)}
-function edit(b){stopFind();say('');$('found').replaceChildren();clear();editing=b;$('editbar').hidden=false;$('editbar').firstChild.textContent=`『${b.title}』 기록을 고치는 중`;$('delb').hidden=false;$('manual').open=true;F.forEach(k=>$(k).value=b[k]??'');$('status').value=b.status||'완독';$('end').value=b.end||b.date||'';setStar(b.star);$('save').textContent='수정 저장';$('msg').textContent='';tab('기록하기');scrollTo(0,0)}
+function clear(){editing=null;$('editbar').hidden=true;$('rebox').hidden=true;$('renum').value='';$('delb').hidden=true;$('delb').textContent='기록 삭제';F.forEach(k=>$(k).value='');$('genre').value=pick;$('status').value='읽는 중';$('start').value=today();$('photo').value='';cover='';$('save').textContent='기록 저장';setStar(0)}
+function edit(b){stopFind();say('');$('found').replaceChildren();clear();editing=b;$('editbar').hidden=false;$('editbar').firstChild.textContent=`『${b.title}』 기록을 고치는 중`;$('delb').hidden=false;$('manual').open=true;F.forEach(k=>$(k).value=b[k]??'');$('status').value=b.status||'완독';$('end').value=b.end||b.date||'';setStar(b.star);$('rebox').hidden=!(+b.re>1);$('renum').value=b.re||'';$('save').textContent='수정 저장';$('msg').textContent='';tab('기록하기');scrollTo(0,0)}
 $('vtool').onclick=()=>$('toolh').scrollIntoView({behavior:'smooth'});
 $('editx').onclick=()=>{clear();$('manual').open=false;tab('서재');scrollTo(0,0)};
 $('delb').onclick=()=>{const d=$('delb'),b=editing;if(!b)return;if(d.textContent==='기록 삭제'){d.textContent='정말 삭제할까요?';return}books.splice(books.indexOf(b),1);store();clear();$('manual').open=false;list();draw();stats();tab('서재')};
@@ -2287,7 +2288,7 @@ if(!b.title){$('msg').textContent='책 제목을 입력해 주세요.';return}
 if(b.start&&b.end&&b.end<b.start){$('msg').textContent='끝낸 날이 시작한 날보다 빨라요.';return}
 if(b.pages&&+b.page>+b.pages){$('msg').textContent='읽은 페이지가 전체보다 많아요.';return}
 if(b.status==='완독'){if(b.pages)b.page=b.pages;if(!b.end)b.end=today()}
-b.star=formStar;if(b.status==='읽고 싶음')b.start=b.end='';const pd=(+b.page||0)-(+editing?.page||0);if(b.status!=='읽고 싶음'&&pd>0&&(editing||b.status==='읽는 중'))addLog(b,0,pd);b.cover=cover||editing?.cover||'';if(editing?.lot&&editing.genre===b.genre)b.lot=editing.lot;if(editing?.cast)b.cast=editing.cast;if(editing?.who>=0)b.who=editing.who;if(editing?.rm>=0)b.rm=editing.rm;for(const k of['rc','wc','hs','g0','nw','re','gv','hx','ho','hb','cv','isbn','cvt'])if(editing?.[k])b[k]=editing[k];const fresh=!editing||editing.status==='읽고 싶음'&&b.status!=='읽고 싶음';
+b.star=formStar;if(b.status==='읽고 싶음')b.start=b.end='';const pd=(+b.page||0)-(+editing?.page||0);if(b.status!=='읽고 싶음'&&pd>0&&(editing||b.status==='읽는 중'))addLog(b,0,pd);b.cover=cover||editing?.cover||'';if(editing?.lot&&editing.genre===b.genre)b.lot=editing.lot;if(editing?.cast)b.cast=editing.cast;if(editing?.who>=0)b.who=editing.who;if(editing?.rm>=0)b.rm=editing.rm;for(const k of['rc','wc','hs','g0','nw','re','gv','hx','ho','hb','cv','isbn','cvt'])if(editing?.[k])b[k]=editing[k];if(+b.re>1&&$('renum').value){const n=Math.max(1,Math.min(99,Math.floor(+$('renum').value)||1)),cut=b.re-n;setRe(b,n);if(cut>0)unread(editing.title,editing.end,cut,+editing.pages||0)}const fresh=!editing||editing.status==='읽고 싶음'&&b.status!=='읽고 싶음';
 if(books.includes(editing))books[books.indexOf(editing)]=b;else books.push(b);
 if(b.status==='완독'||!b.due)delete b.due;pick=b.genre;const ok=store();clear();$('found').replaceChildren();list();draw();stats();
 $('msg').textContent=ok?'저장했어요.':'저장 공간 문제로 이 브라우저에 남지 않아요.';if(ok)welcome(b,fresh&&b.status!=='읽고 싶음')};
@@ -2719,8 +2720,10 @@ $('csvf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 $('csvo').onclick=async()=>{const q=v=>{v=String(v??'').replace(/[\t\r\n]+/g,' ');return/^[=+\-@]/.test(v)?"'"+v:v},t=[['제목','작가','장르','상태','별점','시작일','완독일','전체 쪽','감상'],...books.map(b=>[b.title,b.author,b.genre,b.status||'완독',b.star||'',b.start,b.end||b.date,b.pages,b.memo])].map(r=>r.map(q).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);$('iomsg').textContent=`${books.length}권을 표로 복사했어요. 엑셀이나 구글 시트에 붙여넣으세요.`}catch(e){$('bout').value=t;$('bout').hidden=false;$('bout').select();$('iomsg').textContent='아래 글을 길게 눌러 전체를 복사하세요.'}};
 // 홈 화면 위젯에 붙여 넣을 짧은 글
 $('wgb').onclick=async()=>{const y=today().slice(0,4),n=books.filter(b=>endOf(b).startsWith(y)).length,b=books.filter(x=>x.status==='읽는 중').sort((p,q)=>(logs.findLastIndex?.(l=>l.t===q.title)??0)-(logs.findLastIndex?.(l=>l.t===p.title)??0))[0],t=[`날 ${today()}`,`완독 ${n}`,`목표 ${+cfg.goal||0}`,`연속 ${streak()}`,b?`쪽 ${+b.page||0}/${+b.pages||0}`:'',b?`책 ${b.title.replace(/[|]/g,' ').slice(0,30)}`:''].filter(Boolean).join('|');$('wgo').value=t;$('wgo').hidden=false;try{await navigator.clipboard.writeText(t);$('wgm').textContent='복사했어요. 홈 화면의 책마을 위젯을 길게 눌러 위젯 편집에 붙여넣으세요.'}catch(e){$('wgo').select();$('wgm').textContent='위의 글을 길게 눌러 복사한 뒤, 위젯 편집에 붙여넣으세요.'}};
-// 다시 읽기
-function reread(b){b.re=Math.min(99,(+b.re||1)+1);addLog(b,0,+b.pages||0);b.end=today();const ok=store();list();stats();draw();return ok}
+// 읽은 횟수 고치기 ('기록 수정'에서 씁니다)
+function setRe(b,n){if(+n>1)b.re=Math.min(99,Math.floor(+n));else delete b.re}
+// 줄인 횟수만큼 그날 더해진 쪽수를 뺍니다
+function unread(t,d,n,pages){const l=logs.find(x=>x.d===d&&x.t===t);if(!l||!pages)return;l.p-=pages*Math.min(n,Math.floor(l.p/pages));if(!l.p&&!l.m)logs.splice(logs.indexOf(l),1);saveLogs()}
 quotes();dueRow();
 
 dueRow0=dueRow;
