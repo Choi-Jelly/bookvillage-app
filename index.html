@@ -989,8 +989,23 @@ const SIDO={서울:[37.57,126.98,'강남구 강동구 강북구 강서구 관악
 경남:[35.3,128.3,'거제시 거창군 고성군 김해시 남해군 밀양시 사천시 산청군 양산시 의령군 진주시 창녕군 창원시 통영시 하동군 함안군 함양군 합천군'],
 제주:[33.5,126.53,'서귀포시 제주시']},BIGC=['서울','인천','세종','대전','광주','부산','대구','울산'],AREA=[['수도권',['서울','경기','인천']],['강원, 제주',['강원','제주']],['충청',['대전','세종','충북','충남']],['전라',['광주','전북','전남']],['경상',['부산','대구','울산','경북','경남']]];
 const sggOf=s=>SIDO[s][2]?SIDO[s][2].split(' '):[];
-// 저장값은 '서울'이나 '경기 수원시' 모양입니다. 해 높이는 시·도 가운데 자리로 셈합니다
-function regionAt(k){if(typeof k!=='string'||!k)return null;const [s,g]=k.split(' ');if(!Object.hasOwn(SIDO,s))return null;if(!g)return BIGC.includes(s)?SIDO[s]:null;return sggOf(s).includes(g)?(g==='울릉군'?[37.48,130.9]:SIDO[s]):null}
+// 시·군의 자리(위도,경도). 여기 없는 구는 시 가운데 자리를 씁니다. 날씨 서비스에 보내는 값이라 소수점 둘째 자리(1km쯤)까지만 적습니다
+const SPOT={인천:'강화군 37.75,126.49 옹진군 37.25,126.10 영종구 37.49,126.53',
+경기:'가평군 37.83,127.51 고양시 37.66,126.83 과천시 37.43,126.99 광명시 37.48,126.86 광주시 37.43,127.26 구리시 37.59,127.13 군포시 37.36,126.94 김포시 37.62,126.72 남양주시 37.64,127.22 동두천시 37.90,127.06 부천시 37.50,126.77 성남시 37.42,127.13 수원시 37.26,127.03 시흥시 37.38,126.80 안산시 37.32,126.83 안성시 37.01,127.28 안양시 37.39,126.96 양주시 37.79,127.05 양평군 37.49,127.49 여주시 37.30,127.64 연천군 38.10,127.07 오산시 37.15,127.08 용인시 37.24,127.18 의왕시 37.34,126.97 의정부시 37.74,127.03 이천시 37.27,127.44 파주시 37.76,126.78 평택시 36.99,127.11 포천시 37.89,127.20 하남시 37.54,127.21 화성시 37.20,126.83',
+강원:'강릉시 37.75,128.88 고성군 38.38,128.47 동해시 37.52,129.11 삼척시 37.45,129.17 속초시 38.21,128.59 양구군 38.11,127.99 양양군 38.08,128.62 영월군 37.18,128.46 원주시 37.34,127.92 인제군 38.07,128.17 정선군 37.38,128.66 철원군 38.15,127.31 춘천시 37.88,127.73 태백시 37.16,128.99 평창군 37.37,128.39 홍천군 37.70,127.89 화천군 38.11,127.71 횡성군 37.49,127.98',
+충북:'괴산군 36.82,127.79 단양군 36.98,128.37 보은군 36.49,127.73 영동군 36.17,127.78 옥천군 36.31,127.57 음성군 36.94,127.69 제천시 37.13,128.19 증평군 36.79,127.58 진천군 36.86,127.44 청주시 36.64,127.49 충주시 36.99,127.93',
+충남:'계룡시 36.27,127.25 공주시 36.45,127.12 금산군 36.11,127.49 논산시 36.19,127.10 당진시 36.89,126.63 보령시 36.33,126.61 부여군 36.28,126.91 서산시 36.78,126.45 서천군 36.08,126.69 아산시 36.79,127.00 예산군 36.68,126.85 천안시 36.81,127.15 청양군 36.46,126.80 태안군 36.75,126.30 홍성군 36.60,126.66',
+전북:'고창군 35.44,126.70 군산시 35.97,126.74 김제시 35.80,126.88 남원시 35.42,127.39 무주군 36.01,127.66 부안군 35.73,126.73 순창군 35.37,127.14 완주군 35.90,127.16 익산시 35.95,126.96 임실군 35.62,127.28 장수군 35.65,127.52 전주시 35.82,127.15 정읍시 35.57,126.86 진안군 35.79,127.42',
+전남:'강진군 34.64,126.77 고흥군 34.61,127.28 곡성군 35.28,127.29 광양시 34.94,127.70 구례군 35.20,127.46 나주시 35.02,126.71 담양군 35.32,126.99 목포시 34.81,126.39 무안군 34.99,126.48 보성군 34.77,127.08 순천시 34.95,127.49 신안군 34.83,126.11 여수시 34.76,127.66 영광군 35.28,126.51 영암군 34.80,126.70 완도군 34.31,126.76 장성군 35.30,126.78 장흥군 34.68,126.91 진도군 34.49,126.26 함평군 35.07,126.52 해남군 34.57,126.60 화순군 35.06,126.99',
+부산:'기장군 35.24,129.22',
+대구:'군위군 36.24,128.57 달성군 35.77,128.43',
+울산:'울주군 35.56,129.13',
+경북:'경산시 35.83,128.74 경주시 35.86,129.22 고령군 35.73,128.26 구미시 36.12,128.34 김천시 36.14,128.11 문경시 36.59,128.19 봉화군 36.89,128.73 상주시 36.41,128.16 성주군 35.92,128.28 안동시 36.57,128.73 영덕군 36.42,129.37 영양군 36.67,129.11 영주시 36.81,128.62 영천시 35.97,128.94 예천군 36.65,128.45 울릉군 37.48,130.90 울진군 36.99,129.40 의성군 36.35,128.70 청도군 35.65,128.73 청송군 36.44,129.06 칠곡군 35.99,128.40 포항시 36.02,129.34',
+경남:'거제시 34.88,128.62 거창군 35.69,127.91 고성군 34.97,128.32 김해시 35.23,128.89 남해군 34.84,127.89 밀양시 35.50,128.75 사천시 35.00,128.06 산청군 35.42,127.87 양산시 35.34,129.04 의령군 35.32,128.26 진주시 35.18,128.11 창녕군 35.54,128.49 창원시 35.23,128.68 통영시 34.85,128.43 하동군 35.07,127.75 함안군 35.27,128.41 함양군 35.52,127.73 합천군 35.57,128.17',
+제주:'서귀포시 33.25,126.56 제주시 33.50,126.53'};
+const spotOf=(s,g)=>{const a=(SPOT[s]||'').split(' '),i=a.indexOf(g);return i<0?SIDO[s]:a[i+1].split(',').map(Number)};
+// 저장값은 '서울'이나 '경기 수원시' 모양입니다. 해 높이와 날씨는 그 시·군의 자리로 셈합니다
+function regionAt(k){if(typeof k!=='string'||!k)return null;const [s,g]=k.split(' ');if(!Object.hasOwn(SIDO,s))return null;if(!g)return BIGC.includes(s)?SIDO[s]:null;return sggOf(s).includes(g)?spotOf(s,g):null}
 const cityShort=k=>{const [s,g]=String(k).split(' ');return !g||BIGC.includes(s)||g==='고성군'?k:g};
 {const OLD={수원:'경기 수원시',의정부:'경기 의정부시',춘천:'강원 춘천시',강릉:'강원 강릉시',청주:'충북 청주시',천안:'충남 천안시',전주:'전북 전주시',목포:'전남 목포시',여수:'전남 여수시',안동:'경북 안동시',포항:'경북 포항시',창원:'경남 창원시',제주:'제주 제주시'},n=OLD[cfg.city];if(n){if(cfg.wxr&&cfg.wxr.c===cfg.city)cfg.wxr.c=n;cfg.city=n;keep()}}
 // 해의 높이(도). 지금 시각과 지역의 위도·경도로 셈합니다
@@ -999,17 +1014,25 @@ const phaseNow=()=>{if(PHASES.includes(cfg.time))return cfg.time;const c=regionA
 const wxFresh=()=>cfg.wxr&&cfg.wxr.c===cfg.city&&Date.now()-cfg.wxr.at<6*36e5&&SKIES.includes(cfg.wxr.w);
 const skyNow=()=>SKIES.includes(cfg.wx)?cfg.wx:cfg.city&&wxFresh()?cfg.wxr.w:'맑음';
 let wxBusy=false,wxTry=0,wxNote='';
-function wxLine(){const p=phaseNow(),w=skyNow(),b=$('wxchip'),r=cfg.wxr,man=SKIES.includes(cfg.wx)||PHASES.includes(cfg.time);b.hidden=!!room||!!visit;b.textContent=wxBusy?'날씨 확인 중':!cfg.city?(WEB?`내 지역 고르기, ${p}`:'내 지역 날씨 켜기'):wxFresh()&&!man?`${cityShort(cfg.city)} ${r.w}${r.t!==''&&r.t!=null?` ${r.t}°`:''}, ${p}`:`${man?'직접 고름: ':cityShort(cfg.city)+' '}${man||wxFresh()?w+', ':''}${p}`;
-const t=r&&wxFresh()?new Date(r.at).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):'';$('wxmsg').textContent=wxBusy?'지금 날씨를 찾고 있어요.':wxNote||(WEB?'지역을 고르면 그곳의 해 뜨고 지는 시각에 맞춰 낮과 밤이 바뀌어요. 날씨는 아래에서 직접 골라 주세요.':!cfg.city?'지역을 고르면 그곳의 실제 날씨가 마을에 내려요.':t?`${t}에 확인한 날씨예요. 앱을 열 때 두 시간이 지났으면 다시 확인해요.`:'아직 날씨를 확인하지 못했어요.')}
-async function askWx(force){if(WEB||wxBusy||visit||!cfg.city||SKIES.includes(cfg.wx)&&!force)return;const now=Date.now();if(!force&&(cfg.wxr&&cfg.wxr.c===cfg.city&&now-cfg.wxr.at<72e5||now-wxTry<18e5||cfg.wxno))return;wxTry=now;wxBusy=true;wxNote='';wxLine();const city=cfg.city;
-try{if(window.BOOKAPP){await appWx();return}const s=await asking,lim=s&&await s.limits().catch(()=>null);if(!lim?.webSearch){wxNote='여기서는 날씨를 가져올 수 없어요. 로그인한 Claude에서 열어 주세요.';return}
+function wxLine(){const p=phaseNow(),w=skyNow(),b=$('wxchip'),r=cfg.wxr,man=SKIES.includes(cfg.wx)||PHASES.includes(cfg.time);b.hidden=!!room||!!visit;b.textContent=wxBusy?'날씨 확인 중':!cfg.city?'내 지역 날씨 켜기':wxFresh()&&!man?`${cityShort(cfg.city)} ${r.w}${r.t!==''&&r.t!=null?` ${r.t}°`:''}, ${p}`:`${man?'직접 고름: ':cityShort(cfg.city)+' '}${man||wxFresh()?w+', ':''}${p}`;
+const t=r&&wxFresh()?new Date(r.at).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):'';$('wxmsg').textContent=wxBusy?'지금 날씨를 찾고 있어요.':wxNote||(!cfg.city?'지역을 고르면 그곳의 실제 날씨가 마을에 내려요.':t?`${t}에 확인한 날씨예요. 앱을 열 때 두 시간이 지났으면 다시 확인해요.`:'아직 날씨를 확인하지 못했어요.')}
+async function askWx(force){if(wxBusy||visit||!cfg.city||SKIES.includes(cfg.wx)&&!force)return;const now=Date.now();if(!force&&(cfg.wxr&&cfg.wxr.c===cfg.city&&now-cfg.wxr.at<72e5||now-wxTry<18e5||cfg.wxno))return;wxTry=now;wxBusy=true;wxNote='';wxLine();const city=cfg.city;
+try{if(window.BOOKAPP){await appWx();return}if(WEB){await webWx();return}const s=await asking,lim=s&&await s.limits().catch(()=>null);if(!lim?.webSearch){wxNote='여기서는 날씨를 가져올 수 없어요. 로그인한 Claude에서 열어 주세요.';return}
 const d=await s.json(`대한민국 ${city}의 지금 실제 날씨를 웹에서 검색해 주세요. 지금은 한국 시각 ${new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}입니다. 기상청이나 날씨 사이트의 가장 최근 관측이나 이 시각 예보를 근거로 하세요. 오늘 자료를 찾지 못했으면 짐작하지 말고 sky를 빈 문자열로 두세요.
 sky는 맑음, 흐림, 비, 눈 중 하나: 구름 많음과 안개는 흐림, 진눈깨비와 눈비는 눈, 소나기는 비.
 JSON만 답하세요. 예: {"sky":"맑음","temp":"-2"}`,{webSearch:true,cache:false});
 if(cfg.city!==city)return;delete cfg.wxno;if(!SKIES.includes(d?.sky)){wxNote='오늘 날씨 자료를 찾지 못했어요. 조금 뒤 다시 눌러 주세요.';return}
 const t=Math.round(parseFloat(d.temp));cfg.wxr={c:city,w:d.sky,t:Number.isFinite(t)&&t>-50&&t<55?t:'',at:Date.now()};keep()}
 catch(e){if(e?.code==='not_granted'){cfg.wxno=1;keep()}wxNote=e?.code==='not_granted'?'Claude 사용을 허용해야 날씨를 가져올 수 있어요.':e?.code==='rate_limited'?'지금은 Claude 사용량이 다 찼어요. 나중에 다시 확인할게요.':'날씨를 가져오지 못했어요. 잠시 뒤 다시 눌러 주세요.'}
-finally{wxBusy=false;if(env.w!==skyNow()||env.p!==phaseNow())reEnv();else wxLine()}}
+finally{wxBusy=false;if(cfg.city&&cfg.city!==city)setTimeout(()=>askWx(true));if(env.w!==skyNow()||env.p!==phaseNow())reEnv();else wxLine()}}
+// 일반 웹 주소의 날씨: 노르웨이 기상청(MET Norway)의 공개 예보에서 지금 시각 것을 읽습니다. 인증키가 필요 없고, 출처를 화면에 적는 것이 조건입니다 (CC BY 4.0)
+// 머리글을 덧붙이면 받아 주지 않으므로 주소만 부릅니다. 같은 예보를 자꾸 받지 않는 일은 브라우저 캐시(Expires)에 맡깁니다
+async function webWx(){const city=cfg.city,p=regionAt(city);if(!p)return;const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);let d;
+try{const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${p[0]}&lon=${p[1]}`,{signal:c.signal});if(!r.ok)throw Error('날씨 '+r.status);d=await r.json()}finally{clearTimeout(t)}
+if(cfg.city!==city)return;const now=Date.now(),a=d.properties.timeseries,h=a.filter(x=>Date.parse(x.time)<=now).pop()||a[0],w=h&&Math.abs(now-Date.parse(h.time))<3*36e5?skyOf(h.data):'';if(!w)throw Error('지금 날씨 없음');
+const e=Math.round(h.data.instant.details.air_temperature);cfg.wxr={c:city,w,t:Number.isFinite(e)?e:'',at:now};keep()}
+// 진눈깨비는 눈, 소나기는 비, 안개는 흐림. 나머지는 구름이 하늘의 절반을 넘으면 흐림
+function skyOf(d){const k=(d.next_1_hours||d.next_6_hours)?.summary?.symbol_code||'',c=d.instant.details.cloud_area_fraction;return/snow|sleet/.test(k)?'눈':/rain/.test(k)?'비':k.startsWith('fog')?'흐림':Number.isFinite(c)?c>55?'흐림':'맑음':/^(clearsky|fair)/.test(k)?'맑음':/cloudy/.test(k)?'흐림':''}
 function reEnv(){const k=me&&[me.x,me.z,me.face],p=pan,z=zoom;draw();if(k&&me){[me.x,me.z,me.face]=k;putMe()}else pan=p;zoom=z;if(mode==='deco')palette();render()}
 let env={p:'낮',w:'맑음',s:'봄',sky:'#cfe8f5',night:false,snow:false};
 function setEnv(){const p=phaseNow(),w=skyNow(),T=th(),n=p==='밤'||!!(T&&T.dark),base=T?num(T.sky):num(cfg.sky);let c=T&&T.dark?blend(base,0x04060f,p==='밤'?.35:0):p==='밤'?blend(base,0x0b1330,.88):p==='노을'?blend(base,0xf2935c,.62):base;if(w!=='맑음')c=blend(c,n?0x141a2c:0x9aa7b3,.45);
@@ -2783,9 +2806,12 @@ $('citygo').onclick=()=>{cityS='';$('cityq').value='';cityView();$('cityd').show
 $('wxgo').onclick=()=>{if(!cfg.city){wxNote='먼저 지역을 골라 주세요.';wxLine();return}cfg.wx=cfg.time='자동';keep();askWx(true)};
 $('wxchip').onclick=()=>{$('wxbox').open=true;$('wxbox').scrollIntoView({block:'center',behavior:still.matches?'auto':'smooth'})};
 // ---------- 일반 웹 주소에서만: Claude가 있어야 하는 단추를 숨기고, 쓰던 기록을 옮기는 길을 엽니다 ----------
-if(WEB){$('search').textContent=FINDT;$('wxgo').hidden=true;$('chkgo').parentElement.hidden=true;document.querySelector('.capx').hidden=true;
+if(WEB){{const a=(t,h)=>{const e=el('a',t);e.href=h;e.target='_blank';e.rel='noopener';return e},src=()=>[a('MET Norway','https://api.met.no/'),' (',a('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/deed.ko'),')'],li=el('li','날씨: ');
+document.querySelector('#wxbox p small').replaceChildren('낮과 밤은 그 지역의 해 뜨고 지는 시각을 따라가요. 날씨는 노르웨이 기상청의 예보를 맑음, 흐림, 비, 눈으로 간추린 것이에요. 날씨를 물을 때 고른 지역의 위치와 인터넷 주소(IP)가 그곳에 전해져요. 자료: ',...src());
+li.append(...src());document.querySelector('#credd ul').append(li)}
+$('search').textContent=FINDT;$('chkgo').parentElement.hidden=true;document.querySelector('.capx').hidden=true;
 for(const id of['covpic','cappic','cappic2','qpic'])$(id).closest('label').hidden=true;
-for(const e of document.querySelectorAll('p small'))if(/Claude|캡처한 사진/.test(e.textContent))e.textContent=e.closest('#wxbox')?'낮과 밤은 그 지역의 해 뜨고 지는 시각을 따라가요.':/팻말/.test(e.textContent)?'최근 12개는 마을에 팻말로도 서요.':'';
+for(const e of document.querySelectorAll('p small'))if(/Claude|캡처한 사진/.test(e.textContent))e.textContent=/팻말/.test(e.textContent)?'최근 12개는 마을에 팻말로도 서요.':'';
 document.querySelector('#tools summary small').textContent='CSV로 가져오기, 엑셀로 내보내기';for(const g of GUIDE)g[2]=g[2].filter(t=>!/캡처|Claude/.test(t)).map(t=>t.replace('웹에서 찾거나 직접','직접'));
 const f=startOpen;startOpen=function(demo){f(demo);$('sres').hidden=!!demo||!!books.length};
 $('sres').onclick=()=>{stEnd();tab('서재');$('bin').closest('details').open=true;$('bin').scrollIntoView({block:'center'});$('bin').focus()};
