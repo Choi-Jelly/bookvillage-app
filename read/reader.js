@@ -123,10 +123,25 @@ function strip(im, r) {
   }
   // 가장 어두운 3%와 가장 밝은 3%의 차이가 글자의 진하기입니다
   const at = q => { let c = 0, i = 0; for (; i < 255; i++) if ((c += hist[i]) > q * W * H) break; return i };
-  return { out, W, H, ink: at(.97) - at(.03) };
+  const ink = at(.97) - at(.03), runs = [];
+  // 글자가 있는 칸들을 이어 덩어리로 묶습니다. 글자 높이의 절반 넘게 비면 옆 칸의 다른 글입니다
+  if (ink > 60) for (let x = 0; x < W; x++) {
+    let lo = 9, hi = -9;
+    for (let y = 6; y < H - 6; y++) { const v = out[y * W + x + W * H]; if (v < lo) lo = v; if (v > hi) hi = v }
+    if ((hi - lo) * 127.5 < ink * .22) continue;
+    const z = runs[runs.length - 1];
+    if (z && x - z[1] < H * .5) z[1] = x; else runs.push([x, x]);
+  }
+  return { out, W, H, ink, runs };
 }
-async function readStrip(m, im, r) {
-  const s = strip(im, r), t = new ort.Tensor('float32', s.out, [1, 3, s.H, s.W]), o = (await m.rec.run({ [m.rec.inputNames[0]]: t }))[m.rec.outputNames[0]], [, T, C] = o.dims, D = o.data;
+// 나란한 칸의 글이 한 줄로 잡혔으면 빈 곳에서 나눕니다
+function columns(r, s) {
+  const k = r.w / s.W, R = s.runs.filter(([a, b]) => b - a > 5);
+  if (R.length < 2 || r.w < r.h * 6 || R.some(([a, b]) => b - a < s.H * .8)) return null;
+  return R.map(([a, b]) => { const c = ((a + b + 1) / 2) * k - r.w / 2; return { ...r, cx: r.cx + c * r.ux, cy: r.cy + c * r.uy, w: (b - a + 1) * k + r.h * .3 } });
+}
+async function readStrip(m, im, r, s = strip(im, r)) {
+  const t = new ort.Tensor('float32', s.out, [1, 3, s.H, s.W]), o = (await m.rec.run({ [m.rec.inputNames[0]]: t }))[m.rec.outputNames[0]], [, T, C] = o.dims, D = o.data;
   let text = '', sum = 0, n = 0, last = 0;
   for (let i = 0; i < T; i++) {
     let b = 0, v = -1;
@@ -144,9 +159,16 @@ async function read(im, id) {
     const fx = im.w / W, fy = im.h / H, ux = b.ux * fx, uy = b.uy * fy, L = Math.hypot(ux, uy);
     return { cx: b.cx * fx, cy: b.cy * fy, ux: ux / L, uy: uy / L, w: b.w * L, h: b.h * (Math.abs(b.ux) > Math.abs(b.uy) ? fy : fx) };
   }), lines = [];
-  for (const [i, b] of B.entries()) {
+  // 세로로 긴 글줄이 많으면 책장 사진입니다
+  const shelf = B.filter(b => Math.abs(b.uy) > Math.abs(b.ux) && b.w > b.h * 2).length > B.length * .3;
+  for (let i = 0; i < B.length; i++) {
     postMessage({ id, at: i / B.length });
-    const up = Math.abs(b.uy) > Math.abs(b.ux), r = await readStrip(m, im, b);
+    let b = B[i], up = Math.abs(b.uy) > Math.abs(b.ux);
+    const s = strip(im, b), q = up || b.part ? null : columns(b, s);
+    if (q) { B.splice(i--, 1, ...q.map(c => ({ ...c, part: 1 }))); continue }
+    let r = await readStrip(m, im, b, s);
+    // 글자 하나만 있는 줄은 방향을 알 수 없어 누운 글로도 읽어 봅니다
+    if (up && !shelf && b.w < b.h * 1.6) { const f = { ...b, ux: b.uy, uy: -b.ux, w: b.h, h: b.w }, z = await readStrip(m, im, f); if (z.text && z.score > r.score - .15) { r = z; b = f; up = false } }
     if (r.text) lines.push({ ...r, up, tilt: up ? b.ux / b.uy : b.uy / b.ux, x: b.cx - (up ? b.h : b.w) / 2, y: b.cy - (up ? b.w : b.h) / 2, w: up ? b.h : b.w, h: up ? b.w : b.h });
   }
   return lines;
