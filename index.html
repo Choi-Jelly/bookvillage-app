@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='2519087513';if(!V)return;
+(()=>{const V='1248695665';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -269,7 +269,7 @@ button,input,select{border-color:color-mix(in srgb,var(--sub) 38%,transparent);b
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="kit.js?v=1639741147"></script>
 <script src="people.js?v=1428200043"></script>
-<script src="stories.js?v=393072121"></script>
+<script src="stories.js?v=2031794839"></script>
 <script>
 // 일반 웹 주소(깃허브 페이지)에서 열렸는지. Claude 안이나 스마트폰 앱에서는 false입니다
 const WEB=!window.claude&&!window.BOOKAPP;
@@ -758,7 +758,7 @@ if(!FIG.book){FIG.book=bake(()=>{for(const s of[-1,1]){const q=box(.13,.02,.17,0
 const bk=FIG.book.clone(),um=FIG.umb.clone();bk.position.set(0,.36,.27);bk.rotation.x=.5;bk.visible=um.visible=false;um.position.set(.24,.32,.05);inner.add(bk,um);g.userData.book=bk;g.userData.umb=um;g.add(inner,sh);g.userData.sh=sh;g.scale.setScalar(x.z||1);g.userData.inner=inner;if(kp){g.userData.kay=kp.kay;const o=1/(KWHO[x.k]?.s||1);bk.scale.setScalar(o*.9);bk.position.set(0,.37*1,.235);um.scale.setScalar(o);um.position.set(.2,.36,.1);if(!MAN(x.k)){const h=PETS[x.k].h;bk.position.set(0,.1,h[2]+.12);bk.scale.setScalar(.8);um.position.set(.12,h[1]*.75,0)}else setFace(g,kp.kay.e);pose(g,'Idle')}
 else if('CDFPRBMHElLV'.includes(x.k))g.userData.walk={mesh:inner,at:2,make:i=>{const q=k+i;if(i===2)return FIG[k];if(!FIG[q]){LEG=(i-2)/2;FIG[q]=bake(()=>figure(x,num(c)));LEG=0;FIG[q].traverse(o=>{o.userData.keep=true;o.castShadow=false})}return FIG[q]}};return g}
 
-// 책 건물: 모양 18가지와 지붕·벽·문 색을 책마다 다르게 정합니다. 층수는 쪽수로 정해집니다
+// 책 건물: 모양 18가지와 지붕·벽·문 색을 책마다 다르게 정합니다. 층수는 쪽수로 정해집니다 (아래 '쪽수와 층수')
 const HOUSES=['박공집','네모 지붕집','둥근 탑','가게','펼친 책 지붕집','책 쌓은 집','날개 달린 집','층층 테라스집','돔 지붕집','세모 오두막','시계탑 집','기와집','나무 위의 집','작은 성','연필 탑','둥근 지붕집','나란히 붙은 집','찻잔 집'];
 const ROOFS=[0xd6455a,0x3f7fc4,0xe0a526,0x4b9e63,0x8a5cc0,0xe07b3f,0x2f9d97,0xc9588f,0x7a4a35,0x34495e,0xb8432f,0x6f8f3a,0x5aa9d6,0xf08a7a,0x4f5fa8,0x9a7b4f];
 const WALLC=[0xf6e7cf,0xdfeaf2,0xf3d0c6,0xd7e6c4,0xddd0ee,0xf7e2a8,0xbfe0da,0xfdfaf2,0xe8b99a,0xa9c8e0,0xf2b8b0,0xc4b59c,0xb9d3a4,0xd08a6a,0xf3c96b,0x9fb7c4];
@@ -771,42 +771,97 @@ function styleAll(){let ch=false;const last={};for(const b of books){const L=las
 const styleOf=b=>styleOK(b.hs)?b.hs:freeStyle(b);
 const lookC=(b,k)=>{const l=storyLook(b)[k];return l[(hash(b.title)>>>4)%l.length]};
 const roofOf=b=>th()?blend(th().roofs[styleOf(b)[1]%th().roofs.length],0xffffff,(styleOf(b)[1]>>2)*.05):b.rc?num(b.rc):cfg.roof[b.genre]?num(cfg.roof[b.genre]):storyLook(b)?lookC(b,'r'):blend(ROOFS[styleOf(b)[1]],G[b.genre]||0x666666,.1),wallOf=b=>th()?th().walls[styleOf(b)[2]%th().walls.length]:b.wc?num(b.wc):cfg.wall[b.genre]?num(cfg.wall[b.genre]):storyLook(b)?lookC(b,'w'):WALLC[styleOf(b)[2]];
-function bookHouse(b){const h=hash(b.title+(b.author||'')),st=b.status||'완독',done=st==='완독',pg=+b.pages||0,fl=pg?Math.min(4,1+Math.floor(pg/220)):1+(h>>>5)%3,type=HTYPE.has(b)?HTYPE.get(b):th()?th().types[styleOf(b)[0]%th().types.length]:storyHouse(b)??styleOf(b)[0],wc=wallOf(b),dc=DOORC[(h>>>16)%8],
+// ---------- 쪽수와 층수 ----------
+// 100쪽에 한 층(반올림)이고 1층에서 10층까지입니다. 50쪽이 안 되면 아담한 오두막, 쪽수를 모르면 0(전부터 있던 높이)
+const pagesOf=b=>b.anon?+b.pages||0:ptPages(b),floorsN=n=>Math.max(1,Math.min(10,Math.round(n/100))),floorsOf=b=>{const n=pagesOf(b);return n>0?floorsN(n):0};
+// 층마다의 벽 높이. 높은 집은 한 층을 조금 낮게 해 뒷집을 덜 가립니다
+const FT=[0,.52,1.04,1.56,2.02,2.45,2.85,3.22,3.56,3.88,4.18];
+// 모양마다 층을 더하는 법. n 그냥 그렸을 때의 층수, y 벽을 자르고 새 층을 끼울 높이, b 끼울 수 없는 모양을 올려놓을 아래층 [폭, 깊이(0이면 둥글게), 앞뒤 자리],
+// k 올리지 않을 부분, r 층을 덜어 낼 자리 [높이, 한 층], s 층이 모자라면 줄이기, t 아래층의 벽 무늬, a 위가 둥근 창, x 새 창을 내지 않음, f 끼운 자리에 직접 그리기 (w도 있으면 띠와 창까지)
+const FIT={3:{n:2,y:.68},6:{n:2,y:.6,k:a=>a.x>-.1},14:{n:2,y:.68,f:(c,y,d,n)=>{for(let i=0;i<n;i++)c.pane(0,y+.08+i*d/n,.4,.18,.22)}},5:{n:10},7:{n:10},9:{n:10},11:{n:10},17:{n:10},12:{n:1,y:1.52,f:(c,y,d,n)=>{for(let i=0;i<n;i++)for(const s of[-1,1])ball(.2+(i%3)*.04,c.snow?0xe8f0ea:[0x5fa85a,0x4a8f47][(i+(s>0))%2],s*(.5+(i%2)*.05),y+(i+.5)*d/n,-.3)}}};
+// 테마 마을의 집: 통째로 둥근 모양은 아래층 위에 올리고, 벽이 있는 집은 그 벽을 늘입니다
+for(const [w,l] of[[1.46,'19 86'],[1.2,'23 25 29 30 31 35 36 37 38 39 40 43 44 50 51 52 57 62 64 65 66 68 71 73 74 76 77 78 80 82 83 84 85 89']])for(const t of l.split(' '))FIT[t]={n:2,b:[w,0,0],s:1};
+Object.assign(FIT,{24:{n:2,y:.55},27:{n:2,y:.8},45:{n:2,b:[1.3,1.2,0],s:1},46:{n:2,b:[1.3,1.2,0],s:1},55:{n:2,b:[1.2,.95,0],s:1},59:{n:2,b:[1.3,1.2,0],s:1},67:{n:2,y:.62,s:1},75:{n:2,b:[1.15,.95,0],s:1},72:{n:2,b:[1.3,1.1,0],s:1}});
+const fitOf=t=>FIT[t]||{n:2,y:.6};
+// 새 층 한 겹: 띠와 창을 두릅니다. 창은 수가 많아 납작한 판으로 그립니다. w는 벽 {x,z,w,d} 또는 둥근 벽 {x,z,q}
+function storey(c,w,y,h,o,hid){const all=view==='all',wn=(x,z,r)=>{if(hid(x+Math.sin(r)*.06,z+Math.cos(r)*.06))return;at3(x,y+h*.26,z,()=>{world.rotation.y=r;const a=o.a&&!all,k=Math.min(.26,h*.52)*(a?.8:1);if(!all)mesh(new THREE.PlaneGeometry(.23,k+.06),0xf4efe2,0,k/2,.012);mesh(new THREE.PlaneGeometry(.17,k),c.gl,0,k/2,.026,null,c.lit);if(a){mesh(new THREE.CircleGeometry(.115,6,0,3.1416),0xf4efe2,0,k,.012);mesh(new THREE.CircleGeometry(.085,6,0,3.1416),c.gl,0,k,.026,null,c.lit)}})};
+if(w.q){if(!all)cyl(w.q+.03,w.q+.03,.035,c.tr,w.x,y-.018,w.z,20);const n=Math.max(4,Math.round(w.q*13));if(!o.x)for(let i=0;i<n;i++){const a=i/n*6.283;wn(w.x+Math.sin(a)*w.q,w.z+Math.cos(a)*w.q,a)}return}
+box(w.w+.05,.035,w.d+.05,c.tr,w.x,y-.018,w.z);if(o.x)return;const nx=Math.max(1,Math.round((w.w-.08)/.34)),nz=Math.max(1,Math.round((w.d-.08)/.36));
+for(let i=0;i<nx;i++){const x=w.x-w.w/2+w.w*(i+.5)/nx;wn(x,w.z+w.d/2,0);wn(x,w.z-w.d/2,3.1416)}for(let i=0;i<nz;i++){const z=w.z-w.d/2+w.d*(i+.5)/nz;wn(w.x+w.w/2,z,1.5708);wn(w.x-w.w/2,z,-1.5708)}}
+// 다 그린 집을 y에서 잘라 위를 dy만큼 올리거나(+) 내립니다(-). 잘린 벽은 이어 늘이고, 늘어난 벽들을 돌려줍니다
+function splice(g,y,dy,low){g.updateMatrixWorld(true);const list=[],walls=[];g.traverse(o=>{if(o.isMesh)list.push(o)});
+for(const o of list){const G0=o.geometry,e=o.matrixWorld.elements,t=G0.type,q=G0.parameters||{},up=Math.abs(e[5])/(Math.hypot(e[4],e[5],e[6])||1)>.995,geo=o.userData.shared?G0.clone():G0;geo.applyMatrix4(o.matrixWorld);geo.computeBoundingBox();const {min:a,max:b}=geo.boundingBox,W=b.x-a.x,D=b.z-a.z,mid1=(a.y+b.y)/2,P=geo.attributes.position,
+wall=up&&(t==='BoxGeometry'||t==='CylinderGeometry'&&q.radiusTop>q.radiusBottom*.6)&&(Math.min(W,D)>.15||b.y-a.y>.6)&&a.y<y-.02&&b.y>y+.02;let keep1=true;
+if(low?low(a,b):false);else if(dy<0){const lo=y,hi=y-dy;if(wall||a.y<lo-.02&&b.y>hi)for(let i=0;i<P.count;i++){const v=P.getY(i);P.setY(i,v>hi?v+dy:Math.min(v,lo))}else if(mid1>hi-.02)geo.translate(0,dy,0);else if(mid1>lo)keep1=false}
+else if(wall){const U=geo.attributes.uv,k=(b.y-a.y+dy)/(b.y-a.y);for(let i=0;i<P.count;i++){if(P.getY(i)>y)P.setY(i,P.getY(i)+dy);if(U&&o.material.map&&Math.abs(geo.attributes.normal.getY(i))<.5)U.setY(i,U.getY(i)*k)}
+const x=(a.x+b.x)/2,z=(a.z+b.z)/2;if(t==='BoxGeometry'){if(W>.3&&D>.3)walls.push({x,z,w:W,d:D})}else if(W>.28)walls.push({x,z,q:W/2*.99})}
+else if(mid1>y||a.y>y-.06)geo.translate(0,dy,0);
+if(!keep1){geo.dispose();o.material.dispose();continue}const m=new THREE.Mesh(geo,o.material);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;world.add(m)}return walls}
+const inWall=(w,x,z)=>w.q?Math.hypot(x-w.x,z-w.z)<w.q-.01:Math.abs(x-w.x)<w.w/2-.01&&Math.abs(z-w.z)<w.d/2-.01;
+// 모양은 그대로 두고 쪽수에 맞는 층수로
+function resize1(F,fit,small,c,fn){if(!F){fn();return}const w=world,g=new THREE.Group(),out=new THREE.Group(),n=fit.n,up=F-n;
+if(up<=0&&!small&&(up===0||!TALL0(fit))){fn();return}
+world=g;fn();world=out;w.add(out);
+if(up>0){const dy=FT[F]-FT[n],h=dy/up;if(fit.b){const [bw,bd,bz=0]=fit.b,B=bd?{x:0,z:bz,w:bw,d:bd}:{x:0,z:bz,q:bw/2};splice(g,-9,dy,(a,b)=>fit.k&&fit.k(a,b)||b.y<.13||a.y<.3&&!inWall(bd?{...B,w:bw+.1,d:bd+.1}:{...B,q:B.q+.05},(a.x+b.x)/2,(a.z+b.z)/2)&&Math.max(b.x-a.x,b.z-a.z)<.5);
+if(bd)box(bw,dy,bd,c.wc,0,.05,bz,fit.t);else cyl(B.q,B.q,dy,c.wc,0,.05,bz,22,fit.t);for(let i=0;i<up;i++)storey(c,B,.05+i*h,h,fit,(x,z)=>!i&&z>bz&&Math.abs(x)<.25);c.entry(bz+(bd?bd/2:B.q)-(bd?0:.02));if(bd)box(bw+.1,.05,bd+.1,c.tr,0,.03+dy,bz);else cyl(B.q+.06,B.q+.06,.05,c.tr,0,.03+dy,bz,22)}
+else{const L=splice(g,fit.y,dy,fit.k);if(fit.f)fit.f(c,fit.y,dy,up);if(!fit.f||fit.w)for(let i=0;i<up;i++)for(const q of L)storey(c,q,fit.y+i*h,h,fit,(x,z)=>L.some(o=>o!==q&&inWall(o,x,z)));else if(fit===FIT[12])for(let i=0;i<up;i++)for(const q of L)storey(c,q,fit.y+i*h,h,fit,()=>false)}}
+else if(up<0&&fit.r)splice(g,fit.r[0],up*fit.r[1],fit.k);
+else{out.add(g);if(up<0)out.scale.setScalar(1+up*.13)}
+if(small)out.scale.setScalar(Math.min(.68,out.scale.x*.72))}
+const TALL0=fit=>fit.n>1&&fit.n<10&&(fit.r||fit.s);
+// 50쪽이 안 되는 책의 오두막
+function cottage(c){at3(0,.05,0,()=>{const w=.86,d=.72,wd=0x7a5233;box(w+.1,.09,d+.1,0xa9a294,0,0,0,'stone');box(w,.4,d,c.wc,0,.09,0);for(const x of[-w/2,w/2])for(const z of[-d/2,d/2])box(.055,.4,.055,wd,x,.09,z);box(w+.03,.045,d+.03,wd,0,.47,0);
+gable(w+.12,.46,d+.08,c.rc,0,.5,0);box(.05,.05,d+.32,blend(c.rc,0,.25),0,.96,0);box(.14,.42,.14,0xa4877a,.27,.62,-.14,'stone');box(.18,.045,.18,0x8a6f62,.27,1.04,-.14);
+c.pane(-.24,.24,d/2+.01,.17,.16);box(.25,.06,.08,0x8a5a34,-.24,.15,d/2+.05);for(let i=0;i<3;i++)ball(.032,[0xe8574a,0xf5c542,0xf48fb1][i],-.31+i*.07,.235,d/2+.06);
+box(.25,.38,.04,0xf4efe2,.14,.09,d/2+.01);box(.19,.34,.05,DOORC[(c.h>>>16)%8],.14,.09,d/2+.015);ball(.015,0xf0c23c,.2,.25,d/2+.045);cz(.075,.03,0xf4efe2,0,.68,d/2+.05,null,14);cz(.052,.035,c.gl,0,.68,d/2+.055,c.lit,14);
+for(let i=0;i<3;i++)cyl(.075,.085,.02,0xb9b2a4,.14+(i%2)*.05,-.01,d/2+.13+i*.13,8)})}
+// 기와집은 층마다 지붕을 얹은 누각으로, 찻잔 집은 찻잔을 쌓아서 높아집니다
+function pagoda(c,F){const P=(FT[F]+.5)/F,b=P*.55;box(1.45,.14,1.2,0xb9b2a4,0,.05,0,'stone');for(let f=0;f<F;f++){const k=1-f*.42/F,w=1.15*k,d=.84*k,y=.19+f*P,top=f===F-1;box(w,b+.04,d,f%2?c.tr:c.wc,0,y,0);for(const x of[-1,-.33,.33,1])for(const z of[-1,1])cyl(.026,.026,b+.02,0x9c3b2a,x*w/2,y,z*d/2,7);if(f&&view!=='all')for(const z of[-1,1])box(w+.1,.03,.02,0x9c3b2a,0,y+.1,z*(d/2+.05));for(const s of[-1,1])for(const x of w>.8?[-w*.33,w*.33]:[0]){const q=box(.17,Math.min(.22,b*.7),.03,c.gl,x,y+b*.2,s*(d/2+.005),null,c.lit)}
+for(const s of[-1,1])box(.03,Math.min(.22,b*.7),.17,c.gl,s*(w/2+.005),y+b*.2,0,null,c.lit);const e=hip(w+.42,top?.44:P-b+.12,d+.42,c.dk,0,y+b,0);for(const s of[-1,1])for(const z of[-1,1]){const q=box(.2,.04,.07,blend(c.dk,0,.3),s*(w/2+.16),y+b+.02,z*(d/2+.16));q.rotation.order='YXZ';q.rotation.y=-s*z*.785;q.rotation.z=s*.4}if(top){box(w*.45,.07,.11,blend(c.dk,0,.3),0,y+b+.4,0);ball(.05,0xf0c23c,0,y+b+.5,0)}}c.entry(.43,0,.12)}
+function cups(c,F){const P=FT[F]/F+.02,T=P+.08;cyl(.75,.75,.06,c.tr,0,.05,0,26);for(let i=0;i<F;i++){const k=1-i*.24/F,y=.11+i*P,s=i%2?-1:1;cyl(.64*k,.46*k,T,i%2?c.tr:c.wc,0,y,0,24);cyl(.645*k,.6*k,.07,c.rc,0,y+T*.72,0,24);ring(.15*k,.04,i%2?c.tr:c.wc,s*.62*k,y+T*.5,0);if(i)for(const a of[-.5,.5,2.6,3.7])at3(Math.sin(a)*.55*k,y+T*.28,Math.cos(a)*.55*k,()=>{world.rotation.y=a;box(.16,.18,.03,c.gl,0,0,0,null,c.lit)})}const Y=.11+(F-1)*P+T;cyl(.46,.46,.02,0x7a4a2e,0,Y-.01,0,22);c.entry(.5);for(let i=0;i<3;i++)ball(.08+i*.03,0xf6f6f6,Math.sin(i*1.3)*.08,Y+.12+i*.17,0)}
+// 읽는 중인 집: 읽은 쪽수만큼 한 층씩 올라갑니다. 다 읽을 때까지 지붕은 없고, 비계는 지금 짓는 층까지만 섭니다
+function rising(b,c){const at=Math.max(0,+b.page||0),pg=pagesOf(b),W=1.2,D=1,know=pg||at,n=know?Math.min(c.F||10,Math.round(at/100)):0,part=know?n?0:Math.min(.4,Math.max(.12,at/50*.4)):Math.max(.12,(c.fl*.52+.2)*.35),base=c.stop?0xb9b5ac:c.wc,Y=.05+FT[n]+part,T=Y+(c.stop?.15:.5);
+box(W,FT[n]+part,D,base,0,.05,0,'brick');box(W-.16,.01,D-.16,0x8f8a80,0,Y,0);
+for(let f=0;f<n;f++){const y=.05+FT[f],h=FT[f+1]-FT[f];box(W+.05,.05,D+.05,0xc9c4b8,0,y+h-.05,0);for(const s of[-1,1]){for(const x of f?[-.36,0,.36]:[-.4,.4])box(.2,.25,.03,0x4a4f58,x,y+h*.26,s*(D/2+.002));for(const z of[-.24,.24])box(.03,.25,.2,0x4a4f58,s*(W/2+.002),y+h*.26,z)}}
+if(n)c.entry(.5);for(const x of[-.5,0,.5])for(const z of[-.4,.4])cyl(.014,.014,.2,0x8a6a5a,x,Y,z,4);
+for(const x of[-.75,.75])for(const z of[-.65,.65])cyl(.022,.022,T,0x8d7a55,x,.05,z,6);
+for(let y=.5;y<T;y+=n>3?.9:.5){for(const z of[-.65,.65])box(1.6,.03,.1,0xb98f55,0,y,z);for(const x of[-.75,.75])box(.1,.03,1.4,0xb98f55,x,y,0)}
+if(c.stop){for(const x of[-.5,0,.5])flower(x,.03,.72,0xe8e8e8);box(1.1,.12,.03,0xd9b13b,0,.4,.7)}
+else{cyl(.03,.03,T+.5,0xe0a526,.95,0,-.6,6);box(1.1,.05,.05,0xe0a526,.55,T+.47,-.6);cyl(.01,.01,.3,0x444444,.1,T+.18,-.6,4);box(.2,.13,.16,c.wc,.1,T+.06,-.6);for(let i=0;i<3;i++)box(.18,.08,.1,0xc86f4a,-.5+i*.2,.05,.76)}}
+function bookHouse(b){const h=hash(b.title+(b.author||'')),st=b.status||'완독',done=st==='완독',F=floorsOf(b),type=HTYPE.has(b)?HTYPE.get(b):th()?th().types[styleOf(b)[0]%th().types.length]:storyHouse(b)??styleOf(b)[0],fit=fitOf(type),fl=F?Math.min(F,fit.n):1+(h>>>5)%3,wc=wallOf(b),dc=DOORC[(h>>>16)%8],
 H=fl*.52,lit=done?winGlow():{},gl=done?0xffe3a0:0x7f97a8,rc=snowy(roofOf(b)),tr=blend(wc,0xffffff,.55),dk=blend(rc,0,.25);
 const pane=(x,y,z,w=.2,t=.26)=>{if(view!=='all')box(w+.06,t+.06,.03,0xfaf7ee,x,y-.03,z);box(w,t,.03,gl,x,y,z+.012,null,lit)};
 const entry=(z,x=0,y=0)=>{box(.34,.46,.04,0xfaf7ee,x,y+.06,z);box(.26,.42,.05,dc,x,y+.06,z+.01);box(.44,.06,.2,0xcfc8b8,x,y,z+.1)};
 if(st==='읽고 싶음'){box(1.6,.03,1.45,blend(groundColor(),0xb98f55,.35),0,0,0);for(const x of[-.7,.7])for(const z of[-.6,.6])cyl(.02,.025,.24,0xb98f55,x,0,z,6);for(const z of[-.6,.6])box(1.4,.012,.012,0xf5f2e8,0,.2,z);for(const x of[-.7,.7])box(.012,.012,1.2,0xf5f2e8,x,.2,0);cyl(.03,.03,.75,0x7a5233,0,0,-.1,7);box(.62,.4,.05,0xfff6dd,0,.52,-.06);box(.24,.3,.02,rc,-.11,.57,-.03);box(.22,.28,.02,blend(rc,0xffffff,.4),.13,.58,-.03);return}
 box(1.75,.05,1.6,[0xcdbf9f,0xc9c4b8,0xb9cf9a,0xd9b99a][(h>>>19)%4],0,0,0);
-if(st!=='완독'){const p=st==='중단'?.35:Math.min(.95,Math.max(.12,pg?(+b.page||0)/pg:.35)),T=H+.2;
-box(1.2,Math.max(.12,T*p),1,st==='중단'?0xb9b5ac:wc,0,.05,0,'brick');
-if(p>.3)entry(.5);
-for(const x of[-.75,.75])for(const z of[-.65,.65])cyl(.022,.022,T+.25,0x8d7a55,x,.05,z,6);
-for(let y=.45;y<T+.2;y+=.5){for(const z of[-.65,.65])box(1.6,.03,.1,0xb98f55,0,y,z);for(const x of[-.75,.75])box(.1,.03,1.4,0xb98f55,x,y,0)}
-if(st==='중단'){for(const x of[-.5,0,.5])flower(x,.03,.72,0xe8e8e8);box(1.1,.12,.03,0xd9b13b,0,.4,.7)}
-else{cyl(.03,.03,T+.75,0xe0a526,.95,0,-.6,6);box(1.1,.05,.05,0xe0a526,.55,T+.72,-.6);cyl(.01,.01,.35,0x444444,.1,T+.38,-.6,4);box(.2,.13,.16,wc,.1,T+.26,-.6);for(let i=0;i<3;i++)box(.18,.08,.1,0xc86f4a,-.5+i*.2,.05,.76)}
-return}
+if(st!=='완독'){rising(b,{F,fl,h,wc,tr,gl,entry,stop:st==='중단'});return}
 const wins=(w,z,n,x0=0,skip=true)=>{for(let f=0;f<fl;f++)for(let i=0;i<n;i++){const x=-w/2+w*(i+.5)/n;if(skip&&!f&&Math.abs(x)<.25)continue;pane(x+x0,.2+f*.52,z)}};
 const flag=(x,y,z)=>{cyl(.012,.012,.35,0x777777,x,y,z,5);box(.2,.12,.02,dc,x+.11,y+.22,z)},stack=(x,y,z)=>{box(.15,.4,.15,0xa4584a,x,y,z,'brick');box(.2,.05,.2,0x8a4538,x,y+.4,z)};
-const tex1=['brick','stone',null,null][(h>>>21)%4];
+const tex1=['brick','stone',null,null][(h>>>21)%4],small=F&&pagesOf(b)<50,cc={H,wc,rc,tr,dk,gl,lit,fl,F,h,pane,entry,wins,snow:env.snow};
+if(small&&typeof type==='number'&&type<18&&!b.hx&&!th())cottage(cc);
+else resize1(F,fit,small,cc,()=>{
 if(type===0){box(1.25,H,1.05,wc,0,.05,0,tex1);wins(1.25,.525,3);entry(.525);gable(1.25,.55,1.05,rc,0,H+.05,0);stack(.35,H+.2,-.2)}
-else if(HX[type]){const lw=LOWB;LOWB=(type>28||typeof type==='string')&&(view==='all'||view!=='rail'&&inG(view).length>24)?2:lw;HX[type]({H,wc,rc,tr,dk,gl,lit,fl,h,pane,entry,wins,snow:env.snow});LOWB=lw}
+else if(HX[type]){const lw=LOWB;LOWB=(type>28||typeof type==='string')&&(view==='all'||view!=='rail'&&inG(view).length>24)?2:lw;HX[type](cc);LOWB=lw}
 else if(type===1){box(1.15,H,1,wc,0,.05,0,tex1);for(let f=1;f<fl;f++)box(1.2,.05,1.05,tr,0,f*.52+.02,0);wins(1.15,.5,3);entry(.5);hip(1.45,.55,1.3,rc,0,H+.05,0);ball(.05,0xf0c23c,0,H+.62,0)}
 else if(type===2){cyl(.52,.56,H+.35,wc,0,.05,0,24,tex1);for(let f=0;f<=fl;f++)pane(f?(f%2?.17:-.17):0,.3+f*.5+(f?0:.35),.53,.17,.22);entry(.54);cyl(0,.72,.75,rc,0,H+.4,0,24);flag(0,H+1.1,0)}
 else if(type===3){box(1.35,H,1,wc,0,.05,0);wins(1.35,.5,4);entry(.5);box(1.45,.1,1.1,rc,0,H+.05,0);for(let i=0;i<7;i++){const a=box(.2,.03,.36,i%2?0xffffff:rc,-.6+i*.2,.6,.64);a.rotation.x=.4}for(const x of[-.4,.1])ball(.1,0x5fa85a,x,H+.2,.2)}
 else if(type===4){box(1.2,H,.95,wc,0,.05,0);wins(1.2,.475,3);entry(.475);for(const s of[-1,1]){const p=box(.78,.09,1.2,0xfdfaf0,s*.36,H+.13,0);p.rotation.z=s*.3;const q=box(.84,.04,1.28,rc,s*.38,H+.07,0);q.rotation.z=s*.3}box(.06,.05,1.28,rc,0,H+.02,0)}
-else if(type===5){let y=.05;const cs=[rc,wc===0xfdfaf2?tr:blend(wc,0,.08),dc];for(let i=0;i<=fl;i++){const w=1.3-(i%2)*.14,c=cs[i%3],o=(i%3-1)*.05;box(w,.05,1.05,c,o,y,0);box(w-.1,.34,.95,0xfdfaf0,o+.03,y+.05,0);box(.06,.44,1.05,c,o-w/2,y,0);box(w,.05,1.05,c,o,y+.39,0);if(i)for(const x of[-.28,.28])pane(x+o,y+.12,.48,.17,.18);y+=.44}entry(.5);hip(.7,.4,.7,rc,0,y,0)}
+else if(type===5){let y=.05;const bh=fl>5?.4:.44;const cs=[rc,wc===0xfdfaf2?tr:blend(wc,0,.08),dc];for(let i=0;i<=fl;i++){const w=1.3-(i%2)*.14,c=cs[i%3],o=(i%3-1)*.05;box(w,.05,1.05,c,o,y,0);box(w-.1,bh-.1,.95,0xfdfaf0,o+.03,y+.05,0);box(.06,bh,1.05,c,o-w/2,y,0);box(w,.05,1.05,c,o,y+bh-.05,0);if(i)for(const x of[-.28,.28])pane(x+o,y+.12,.48,.17,.18);y+=bh}entry(.5);hip(.7,.4,.7,rc,0,y,0)}
 else if(type===6){box(.8,H,1.05,wc,-.32,.05,-.1,tex1);gable(.8,.5,1.05,rc,-.32,H+.05,-.1);const k=Math.max(.52,H-.52);box(.72,k,.72,tr,.42,.05,.02);hip(.88,.36,.9,rc,.42,k+.05,.02);wins(.8,.425,1,-.32,false);entry(.38,.42);for(let f=1;f*.52<k-.1;f++)pane(.42,.2+f*.52,.38);stack(-.5,H+.15,-.35)}
-else if(type===7){for(let f=0;f<fl;f++){const o=(f%2?.14:-.12),w=1.25-f*.1;box(w,.46,1-f*.06,f%2?tr:wc,o,.05+f*.52,-.05);box(w+.12,.06,1.08-f*.06,f%2?dk:rc,o,.51+f*.52,-.05);box(w*.42,.28,.03,gl,o+w*.22,.15+f*.52,.46-f*.03,null,lit);if(f){const x0=Math.max(o-w/2,(f%2?-.12:.14)-(w+.1)/2)+.03,z=.49-f*.03;for(let i=0;i<5;i++)box(.02,.16,.02,0xffffff,x0+i*.12,.05+f*.52,z);box(.5,.02,.03,0xffffff,x0+.24,.2+f*.52,z)}}entry(.46,-.35);const y=.05+fl*.52;for(const [x,z] of[[-.35,.1],[.2,-.2]])ball(.12,0x5fa85a,x,y+.12,z);box(.3,.2,.3,rc,.35,y,.05)}
+else if(type===7){const P=fl>3?FT[fl]/fl:.52,n1=Math.min(.1,.55/fl),n2=Math.min(.06,.3/fl);for(let f=0;f<fl;f++){const o=(f%2?.14:-.12),w=1.25-f*n1;box(w,P-.06,1-f*n2,f%2?tr:wc,o,.05+f*P,-.05);box(w+.12,.06,1.08-f*n2,f%2?dk:rc,o,.05+P-.06+f*P,-.05);box(w*.42,.28,.03,gl,o+w*.22,.15+f*P,.46-f*n2/2,null,lit);if(f){const x0=Math.max(o-w/2,(f%2?-.12:.14)-(w+n1)/2)+.03,z=.49-f*n2/2;for(let i=0;i<5;i++)box(.02,.16,.02,0xffffff,x0+i*.12,.05+f*P,z);box(.5,.02,.03,0xffffff,x0+.24,.2+f*P,z)}}entry(.46,-.35);const y=.05+fl*P;for(const [x,z] of[[-.35,.1],[.2,-.2]])ball(.12,0x5fa85a,x,y+.12,z);box(.3,.2,.3,rc,.35,y,.05)}
 else if(type===8){cyl(.66,.7,H*.8,wc,0,.05,0,26,tex1);cyl(.72,.72,.07,tr,0,H*.8+.05,0,26);dome(.66,rc,0,H*.8+.1,0,{roughness:.5});for(let f=0;f<fl;f++)for(const x of[-.34,.34]){if(H*.8<.4+f*.45)break;pane(x,.2+f*.45,.61,.17,.22)}entry(.68);cyl(.1,.12,.16,tr,0,H*.8+.72,0,12);ball(.09,0xf0c23c,0,H*.8+.94,0)}
-else if(type===9){const T=1.15+fl*.24,g=new THREE.Shape();g.moveTo(-.68,0);g.lineTo(.68,0);g.lineTo(0,T);const e=new THREE.ExtrudeGeometry(g,{depth:1,bevelEnabled:false});e.translate(0,0,-.5);mesh(e,wc,0,.05,0);const a=Math.atan2(T,.68),len=Math.hypot(.68,T)+.12;for(const s of[-1,1])box(len,.08,1.2,rc,s*.36,T/2+.02,0,'tile').rotation.z=-s*a;entry(.5);pane(0,.68,.51,.26,.24);if(fl>1)pane(0,1.08,.51,.16,.18);box(1.1,.05,.3,0xa8743f,0,.04,.66)}
+else if(type===9){const T=F>2?1.6+FT[F]-FT[2]:1.15+fl*.24,g=new THREE.Shape();g.moveTo(-.68,0);g.lineTo(.68,0);g.lineTo(0,T);const e=new THREE.ExtrudeGeometry(g,{depth:1,bevelEnabled:false});e.translate(0,0,-.5);mesh(e,wc,0,.05,0);const a=Math.atan2(T,.68),len=Math.hypot(.68,T)+.12;for(const s of[-1,1])box(len,.08,1.2,rc,s*.36,T/2+.02,0,'tile').rotation.z=-s*a;entry(.5);if(F>2)for(let f=1;f<F;f++){const y=.14+FT[f]*(T-.55)/FT[F],w=1.36*(1-(y+.25)/T)-.14,n=Math.max(1,Math.floor(w/.3));for(let i=0;i<n;i++)pane((i-(n-1)/2)*.3,y,.51,Math.min(.18,w),.2);box(1.36*(1-(y-.06)/T),.03,.05,tr,0,y-.09,.5)}else{pane(0,.68,.51,.26,.24);if(fl>1)pane(0,1.08,.51,.16,.18)}box(1.1,.05,.3,0xa8743f,0,.04,.66)}
 else if(type===10){const T=H+.45;box(.95,T,.9,wc,0,.05,0,tex1);box(1.05,.08,1,tr,0,T+.02,0);wins(.95,.45,2,0,false);entry(.45);const f=cyl(.2,.2,.04,0xffffff,0,0,0,20);f.position.set(0,T-.14,.46);f.rotation.x=1.571;const m=(h>>>4)%12*.5236;for(const [q,l] of[[m,.1],[m*3+1,.15]]){const n=box(.022,l,.015,0x222222,Math.sin(q)*l/2,T-.14-l/2+Math.cos(q)*l/2,.49);n.rotation.z=-q}cyl(0,.78,.85,rc,0,T+.1,0,4).rotation.y=.785;ball(.05,0xf0c23c,0,T+.98,0)}
+else if(type===11&&F>2)pagoda(cc,F);
 else if(type===11){box(1.45,.14,1.2,0xb9b2a4,0,.05,0,'stone');const n=Math.min(2,fl),R=(w,y)=>{hip(w+.45,.42,1.35,dk,0,y,0);box(w*.5,.08,.13,blend(dk,0,.3),0,y+.38,0);for(const a of[-1,1])for(const c of[-1,1]){const e=box(.28,.05,.09,blend(dk,0,.3),a*(w/2+.12),y+.04,c*.55);e.rotation.z=a*.45}};for(let f=0;f<n;f++){const w=1.2-f*.35,y=.19+f*.95;box(w,.52,.8,f?tr:wc,0,y,0);for(let i=0;i<=3;i++)cyl(.035,.035,.52,0x9c3b2a,-w/2+w*i/3,y,.43,8);for(const x of f?[0]:[-w/3,w/3])pane(x,y+.13,.41,.18,.24);R(w,y+.52)}entry(.42,0,.12)}
 else if(type===12){cyl(.17,.27,.95,0x7a5233,0,.05,-.05,9);for(const s of[-1,1]){const q=cyl(.05,.08,.6,0x7a5233,s*.24,.55,-.05,7);q.rotation.z=-s*.7}for(const [x,y,z,r] of[[-.5,1.25,-.35,.36],[.52,1.35,-.3,.38],[0,2.15,-.35,.42],[-.35,1.9,-.4,.33],[.4,1.95,-.35,.34]])ball(r,env.snow?0xe8f0ea:[0x5fa85a,0x4a8f47][x>0?1:0],x,y,z);cyl(.68,.68,.06,0xa8743f,0,.98,0,16);box(.8,.6,.7,wc,0,1.04,.02);gable(.8,.42,.8,rc,0,1.64,.02);pane(-.22,1.2,.38,.17,.2);box(.22,.4,.04,dc,.18,1.05,.37);for(const s of[-.09,.09])cyl(.014,.014,1,0xb98f55,.42+s,.05,.7,5);for(let i=0;i<5;i++)box(.18,.02,.02,0xb98f55,.42,.15+i*.18,.7)}
 else if(type===13){const T=Math.max(.75,H);box(1.05,T*.8,.85,wc,0,.05,-.05,'stone');for(let i=0;i<5;i++)box(.12,.12,.12,tr,-.44+i*.22,T*.8+.05,.32);for(const s of[-1,1]){cyl(.24,.26,T+.15,tr,s*.56,.05,.22,14,'stone');cyl(0,.34,.5,rc,s*.56,T+.2,.22,16);pane(s*.56,T*.62,.47,.1,.2)}box(.42,T+.35,.4,wc,0,.05,-.25,'stone');cyl(0,.38,.5,rc,0,T+.4,-.25,4).rotation.y=.785;flag(0,T+.86,-.25);entry(.38)}
 else if(type===14){const T=H+.5;cyl(.44,.44,.14,0xf08aa0,0,.05,0,18);cyl(.46,.46,.1,0xc8ced2,0,.19,0,18);cyl(.44,.44,T,rc,0,.29,0,6);for(let i=0;i<3;i++)box(.06,T,.02,blend(rc,0xffffff,.3),(i-1)*.2,.29,.39);cyl(.15,.45,.5,0xf0d2a0,0,T+.29,0,6);cyl(0,.15,.2,0x33343a,0,T+.79,0,8);for(let f=0;f<fl;f++)pane(0,.72+f*.45,.4,.18,.22);entry(.42)}
 else if(type===15){box(1.3,H,1,wc,0,.05,0,tex1);const q=cyl(.65,.65,1.12,rc,0,0,0,26);q.rotation.x=1.571;q.position.set(0,H+.05,0);q.scale.z=.62;const f=cyl(.5,.5,.02,tr,0,0,0,24);f.rotation.x=1.571;f.position.set(0,H+.07,.57);f.scale.z=.55;wins(1.3,.5,3);entry(.5);pane(0,H+.08,.575,.24,.16)}
 else if(type===16){const cs=[wc,WALLC[(styleOf(b)[2]+5)%16],WALLC[(styleOf(b)[2]+10)%16]],rs=[rc,snowy(ROOFS[(styleOf(b)[1]+4)%16]),snowy(ROOFS[(styleOf(b)[1]+9)%16])];for(let i=0;i<3;i++){const x=-.48+i*.48,T=H+[.1,.4,-.05][(i+h)%3];box(.46,T,.95,cs[i],x,.05,0);((i+h)%2?hip:gable)(.48,.38,1,rs[i],x,T+.05,0);for(let f=0;f*.52<T-.4;f++)if(f||i!==1)pane(x,.2+f*.52,.475,.18,.24)}entry(.475)}
+else if(F>1)cups(cc,F);
 else{const T=.7+fl*.2;cyl(.75,.75,.06,tr,0,.05,0,26);cyl(.66,.46,T,wc,0,.11,0,26);cyl(.67,.655,.09,rc,0,T*.55,0,26);cyl(.6,.6,.02,0x7a4a2e,0,T+.105,0,24);ring(.21,.055,wc,.66,.15+T*.55,0);for(const x of[-.27,.27])pane(x,.18+T*.55,.57,.16,.2);entry(.52);for(let i=0;i<4;i++)ball(.09+i*.035,0xf6f6f6,Math.sin(i*1.3)*.09,T+.25+i*.2,0)}
+});
 // 집 앞 작은 물건도 책마다 다릅니다
 const e=(h>>>23)%7,bush=()=>{for(const s of[-1,1])ball(.11,0x5fa85a,s*.7,.12,.6)};
 if(e===1)for(const s of[-1,1])for(let i=0;i<2;i++)flower(s*(.52+i*.2),.03,.68,ROOFS[(h+i*3)%8],i);
@@ -817,6 +872,14 @@ else if(e===5){cyl(.018,.022,.6,0x33404d,-.68,.05,.68,7);ball(.07,0xffe9a8,-.68,
 else if(e===6){box(.36,.035,.14,0xb98f55,.56,.2,.68);for(const x of[.43,.69])box(.03,.16,.12,0x7a5233,x,.05,.68);ball(.11,0x5fa85a,-.7,.12,.6)}
 else bush()}
 
+// 높은 집에 가려진 곳 보기: 보고 있는 책이나 주민, 산책하는 '나' 앞을 막는 집은 그 자리만 비쳐 보입니다
+const CUT={value:new THREE.Vector4()};let cardB=null;
+function seeThrough(m){m.onBeforeCompile=q=>{q.uniforms.uCut=CUT;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vCut;').replace('#include <project_vertex>','#include <project_vertex>\nvCut=(modelMatrix*vec4(transformed,1.)).xyz;');
+q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCut;uniform vec4 uCut;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(uCut.w>.5&&vCut.y>.4){vec3 d=uCut.xyz-cameraPosition,a=vCut-cameraPosition;float l=length(d);d/=l;float t=dot(a,d),k=length(a-d*t);if(t<l-1.&&k<1.25&&(k<.95||mod(floor(gl_FragCoord.x*.5)+floor(gl_FragCoord.y*.5),2.)<.5))discard;}')}}
+function cutAt(){let x=null,z=0;if(view!=='all'&&!room){if(mode==='walk'&&me){x=me.x;z=me.z}else if(!$('card').hidden){const a=sel&&actors.includes(sel)?sel.g.position:cardB&&spots.find(s=>s.b===cardB);if(a){x=a.x;z=a.z}}}CUT.value.set(x??0,.5,z,x===null?0:1)}
+// 화면에서 누른 곳에 서 있는 집. 높은 집은 위층을 눌러도 그 집이 골라집니다
+const topOf=b=>{const F=floorsOf(b);return(b.status||'완독')==='완독'?(F?FT[F]:1.1)+.55:b.status==='읽고 싶음'?.5:FT[Math.min(F||10,Math.round((+b.page||0)/100))]+.7};
+function houseHit(ray){let best=null,t0=1e9;const p=new THREE.Vector3(),q=new THREE.Box3();if(view==='all'||room)return null;for(const o of spots){if(!o.b)continue;q.min.set(o.x-.6,0,o.z-.55);q.max.set(o.x+.6,topOf(o.b),o.z+.55);if(!ray.intersectBox(q,p))continue;const c=CUT.value;if(c.w){const d=new THREE.Vector3(c.x-ray.origin.x,c.y-ray.origin.y,c.z-ray.origin.z),l=d.length(),a=p.clone().sub(ray.origin);d.divideScalar(l);const t=a.dot(d);if(t<l-1&&p.y>.4&&a.addScaledVector(d,-t).length()<.95)continue}const t=p.distanceTo(ray.origin);if(t<t0){t0=t;best=o}}return best&&{s:best,t:t0}}
 const S=2.7,RING=[];
 function lot(i){for(let r=2;RING.length<=i;r++){const a=[];for(let x=-r;x<=r;x++)for(let z=-r;z<=r;z++)if(Math.max(Math.abs(x),Math.abs(z))===r)a.push([x,z]);a.sort((p,q)=>q[1]-p[1]||Math.abs(p[0])-Math.abs(q[0]));if(RING.length<=i&&(!RING.length||RING.r<r)){RING.push(...a);RING.r=r}}return RING[i]}
 const ringsFor=n=>{let r=2,c=16;while(c<n){r++;c+=8*r}return r};
@@ -891,8 +954,8 @@ const HTYPE=new Map();
 function spreadTypes(bs,lay){const T=th()?[...new Set(th().types)]:HOUSES.map((_,i)=>i),at=new Map(),used={},ch=[];bs.map((b,i)=>i).sort((a,b)=>!!bs[b].hx-!!bs[a].hx||a-b).forEach(i=>{const b=bs[i],[x,z]=lay[i],w0=styleOf(b)[0],st=storyHouse(b),want=th()?th().types[w0%th().types.length]:st??w0,near={};for(let dx=-2;dx<3;dx++)for(let dz=-2;dz<3;dz++){const t=at.get((x+dx)+','+(z+dz)),d=Math.abs(dx)+Math.abs(dz);if(t!==undefined)near[t]=(near[t]||0)+(d===1?100:d===2&&dx&&dz?12:2)}
 let t=want;if(near[want]>=(T.length>9?2:12)&&!(b.hx&&!th())&&!(st!==null&&storyOf(b).sure)){const c=q=>(near[q]||0)*50+(used[q]||0)+(hash(b.title+q)%100)/100;t=T.reduce((a,q)=>c(q)<c(a)?q:a,T[0])}at.set(x+','+z,t);used[t]=(used[t]||0)+1;HTYPE.set(b,t);if(!th()&&!visit&&st===null&&styleOK(b.hs)&&b.hs[0]!==t)ch.push([b,t])});if(ch.length){ch.forEach(([b,t])=>b.hs=[t,b.hs[1],b.hs[2]]);if(books.includes(ch[0][0]))store()}}
 function houses(g,bs,lay,parent){spreadTypes(bs,lay);const n=Math.ceil(bs.length/18),box=Array.from({length:n},()=>[]);bs.forEach((b,i)=>{const p=lotAt(g,lay[i]);box[Math.min(n-1,Math.floor((Math.atan2(p[0],p[1])/6.2832+.5)*n))].push([b,p])});
-const base=[g,view==='all',env.snow,env.night,cfg.ground,cfg.theme,thOn()].join();for(const l of box){if(!l.length)continue;const k=base+l.map(([b,p])=>[p[0].toFixed(2),p[1].toFixed(2),b.title,b.author,b.status||'완독',b.status&&b.status!=='완독'?b.page:'',b.pages,HTYPE.get(b),styleOf(b),roofOf(b),wallOf(b)].join('|')).join('\n');let q=BLK.get(k);
-if(!q){const m=bake(()=>l.forEach(([b,p])=>{const was=world,h=new THREE.Group();h.position.set(p[0],0,p[1]);was.add(h);world=h;bookHouse(b);world=was}));m.traverse(o=>{o.userData.keep=true});q={m};BLK.set(k,q)}q.n=blkN;parent.add(q.m)}}
+const base=[g,view==='all',env.snow,env.night,cfg.ground,cfg.theme,thOn()].join();for(const l of box){if(!l.length)continue;const k=base+l.map(([b,p])=>[p[0].toFixed(2),p[1].toFixed(2),b.title,b.author,b.status||'완독',b.status&&b.status!=='완독'?b.page:'',b.pages,floorsOf(b),HTYPE.get(b),styleOf(b),roofOf(b),wallOf(b)].join('|')).join('\n');let q=BLK.get(k);
+if(!q){const m=bake(()=>l.forEach(([b,p])=>{const was=world,h=new THREE.Group();h.position.set(p[0],0,p[1]);was.add(h);world=h;bookHouse(b);world=was}));m.traverse(o=>{o.userData.keep=true;if(o.isMesh)seeThrough(o.material)});q={m};BLK.set(k,q)}q.n=blkN;parent.add(q.m)}}
 // 두 번 연속 쓰지 않은 구역은 메모리에서 지웁니다
 function sweep(){blkN++;for(const [k,q] of BLK)if(q.n<blkN-3){q.m.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});BLK.delete(k)}}
 
@@ -952,8 +1015,10 @@ if(view==='all')decoMeshes(g)}));LOWB=lw0}
 const leafy=(x,z,h)=>{if(th()){tree(x,z);return}if(thOn()&&!env.snow)thing(h%3?'treeB':'treeA',x,0,z,.95+(h%5)*.07,h);else tree(x,z)};
 const hasRoad=()=>!visit&&rides().some(l=>l[2]==='길');
 // 점들이 화면 좌우와 위아래에 들어올 때까지 카메라를 뒤로 뺍니다 (처음 거리의 most배까지)
-function fitView(pts,all,most){if(!R||!pts.length)return;const c=cam.clone(),top=reach*most,v=new THREE.Vector3(),ty=all?0:.6;while(reach<top){c.position.set(mid[0]+Math.sin(angle)*reach,reach*(all?.78:.62),mid[1]+Math.cos(angle)*reach);c.lookAt(mid[0],ty,mid[1]);c.updateMatrixWorld(true);if(pts.every(p=>{v.set(p[0],0,p[1]).project(c);return Math.abs(v.x)<.97&&Math.abs(v.y)<.97}))break;reach*=1.03}}
-function village(g,bs,l){LAY=layout(bs);const rg=VR=rgOf(LAY),E=(rg+.5)*S,rad=reachOf(g,E);mid=[0,0];span=rad*2;reach=19;fitView([...Array(12)].map((_,i)=>[Math.sin(i*.5236)*(rad-1),Math.cos(i*.5236)*(rad-1)]),false,1.5);if(bs.length)hidden={...secretOf(g,E),found:!!(cfg.found&&cfg.found[g])};
+function fitView(pts,all,most){if(!R||!pts.length)return;const c=cam.clone(),top=reach*most,v=new THREE.Vector3(),ty=all?0:.6;while(reach<top){c.position.set(mid[0]+Math.sin(angle)*reach,reach*(all?.78:tilt),mid[1]+Math.cos(angle)*reach);c.lookAt(mid[0],ty,mid[1]);c.updateMatrixWorld(true);if(pts.every(p=>{v.set(p[0],0,p[1]).project(c);return Math.abs(v.x)<.97&&Math.abs(v.y)<.97}))break;reach*=1.03}}
+// 높은 집이 많은 마을은 조금 더 위에서 내려다봅니다
+let tilt=.62;
+function village(g,bs,l){LAY=layout(bs);tilt=.62+Math.min(.36,Math.max(0,bs.reduce((n,b)=>n+topOf(b),0)/(bs.length||1)-1.6)*.2);const rg=VR=rgOf(LAY),E=(rg+.5)*S,rad=reachOf(g,E);mid=[0,0];span=rad*2;reach=19;fitView([...Array(12)].map((_,i)=>[Math.sin(i*.5236)*(rad-1),Math.cos(i*.5236)*(rad-1)]),false,1.5);if(bs.length)hidden={...secretOf(g,E),found:!!(cfg.found&&cfg.found[g])};
 world.add(bake(()=>{box(900,.4,900,groundColor(),0,-.45,0);for(let i=1;i*200<count(g);i++){const w=world,q=new THREE.Group();q.position.set((i-1)*4.5,0,-rad-4);w.add(q);world=q;build(g,level(Math.min(200,count(g)-i*200)));world=w}if(hidden)secretMeshes(hidden,hidden.found);
 if(hasRoad()&&bs.length){const p=ringPts(g,E+1.75,96);strip(p,1.35,0x8f949a,-.004,true);dashes(p,0xf2e3a0,-.001,true)}}));
 inside(g,bs,l,rg,world,LAY);decoG=bake(()=>decoMeshes(g));world.add(decoG);
@@ -1709,7 +1774,7 @@ const TALET=[[/백설\s*공주(?!에게)/,'설ㄱㄴㄷㄹㅁㅂㅅ'],[/신데�
 Object.assign(ITEMS,SITEM);Object.assign(JOBF,SFACE);Object.assign(OWNACT,SACT);
 for(const [k,v] of Object.entries(SKIND)){if(KINDS[k])console.error('겹친 글자',k);KINDS[k]=v[0];KWHO[k]=v[1]}
 {const o=Object.entries(KGROUP);for(const [k] of o)delete KGROUP[k];o.forEach(([k,v])=>{KGROUP[k]=v;if(k==='이야기 친구')KGROUP['마법 이야기']=Object.keys(SKIND).join('')})}
-for(const k in SH)HX[k]=SH[k].f;
+for(const k in SH)HX[k]=SH[k].f;Object.assign(FIT,SFIT);
 // 새로 생긴 것을 그 책의 마을 둘레 빈터에 놓습니다
 function plant1(k,g){cfg.deco=cfg.deco||{};const a=cfg.deco[g]=cfg.deco[g]||[];if(a.length>=DCAP)return false;const lay=layout(inG(g)),E=(rgOf(lay)+.5)*S,big=DECO[k].big||.6;for(let t=0;t<90;t++){const r=E+4.1+Math.floor(t/22)*2.6,h=.35+t*2.39996,sx=Math.sin(h),cz=Math.cos(h),m=r/Math.max(Math.abs(sx),Math.abs(cz)),i=Math.round(sx*m/Q),j=Math.round(cz*m/Q),p=warp(g,i*Q,j*Q),s=secretOf(g,E);if(Math.hypot(p[0]-s.x,p[1]-s.z)<3.4)continue;if(a.some(d=>{const q=warp(g,d[1]*Q,d[2]*Q);return Math.hypot(q[0]-p[0],q[1]-p[1])<big+(DECO[d[0]]?.big||.6)+.35}))continue;a.push([k,i,j,0]);return true}return false}
 // 책과 컬렉션을 맞춥니다. 완독하면 그 책이 뽑은 종류의 아이템이 하나씩 열립니다
@@ -1887,7 +1952,7 @@ board.position.set(0,1,.06);board.userData.own=true;g.add(post,board)}
 let pan=[0,0];const flat=v=>[v.x,v.z];
 function render(){if(!R||TR)return;signs.forEach(g=>g.rotation.y=angle);if(hero)hero.tag.rotation.y=angle-hero.g.rotation.y;if(drops){drops.m.position.x=mid[0]+pan[0]+(drops.k==='비'?0:Math.sin(drops.t*.7)*.6);drops.m.position.z=mid[1]+pan[1];drops.m.rotation.y=angle}const all=view==='all'&&!room,d=reach*zoom,m=[mid[0]+pan[0],mid[1]+pan[1]];
 if(room&&room.lib){cam.position.set(m[0]+Math.sin(angle)*d,5.4*zoom+.6,m[1]+1.5+Math.cos(angle)*d);cam.lookAt(m[0],2.1,m[1]-1.6);R.render(scene,cam);return}
-cam.position.set(m[0]+Math.sin(angle)*d,d*(room?.86:mode==='walk'?.56:all?.78:.62),m[1]+Math.cos(angle)*d);const ty=room?.75:all?0:.6;cam.lookAt(m[0],ty,m[1]);lod(m[0],ty,m[1]);R.render(scene,cam);}
+cam.position.set(m[0]+Math.sin(angle)*d,d*(room?.86:mode==='walk'?.56:all?.78:tilt),m[1]+Math.cos(angle)*d);const ty=room?.75:all?0:.6;cam.lookAt(m[0],ty,m[1]);cutAt();lod(m[0],ty,m[1]);R.render(scene,cam);}
 function resize(){if(!R)return;const c=$('c'),w=c.clientWidth;if(!w)return;R.setPixelRatio(PR());const h=c.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();render()}
 const fingers=new Map();let down=null,pinch=0;
 $('c').onpointerdown=e=>{if(TR){arrive1(TR.f,TR.l);return}fingers.set(e.pointerId,e);e.target.setPointerCapture(e.pointerId);if(fingers.size===1)down={x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,moved:false};else{if(down)down.moved=true;pinch=0}};
@@ -1903,21 +1968,22 @@ $('c').onpointercancel=e=>{joy=null;stick();fingers.delete(e.pointerId);if(!fing
 $('c').onpointerup=e=>{joy=null;stick();fingers.delete(e.pointerId);const d=down;if(fingers.size){const [f]=fingers.values();if(d){d.px=f.clientX;d.py=f.clientY}return}down=null;if(!d||!R)return;
 if(d.moved){if(mode==='walk'||room){if(!room)wilds();render();return}if(Math.hypot(pan[0]-wildAt[0],pan[1]-wildAt[1])>reach*.35)wilds(),render();return}
 const r=$('c').getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
-if(!moving&&mode!=='deco'){let best=null,far=Math.max(9,Math.min(32,.62*r.height/(reach*zoom)*(view==='all'&&!room?CS:1)));for(const a of actors){const v=new THREE.Vector3(),m=a.g.matrixWorld.elements,s=(view==='all'&&!room?CS:1);v.set(m[12],m[13]+.45*s,m[14]);v.project(cam);const q=Math.hypot((v.x+1)/2*r.width-mx,(1-v.y)/2*r.height-my);if(v.z<1&&q<far){far=q;best=a}}
+const ray=new THREE.Raycaster(),h=new THREE.Vector3();ray.setFromCamera(new THREE.Vector2(mx/r.width*2-1,1-my/r.height*2),cam);const hh=houseHit(ray.ray);
+if(!moving&&mode!=='deco'){let best=null,far=Math.max(9,Math.min(32,.62*r.height/(reach*zoom)*(view==='all'&&!room?CS:1)));for(const a of actors){const v=new THREE.Vector3(),m=a.g.matrixWorld.elements,s=(view==='all'&&!room?CS:1);v.set(m[12],m[13]+.45*s,m[14]);if(hh&&v.distanceTo(cam.position)>hh.t+.3)continue;v.project(cam);const q=Math.hypot((v.x+1)/2*r.width-mx,(1-v.y)/2*r.height-my);if(v.z<1&&q<far){far=q;best=a}}
 if(best){meet(best);return}}
-const ray=new THREE.Raycaster(),h=new THREE.Vector3();ray.setFromCamera(new THREE.Vector2(mx/r.width*2-1,1-my/r.height*2),cam);if(!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),h))return;
+if(!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),h))return;
 if(room&&room.lib){if(h.z<-2.6)libOpen(h.x);return}
 if(room){if(h.z<-3.5)showBook(room);return}
-if(mode==='deco'){decoTap(h.x,h.z);return}
+const on=hh&&hh.t<h.distanceTo(cam.position)?hh.s:null;if(mode==='deco'){on&&!carry&&!deckType?decoTap(on.x,on.z+.2):decoTap(h.x,h.z);return}
 if(view==='all'&&!moving&&nearLib(h.x,h.z+1.2,5.6)&&!visit){mode==='walk'?walkTo(LIBP[0],LIBP[1]+6.4):enterLib();return}
 if(view==='all'){const here=spots.find(s=>Math.hypot(s.x-h.x,s.z-h.z)<s.r+.8),cell=here?here.cell:cityCell(h.x,h.z);
 if(moving&&!visit){if(first&&String(cell)==='0,0'){$('info').textContent='거기는 도서관 자리예요. 다른 땅을 눌러 주세요.';return}if(first){const from=cfg.pos[first];if(here)cfg.pos[here.v.id]=from;cfg.pos[first]=cell;first=null;moving=false;keep();const b=mid.slice();draw();pan[0]+=b[0]-mid[0];pan[1]+=b[1]-mid[1];render()}
 else if(here){first=here.v.id;$('info').textContent=`${first} 마을을 옮겨요. 놓을 땅을 누르세요.`}}
 else if(mode==='walk')walkTo(h.x,h.z);else if(here)goVillage(here.v.g)}
-else{let s=null,near=S*.62;for(const o of spots){const q=Math.hypot(o.x-h.x,o.z-.35-h.z);if(q<near){near=q;s=o}}if(s){showBook(s.b);if(mode==='walk'){near=s;walkTo(s.x,s.z+1.15)}}else{sel=null;$('card').hidden=true;if(mode==='walk')walkTo(h.x,h.z)}}};
+else{let s=on,near=S*.62;if(!s)for(const o of spots){const q=Math.hypot(o.x-h.x,o.z-.35-h.z);if(q<near){near=q;s=o}}if(s){showBook(s.b);if(mode==='walk'){near=s;walkTo(s.x,s.z+1.15)}}else{sel=null;$('card').hidden=true;if(mode==='walk')walkTo(h.x,h.z)}}};
 function goVillage(g,b){if(b&&!visit&&isW(b)){landOpen();return}if(room){room=null;angle=back.angle}if(b&&mode)mode=null;view=pick=g;first=null;moving=false;pan=[0,0];zoom=mode==='walk'?.5:1;draw();if(b){const i=inG(g).indexOf(b);if(i>=0){pan=lotAt(g,LAY[i]);zoom=.55;render();showBook(b)}}}
 function seeCard(){requestAnimationFrame(()=>{const c=$('card');if(c.hidden||mode==='walk'||room)return;const q=c.getBoundingClientRect(),over=q.bottom+8-$('tabs').getBoundingClientRect().top;if(over>0)scrollBy({top:Math.min(over,q.top-8),behavior:'smooth'})})}
-function card(title,lines,acts){seeCard();$('card').replaceChildren(el('b',title),...lines.filter(Boolean).map(t=>el('small',t)));const n=el('nav','');acts.forEach(([t,fn,c])=>{const b=el('button',t,c);b.onclick=fn;n.append(b)});if(acts.length)$('card').append(n);$('card').hidden=false}
+function card(title,lines,acts){cardB=null;seeCard();$('card').replaceChildren(el('b',title),...lines.filter(Boolean).map(t=>el('small',t)));const n=el('nav','');acts.forEach(([t,fn,c])=>{const b=el('button',t,c);b.onclick=fn;n.append(b)});if(acts.length)$('card').append(n);$('card').hidden=false}
 // ---------- 표지 ----------
 // 사용자가 넣은 진짜 표지는 책 제목으로 기억합니다. 없는 책은 장르와 제목에 맞춰 우리가 그린 그림 표지를 씁니다
 let covers={};try{covers=JSON.parse(localStorage.getItem('covers'))||{}}catch(e){}
@@ -1962,10 +2028,10 @@ function shrink(f,ok,bad){const im=new Image(),u=URL.createObjectURL(f);im.onerr
 function setCover(b,src){const k=norm(b.title),old=covers[k];if(src)covers[k]=src;else delete covers[k];try{localStorage.setItem('covers',JSON.stringify(covers))}catch(e){if(old)covers[k]=old;else delete covers[k];return false}for(const o of books)if(norm(o.title)===k)o.cover='';store();return true}
 // 진짜 표지 넣기와 서점에서 보기
 function coverTools(b,redo){const n=el('nav',''),l=el('label',coverOf(b)?'표지 바꾸기':'진짜 표지 넣기','pickf'),i=document.createElement('input'),m=el('small',''),a=el('a','교보문고에서 표지 보기');i.type='file';i.accept='image/*';i.setAttribute('aria-label','표지 사진 고르기');i.onchange=()=>{const f=i.files[0];if(f)shrink(f,s=>{if(setCover(b,s)){list();redraw();redo()}else m.textContent='저장 공간이 모자라 표지를 넣지 못했어요.'},()=>m.textContent='사진을 읽지 못했어요. 다른 사진을 골라 주세요.')};l.append(i);a.href='https://search.kyobobook.co.kr/search?keyword='+encodeURIComponent(b.title);a.target='_blank';a.rel='noopener noreferrer';n.append(l);if(coverOf(b)){const x=el('button','그림 표지로');x.onclick=()=>{setCover(b,'');for(const o of books)if(norm(o.title)===norm(b.title))o.cover='';store();list();redraw();redo()};n.append(x)}const w=el('div','','ctools');w.append(n,a,m);return w}
-function showBook(b){sel=null;const st=b.status||'완독';if(b.anon){card('친구가 읽은 책',[`${b.genre}, ${st}`],[]);return}
+function showBook(b){sel=null;const st=b.status||'완독';if(b.anon){card('친구가 읽은 책',[`${b.genre}, ${st}`],[]);cardB=b;return}
 const when=[b.start,b.end||b.date].some(Boolean)?`${b.start||''} ~ ${b.end||b.date||''}`:'';card(b.title,[starText(b.star),when,[b.author,+b.re>1?`${b.re}번 읽음`:st,b.pages?`${b.page||0}/${b.pages}쪽`:''].filter(Boolean).join(', '),b.memo,castOf(b).length?(castOf(b)[0].guest?'놀러 온 손님: ':'사는 인물: ')+castOf(b).map(x=>x.n||KINDS[x.k]).join(', '):b.status==='읽고 싶음'?'':'이 책에는 아직 인물이 없어요.'],
 [...(room===b?[['밖으로 나가기',()=>leaveRoom(),'go'],...(visit?[]:[[`인테리어 바꾸기 (${ROOMS[roomOf(b)].n})`,()=>{b.rm=(roomOf(b)+1)%ROOMS.length;store();redraw();showBook(b)}]])]:st==='완독'?[['들어가기',()=>enterRoom(b),'go']]:[]),...(visit?[]:[['인물 꾸미기',()=>openCast(b)],['건물 모양과 색',()=>houseColors(b)],...(st==='완독'?[['한 번 더 읽었어요',()=>{reread(b);showBook(b)}]]:[]),['기록 수정',()=>edit(b)]])]);
-const box2=el('div','','book');const kids=[...$('card').childNodes],txt=el('div','');txt.append(...kids);box2.append(coverEl(b),txt);$('card').replaceChildren(box2);if(st==='읽고 싶음'){txt.insertBefore(el('small','읽고 싶은 책이에요. 읽기 시작하면 건물을 지어요.'),txt.children[1]);if(!visit){const q=el('button','읽기 시작','go');q.onclick=()=>startRead(b);txt.querySelector('nav').prepend(q)}}else if(st!=='완독')txt.insertBefore(el('small',st==='중단'?'공사를 멈춘 책이에요.':'아직 공사 중이에요. 완독하면 안에 들어갈 수 있어요.'),txt.children[1])}
+cardB=b;const box2=el('div','','book');const kids=[...$('card').childNodes],txt=el('div','');txt.append(...kids);box2.append(coverEl(b),txt);$('card').replaceChildren(box2);if(st==='읽고 싶음'){txt.insertBefore(el('small','읽고 싶은 책이에요. 읽기 시작하면 건물을 지어요.'),txt.children[1]);if(!visit){const q=el('button','읽기 시작','go');q.onclick=()=>startRead(b);txt.querySelector('nav').prepend(q)}}else if(st!=='완독')txt.insertBefore(el('small',st==='중단'?'공사를 멈춘 책이에요.':'아직 공사 중이에요. 완독하면 안에 들어갈 수 있어요.'),txt.children[1])}
 function meet(a){sel=a;render();greet(a);const x=a.x;if(a.me1){const b=a.bk;card(x.n||'나',[b?`『${b.title}』 읽는 중`:'',visit?'':ptText(points().left)],[...(visit?[]:[['꾸미기',shopOpen,'go']]),['산책하기',()=>setMode('walk')],...(b?[['이 책 보기',()=>showBook(b)]]:[])]);return}if(a.land){card(a.npc,[`『${a.b.title}』${josa(a.b.title,'을','를').slice(a.b.title.length)} 읽고 찾아왔어요. 땅을 넓히면 집을 지을 수 있어요.`],[['땅 넓히기',landOpen,'go']]);return}if(a.npc){card(a.npc,[],[]);return}card(x.n||`${KINDS[x.k]} 주민`,[x.guest?`『${a.b.title}』 집에 놀러 온 손님`:`『${a.b.title}』에 사는 ${KINDS[x.k]}`,!visit&&!x.guest&&a.b.memo?`“${short(a.b.memo.replace(/\s+/g,' '),70)}” 이 말을 아직 기억해요.`:'',a.act?'지금 '+a.act[0]:a.sit||a.read&&a.fix?'지금 책을 읽고 있어요':'',x.f],visit?[['내 책에 데려오기',()=>adopt(x,a.b),'go']]:view==='all'?[['마을로 들어가기',()=>goVillage(a.b.genre,a.b),'go']]:[...(room?[]:[['이 책 보기',()=>showBook(a.b),'go']]),['인물 꾸미기',()=>openCast(a.b)]])}
 
 // ---------- 인물 꾸미기와 나누기 ----------
@@ -2540,7 +2606,7 @@ if(cfg.jobs!==1){for(const b of books)b.g0=1;cfg.jobs=1;store();keep()}
 list();draw();stats();tab('마을');requestAnimationFrame(tick);
 // ---------- 테마 고르기 ----------
 const TPICS={};
-function themePic(v,k){if(TPICS[k]){v.getContext('2d').drawImage(TPICS[k],0,0,v.width,v.height);return}const was=cfg.theme,e=env,c=canv(300),T=k?THEMES[k]:null;cfg.theme=k;env={...env,snow:!!(T&&T.snow),night:!!(T&&T.dark)};const mk=(i,n,x,z)=>at3(x,0,z,()=>bookHouse({title:'테마'+i,author:'',genre:'소설',status:'완독',pages:[300,420][i%2],hs:[n,i+1,i]}));
+function themePic(v,k){if(TPICS[k]){v.getContext('2d').drawImage(TPICS[k],0,0,v.width,v.height);return}const was=cfg.theme,e=env,c=canv(300),T=k?THEMES[k]:null;cfg.theme=k;env={...env,snow:!!(T&&T.snow),night:!!(T&&T.dark)};const mk=(i,n,x,z)=>at3(x,0,z,()=>bookHouse({title:'테마'+i,author:'',genre:'소설',status:'완독',pages:200,hs:[n,i+1,i]}));
 try{shot(c,()=>{const g=groundColor();cyl(2.3,2.4,.12,g,0,-.12,0,30);mk(0,0,-.75,-.35);mk(1,1,.95,.1);tree(-1.6,.75);const t=th();t?t.small(.05,1.25,3):flower(.05,0,1.25,0xf48fb1,1);lampAt(1.85,1.15)})}finally{cfg.theme=was;env=e}
 const o=canv(300),q=o.getContext('2d'),g=q.createLinearGradient(0,0,0,300);const s=T?num(T.sky):num(BASE.sky);g.addColorStop(0,hex(s));g.addColorStop(1,hex(blend(s,0xffffff,T&&T.dark?.12:.5)));q.fillStyle=g;q.fillRect(0,0,300,300);q.drawImage(c,-22,-6,344,344);TPICS[k]=o;v.getContext('2d').drawImage(o,0,0,v.width,v.height)}
 // 무료 테마와 꾸러미 테마. 결제는 스토어용 앱에서 붙이고, 지금은 시험용으로 엽니다
@@ -2666,7 +2732,7 @@ put(()=>{for(let i=0;i<9;i++)peak(54+i*6.2,-30-rnd(i)*10,7+rnd(i+3)*3,11+rnd(i+6
 put(()=>{LOWB=true;for(let i=0;i<34;i++){const x=52+i*.78,z=-3.4-(i*7%11)*.95,c=[0xe8703a,0xf0a83a,0xd8433f,0xf5c542,0x5a9a4a][i%5];cyl(.1,.14,.8,0x6a4a34,x,0,z,6);if(i%4===3)tree(x+.4,z-.6);else for(const [a,b,d,r] of[[0,1.15,0,.52],[.34,.95,.1,.34],[-.34,1,0,.36]])ball(r,snowy(c,.45),x+a,b,z+d)}for(let i=0;i<30;i++){const x=56+i*1.35,z=2.1+(i*5%7)*.55;for(const q of[0,.42])ball(.2,[0xe8703a,0xf5c542,0x5a9a4a,0xd8433f][i%4],x+q*.8,.1,z).scale.y=.7}LOWB=false});
 // 4. 친구 마을 역
 put(()=>{const x=RAILX;box(13,.32,2.6,0xd9d0bc,x-3,0,-2.35);box(13,.05,.18,0xf5d53a,x-3,.32,-1.15);at3(x-5.2,.32,-3.1,()=>{box(4.2,1.5,1.2,0xf8ecd2,0,0,0);gable(4.2,.9,1.2,0xb8523f,0,1.5,0);for(const q of[-1.4,1.4])box(.6,.7,.05,0x8fd0e6,q,.45,.61);box(.7,1.1,.05,0x7a4a2e,0,0,.61);const c=cyl(.24,.24,.06,0xffffff,0,0,0,18);c.rotation.x=1.571;c.position.set(0,1.75,.66);box(.02,.16,.02,0x222222,0,1.75,.7);box(.12,.02,.02,0x222222,.05,1.75,.7)});
-for(const q of[-1.2,2.4]){cyl(.05,.06,1.7,0x33404d,x+q,.32,-3.1,8);ball(.15,0xfff0b8,x+q,2.1,-3.1)}for(let i=0;i<6;i++)at3(x-14+i*4.6,0,-8.4-(i%2)*2.4,()=>bookHouse({title:'친구집'+i,author:'',genre:names[i*3%names.length],status:'완독',pages:300+i*60,hs:[i*3%18,i*5%16,i*3%16]}),1.25);for(let i=0;i<8;i++)leafy(x-17+i*4.3,-6.2-(i%3)*.6,i)});
+for(const q of[-1.2,2.4]){cyl(.05,.06,1.7,0x33404d,x+q,.32,-3.1,8);ball(.15,0xfff0b8,x+q,2.1,-3.1)}for(let i=0;i<6;i++)at3(x-14+i*4.6,0,-8.4-(i%2)*2.4,()=>bookHouse({title:'친구집'+i,author:'',genre:names[i*3%names.length],status:'완독',pages:200+i%2*100,hs:[i*3%18,i*5%16,i*3%16]}),1.25);for(let i=0;i<8;i++)leafy(x-17+i*4.3,-6.2-(i%3)*.6,i)});
 return out}
 function leaveRail(){const f=tripTo;$('trip').close();if(!R||still.matches){arrive1(f,null);return}tab('마을');scrollTo(0,0);room=null;mode=null;$('card').hidden=true;$('lib').hidden=true;if(world){scene.remove(world);drop(world)}if(wild){scene.remove(wild);drop(wild);wild=null}if(drops){scene.remove(drops.m);drops=null}
 signs=[];actors=[];spots=[];cars=[];flyers=[];hidden=null;decoG=null;me=hero=null;near=null;world=new THREE.Group();scene.add(world);mid=[0,0];span=20;reach=19;const was=view;view='rail';railLand(f);view=was;scene.fog=new THREE.Fog(env.sky,34,88);
@@ -2846,18 +2912,20 @@ function bitW(){const a=[];let c=0,n=0;return{a,w(v,b){for(let i=b-1;i>=0;i--){c
 function bitR(a){let p=0;return{r(b){let v=0;while(b--){if(p>=a.length*8)throw Error('짧음');v=v*2+(a[p>>3]>>(7-p%8)&1);p++}return v},align(){p=Math.ceil(p/8)*8},rest(){return a.slice(Math.ceil(p/8))}}}
 const sum8=a=>a.reduce((x,b)=>(x*31+b)&255,7),flate=async(u,C)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new C('deflate-raw'))).arrayBuffer()),
 flOf=b=>+b.pages?Math.min(4,1+Math.floor(b.pages/220)):1+(hash(b.title+(b.author||''))>>>5)%3,own2=x=>!!x&&!!(x.n||x.f||x.y||x.o||x.e||x.t||x.b||x.d||x.p&&x.p!=='없음'||x.z&&x.z!==1);
-async function pack2(withB,withQ){const G2=B2G(),K=B2K(),D=B2D(),q=bitW(),te=new TextEncoder(),hexn=c=>parseInt(String(c).slice(1),16)||0,nm=te.encode([...String(cfg.name||'')].slice(0,20).join('')),txt=[];
+async function pack2(withB,withQ){const G2=B2G(),K=B2K(),D=B2D(),q=bitW(),te=new TextEncoder(),hexn=c=>parseInt(String(c).slice(1),16)||0,nm=te.encode([...String(cfg.name||'')].slice(0,20).join('')),txt=[],fls=[];
 q.w(1,4);q.w(B2T().indexOf(cfg.theme)+1,6);q.w(nm.length,7);nm.forEach(b=>q.w(b,8));
 for(const k of['sky','ground']){const f=cfg[k]&&cfg[k]!==BASE[k]&&/^#[0-9a-f]{6}$/i.test(cfg[k]);q.w(f?1:0,1);if(f)q.w(hexn(cfg[k]),24)}
 for(const t of['탈','살','꾸'])q.w(Math.min(1023,giftN(t)),10);
 let room2=300;for(const g of G2){const all=inG(g),done=count(g),p=cfg.pos&&cfg.pos[g],bs=all.slice(0,Math.min(300,room2)),dc=decoOf(g).filter(d=>D.includes(d[0])).slice(0,DCAP);const any=all.length||dc.length;q.w(any?1:0,1);if(!any)continue;room2-=bs.length;
 q.w(Math.min(2000,done),11);q.w(bs.length,9);q.w(p?1:0,1);if(p)for(const v of p)q.w(v+50,7);for(const k of['roof','wall']){const c=cfg[k]&&cfg[k][g];q.w(Number.isInteger(c)?1:0,1);if(Number.isInteger(c))q.w(c,24)}
 const L=layout(all),used=new Set();let k=0;const next=()=>{while(used.has(String(lot(k))))k++;return lot(k)};
-bs.forEach((b,i)=>{const l=L[i],n=next(),f=String(l)!==String(n)&&lotOK(l);used.add(String(f?l:n));q.w(f?1:0,1);if(f)for(const v of l)q.w(v+8,5);const s=styleOf(b),st=b.status||'완독';q.w((s[0]*16+s[1])*16+s[2],13);q.w(flOf(b)-1,2);q.w(st==='완독'?0:1,1);if(st!=='완독'){q.w(STATUS.indexOf(st),2);q.w(+b.pages?Math.max(0,Math.min(15,Math.round((+b.page||0)/b.pages*15))):0,4)}
+bs.forEach((b,i)=>{const l=L[i],n=next(),f=String(l)!==String(n)&&lotOK(l);used.add(String(f?l:n));q.w(f?1:0,1);if(f)for(const v of l)q.w(v+8,5);const s=styleOf(b),st=b.status||'완독';q.w((s[0]*16+s[1])*16+s[2],13);q.w(flOf(b)-1,2);fls.push(pagesOf(b)>0&&pagesOf(b)<50?'0':(floorsOf(b)||flOf(b)).toString(36));q.w(st==='완독'?0:1,1);if(st!=='완독'){q.w(STATUS.indexOf(st),2);q.w(+b.pages?Math.max(0,Math.min(15,Math.round((+b.page||0)/b.pages*15))):0,4)}
 const x=castOf(b)[0],ki=x&&!x.guest?K.indexOf(x.k)+1:0;q.w(ki,8);if(ki&&!NATURAL[x.k]){const c=dye(b,0,x),j=DYE.indexOf(c);q.w(j<0?hash(c)%8:j,3)}
 if(withB)txt.push([b.title,b.author||'',b.page||'',b.pages||'',own2(x)?JSON.stringify({...x,c:dye(b,0,x)}):'',b.hx?1:''].map(v=>String(v).replace(/[\t\n]/g,' ')).join('\t'))});
 q.w(dc.length,8);const w=dc.some(d=>Math.max(Math.abs(d[1]),Math.abs(d[2]))>63)?8:7,o=w>7?80:64;if(dc.length)q.w(w-7,1);for(const d of dc){const t=((d[3]||0)%4+4)%4;q.w(D.indexOf(d[0]),8);q.w(d[1]+o,w);q.w(d[2]+o,w);q.w(t?1:0,1);if(t)q.w(t,2)}}
 const qs=withQ?(cfg.quotes||[]).slice(-12):[];q.w(withB?1:0,1);q.w(qs.length,4);let tail=new Uint8Array();for(const x of qs)txt.push([short(x.text,58),short(x.book,28)].map(v=>String(v).replace(/[\t\n]/g,' ')).join('\t'));
+// 맨 끝 줄은 집마다의 층수입니다(0 오두막, 1~a 층). 예전 앱은 이 줄을 읽지 않고 지나갑니다
+if(!withB&&fls.length)txt.push(fls.join(''));
 if(txt.length){tail=te.encode(txt.join('\n'));let z=0;if(typeof CompressionStream==='function')try{const c=await flate(tail,CompressionStream);if(c.length<tail.length){tail=c;z=1}}catch(e){}q.w(z,1)}
 const a=[...q.end(),...tail];a.unshift(sum8(a));let s='';for(const b of a)s+=String.fromCharCode(b);return btoa(s).replace(/=+$/,'')}
 // 짧은 글을 예전 글과 같은 모양의 자료로 풀어 줍니다
@@ -2866,7 +2934,7 @@ d.th=B2T()[r.r(6)-1]||'';d.name=td.decode(new Uint8Array(Array.from({length:r.r(
 for(const g of G2){if(!r.r(1))continue;d.n[g]=r.r(11);const n=r.r(9);if(r.r(1))d.pos[g]=[r.r(7)-50,r.r(7)-50];for(const k of['roof','wall'])if(r.r(1))d[k][g]=r.r(24);const used=new Set();let k=0;
 for(let i=0;i<n;i++){let l;if(r.r(1))l=[r.r(5)-8,r.r(5)-8];else{while(used.has(String(lot(k))))k++;l=lot(k)}used.add(String(l));const s=r.r(13),fl=r.r(2),b={g,l,h:[s>>8,s>>4&15,s&15],s:'완독',q:110+fl*220,x:1,t:`친구의 ${g} 책 ${i+1}`};if(r.r(1)){b.s=STATUS[r.r(2)];b.p=Math.round(b.q*r.r(4)/15)}else b.p=b.q;const ki=r.r(8);b.c=[];if(ki){const k1=K[ki-1],o={k:k1};if(!NATURAL[k1])o.c=DYE[r.r(3)];b.c=[o]}d.b.push(b)}
 const m=r.r(8);if(m){const w=r.r(1)+7,o=w>7?80:64;d.deco[g]=Array.from({length:m},()=>[D[r.r(8)],r.r(w)-o,r.r(w)-o,r.r(1)?r.r(2):0])}}
-const wb=r.r(1),nq=r.r(4);if(wb&&d.b.length||nq){const z=r.r(1);let u=new Uint8Array(r.rest());if(z)u=await flate(u,DecompressionStream);const T=td.decode(u).split('\n');let i=0;if(wb)for(const b of d.b){const [t,au,p,q,c,f]=(T[i++]||'').split('\t');if(!t)continue;if(f==='1')b.f=1;b.x=0;b.t=t;b.a=au;b.p=p;b.q=q;if(c)try{b.c=[JSON.parse(c)]}catch(e){}}for(let j=0;j<nq;j++){const [text,book]=(T[i++]||'').split('\t');d.quotes.push({text,book})}}return d}
+const wb=r.r(1),nq=r.r(4),high=t=>{if(String(t||'').length===d.b.length)d.b.forEach((b,i)=>{const f=parseInt(t[i],36);if(!(f>=0&&f<=10))return;const p=b.p/b.q;b.q=f?f*100:40;b.p=Math.round(b.q*p)})};if(wb&&d.b.length||nq){const z=r.r(1);let u=new Uint8Array(r.rest());if(z)u=await flate(u,DecompressionStream);const T=td.decode(u).split('\n');let i=0;if(wb)for(const b of d.b){const [t,au,p,q,c,f]=(T[i++]||'').split('\t');if(!t)continue;if(f==='1')b.f=1;b.x=0;b.t=t;b.a=au;b.p=p;b.q=q;if(c)try{b.c=[JSON.parse(c)]}catch(e){}}for(let j=0;j<nq;j++){const [text,book]=(T[i++]||'').split('\t');d.quotes.push({text,book})}if(!wb)high(T[nq])}else if(!wb&&d.b.length)try{const z=r.r(1);let u=new Uint8Array(r.rest());if(u.length){if(z)u=await flate(u,DecompressionStream);high(td.decode(u))}}catch(e){}return d}
 async function readInvite(t){const m=String(t).match(/BM2\.([A-Za-z0-9+\/]+)/);if(!m)return t;return'BM1.'+btoa(unescape(encodeURIComponent(JSON.stringify(await unpack2(m[1])))))}
 // ---------- 땅 넓히기 (시험용) ----------
 // 책 기록은 끝까지 무료. 집은 땅(cfg.land.cap)만큼 서고, 그다음 책은 마을 광장에서 집을 기다립니다. 한 번 선 집(b.ho)은 없어지지 않습니다
