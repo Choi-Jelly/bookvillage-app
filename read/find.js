@@ -1,5 +1,6 @@
 // 사진에서 읽은 글줄로 책(제목, 작가)을 가려냅니다. 화면을 만지지 않는 계산만 있습니다
-// findBooks(글줄, {w, h, one, known}) -> [{title, author, end, status, sure}]
+// findBooks(글줄, {w, h, one, known}) -> [{title, author, end, status, sure, read, cut, picks}]
+//   picks: 잘린 제목에 맞는 책들(가까운 차례), read: 사진에서 읽은 그대로의 {title, author}, cut: 끝이 잘린 제목인지
 //   one: 표지 한 권만 찍은 사진, known: 책 목록 [{title, author, publisher}], sure: 또렷하게 읽었는지
 (function (root) {
   const norm = s => String(s || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), jamo = s => norm(s).normalize('NFD');
@@ -40,6 +41,38 @@
   // 한글과 한글 사이에서 글자 읽기가 자주 놓치는 띄어쓰기는 아는 책일 때만 고칩니다
   const title = t => t.replace(TAGS, '').replace(/\s*[(\[]\s*(양장본?|반양장본?|무선|리커버|개정판|개정증보판|특별판|큰글자도서|큰글씨책?)[^)\]]*[)\]]?\s*$/, '').replace(/^\s*\d{1,3}\s*(?:[.)]\s*(?=[^\d\s])|[.)]\s+(?=\S))/, '').replace(/\s*,(?=\S)/g, (m, i, s) => /\d/.test(s[i - 1] || '') && /\d/.test(s[i + m.length] || '') ? m : ', ').replace(/\s+/g, ' ').trim();
 
+  // 끝이 잘린 글: '달러구트 꿈 백…'
+  const DOTS = /\s*(?:[…⋯‥]|[.·ㆍ・]{2,}|(?<=[가-힣])\s*[·ㆍ・])[.…⋯‥·ㆍ・\s]*$/, bare = s => String(s || '').replace(DOTS, '').trim();
+  // a가 b의 앞부분과 얼마나 같은지 (0~1)
+  const front = (a, b) => {
+    const x = jamo(a), y = jamo(b);
+    if (!x || !y || y.length < x.length * .85) return 0;
+    if (y.startsWith(x)) return 1;
+    const m = Math.min(y.length, x.length + 4);
+    let p = Array.from({ length: m + 1 }, (_, i) => i);
+    for (let i = 1; i <= x.length; i++) { const q = [i]; for (let j = 1; j <= m; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (x[i - 1] !== y[j - 1])); p = q }
+    return 1 - Math.min(...p) / x.length;
+  };
+  // 잘린 제목에 맞는 책을 가까운 차례로 돌려줍니다. 작가를 읽었는데 다르면 다른 책입니다
+  const guess = (t, au, known) => {
+    const cut = DOTS.test(t), s = bare(t), n = norm(s).length, a = bare(au), head = s.split(/\s+[-–—:|]\s*|\s*[(\[（:：]/)[0], D = x => norm(x).replace(/\D/g, ''), got = [], seen = new Set();
+    if (n < 2) return [];
+    for (const [i, c] of known.entries()) {
+      if (DOTS.test(c.title) || !D(c.title).startsWith(D(s))) continue;
+      const w = !a ? 0 : !norm(c.author) ? 0 : Math.max(near(c.author, a), norm(a).length > 1 ? Math.max(front(a, c.author), front(c.author, a)) : 0) > .7 ? 1 : -1;
+      if (w < 0) continue;
+      let v = front(s, c.title);
+      // 책 이름은 다 보이고 부제에서 잘린 것
+      if (cut && head !== s && norm(head).length > 1) v = Math.max(v, near(head, c.title));
+      const whole = near(s, c.title) > .93;
+      if (v < (w ? .8 : .88) || !w && n < 3 && !whole || !cut && !(n >= 5 || w && n >= 3)) continue;
+      const id = norm(c.title) + '|' + norm(c.author);
+      if (seen.has(id)) continue;
+      seen.add(id); got.push([w * 2 + (v > .97 ? 1 : v) + (whole ? .2 : 0), i, c]);
+    }
+    return got.sort((x, y) => y[0] - x[0] || x[1] - y[1]).slice(0, 12).map(x => x[2]);
+  };
+
   function findBooks(raw, o) {
     const W = o.w, H = o.h, known = o.known || [], A = new Set(known.map(c => norm(c.author)).filter(n => n.length > 1)), P = new Set([...PRESS, ...known.map(c => norm(c.publisher))].filter(n => n.length > 1));
     const press = t => P.has(norm(t)) && !A.has(norm(t)) || /(출판사?|책방|북스|하우스|나무|미디어|문학사|문고|출판그룹)$/.test(t) && t.length < 11 && !/의 /.test(t);
@@ -77,9 +110,11 @@
     } else {
       const F = L.filter(l => !l.up).sort((a, b) => a.y - b.y || a.x - b.x);
       // 낱말 사이가 넓어 따로 읽힌 한 줄을 붙입니다
+      // 다른 줄들도 같은 자리에서 시작하면 나란한 칸에 적힌 다른 책이라 붙이지 않습니다
+      const cell = b => F.filter(l => Math.abs(l.x - b.x) < W * .009 && Math.abs(l.y - b.y) > b.h * .7).length > 1;
       for (let i = 0; i < F.length; i++) for (let j = i + 1; j < F.length && F[j].y < F[i].y + F[i].h; j++) {
         const [a, b] = F[i].x < F[j].x ? [F[i], F[j]] : [F[j], F[i]], h = Math.min(a.h, b.h), gap = b.x - a.x - a.w;
-        if (Math.abs(a.y + a.h / 2 - b.y - b.h / 2) < h * .25 && Math.max(a.h, b.h) < h * 1.3 && gap < h * .5 && gap > -h * .6 && Math.abs(a.ink - b.ink) < 40 && !junk(a.text) && !junk(b.text)) {
+        if (Math.abs(a.y + a.h / 2 - b.y - b.h / 2) < h * .25 && Math.max(a.h, b.h) < h * 1.3 && gap < h * .5 && gap > -h * .6 && Math.abs(a.ink - b.ink) < 40 && !junk(a.text) && !junk(b.text) && !DOTS.test(a.text) && !cell(b)) {
           F[i] = { ...a, text: a.text + ' ' + b.text, w: b.x + b.w - a.x, y: Math.min(a.y, b.y), score: Math.min(a.score, b.score) }; F.splice(j, 1); j = i;
         }
       }
@@ -132,7 +167,7 @@
         const bot = Math.max(...b.lines.map(l => l.y + l.h));
         b.echo = main.some(m => m !== b && (
           m.x > b.x + Math.max(W * .06, b.w * .8) && !(b.author && b.h > m.h * .7) && !out.some(c => c.x < b.x - tol * 3 && Math.abs(c.y - b.y) < m.h * 1.5) && m.x < b.x + W * .32 && b.y > m.y - m.h * 1.2 && b.y < m.y + W * .28 && b.h < m.h * 1.02 && out.filter(c => Math.abs(c.x - m.x) < tol).length > 1 && out.filter(c => Math.abs(c.y - m.y) < m.h).every(c => c.x < m.x + tol) ||
-          m.y > b.y && m.y - b.y < W * .5 && m.x <= b.x + tol && b.x - m.x < W * .06 && (near(m.title, b.title) > .5 || norm(m.title).includes(norm(b.title)) || norm(m.author) === norm(author(b.title)) || bot > m.y - m.h * 1.6 && b.h < m.h && !(b.author && b.ink > m.ink * .9))));
+          m.y > b.y && m.y - b.y < W * .5 && m.x <= b.x + tol && b.x - m.x < W * .06 && !(Math.abs(b.x - m.x) < tol && b.h > m.h * .85 && b.ink > m.ink * .9 && b.ink < m.ink * 1.1 && !!b.author === !!m.author) && (near(m.title, b.title) > .5 || norm(m.title).includes(norm(b.title)) || norm(m.author) === norm(author(b.title)) || bot > m.y - m.h * 1.6 && b.h < m.h && !(b.author && b.ink > m.ink * .9))));
       }
       // 표지에 떨어져 적힌 작가 이름은 바로 위의 큰 제목에 붙입니다
       const N = out.filter(b => !b.echo && b.solo && !b.author && (ROLE.test(b.title) || nameish(b.title, A) >= 1) && !press(b.title));
@@ -147,7 +182,7 @@
         const t = norm(b.title);
         if (b.own) { out.push(b); continue }
         if (press(b.title) || A.has(t) && !b.author || ROLE.test(b.title) && !b.author && nameish(b.title, A) >= .5) continue;
-if (b.solo && !b.author) { if (b.h < tall * .72 || nameish(b.title, A) >= 2) continue; b.weak = many > 1 }
+        if (b.solo && !b.author) { if (b.h < tall * .72 || nameish(b.title, A) >= 2) continue; b.weak = many > 1 }
         out.push(b);
       }
     }
@@ -156,11 +191,21 @@ if (b.solo && !b.author) { if (b.h < tall * .72 || nameish(b.title, A) >= 2) con
       if (norm(b.title).length < (b.author ? 1 : 2)) continue;
       // 책 목록에 있는 책이면 한두 글자 잘못 읽은 것과 띄어쓰기를 바로잡습니다. 권수가 다르면 다른 책입니다
       const dg = s => norm(s).replace(/\D/g, '');
-      let best = null, top = 0;
-      for (const c of known) { if (dg(c.title) !== dg(b.title)) continue; const v = near(c.title, b.title), a = b.author ? near(c.author, b.author) : .5; if (v > (norm(c.title).length < 4 ? .99 : a > .6 ? .72 : .86) && (a > .45 || v > .93 && norm(c.title).length > 5) && v > top) { top = v; best = c } }
-      const r = { title: best ? best.title : b.title, author: best ? best.author : b.author, end: b.end || '', status: b.status || '', sure: !b.weak && (!!best || b.score > .9 && (!!b.author || !!b.spine)) };
+      let best = null, top = 0, picks = [];
+      const cut = !o.one && DOTS.test(b.title);
+      if (!cut) for (const c of known) { if (dg(c.title) !== dg(b.title)) continue; const v = near(c.title, b.title), a = b.author ? near(c.author, b.author) : .5; if (v > (norm(c.title).length < 4 ? .99 : a > .6 ? .72 : .86) && (a > .45 || v > .93 && norm(c.title).length > 5) && v > top) { top = v; best = c } }
+      // 끝이 잘린 제목은 가장 가까운 책으로 채웁니다. 말줄임표 없이 잘린 것도 있어, 목록에 없는 제목은 한 번 더 봅니다
+      // 목록에는 '파친코'만 있고 사진에는 '파친코 1'이면 권수를 남기고 작가와 장르만 가져옵니다
+      const vol = !best && !cut && b.title.match(/^(.*\S)\s+(\d{1,2}|[상중하])\s*권?$/), base = vol && known.find(c => near(c.title, vol[1]) > .93 && (!b.author || near(c.author, b.author) > .7));
+      if (base) best = { ...base, title: `${base.title} ${vol[2]}` };
+      else if (!best && !o.one) { picks = guess(b.title, b.author, known); best = picks[0] || null }
+      // 제목이 같은 책이 여러 권인데 작가를 읽지 못했으면 고를 수 있게 합니다
+      else if (best && !b.author) { const q = known.filter((c, i) => norm(c.title) === norm(best.title) && norm(c.author) && known.findIndex(d => norm(d.title) === norm(c.title) && norm(d.author) === norm(c.author)) === i); if (q.length > 1) picks = q }
+      const r = { title: best ? best.title : b.title, author: best ? best.author || bare(b.author) : cut ? bare(b.author) : b.author, end: b.end || '', status: b.status || '', genre: best?.genre || '', sure: !b.weak && (!!best || b.score > .9 && (!!b.author || !!b.spine)) };
       if (b.weak && !best) r.sure = false;
-      const d = res.find(x => norm(x.title) === norm(r.title) || norm(x.title).length > 4 && near(x.title, r.title) > .88 && dg(x.title) === dg(r.title));
+      if (cut || picks.length) Object.assign(r, { cut: cut || !!picks.length && norm(b.title) !== norm(r.title), picks, read: { title: b.title, author: bare(b.author) } });
+      // 똑같이 잘린 제목이 한 화면에 둘이면 시리즈의 다른 책입니다
+      const d = res.find(x => !(r.cut && x.cut && (cut || picks.length > 1)) && ( norm(x.title) === norm(r.title) || norm(x.title).length > 4 && near(x.title, r.title) > .88 && dg(x.title) === dg(r.title)));
       if (d) { if (!d.author) d.author = r.author; d.sure ||= r.sure } else res.push(r);
     }
     return res;
@@ -173,6 +218,7 @@ if (b.solo && !b.author) { if (b.h < tall * .72 || nameish(b.title, A) >= 2) con
   });
   // 한두 글자를 잘못 읽은 같은 제목인지. 숫자(권수)가 다르면 다른 책입니다
   findBooks.alike = (a, b) => norm(a).replace(/\D/g, '') === norm(b).replace(/\D/g, '') && near(a, b) > (Math.min(norm(a).length, norm(b).length) < 4 ? .85 : .78);
+  findBooks.guess = guess;
   root.findBooks = findBooks;
   if (typeof module === 'object') module.exports = findBooks;
 })(typeof self === 'object' ? self : globalThis);
