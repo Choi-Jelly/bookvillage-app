@@ -2,6 +2,32 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>책마을</title>
+<script>
+// ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
+// 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
+// V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
+(()=>{const V='593422482';if(!V)return;
+let next='',last=0,busy=false,touched=false;
+const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
+// 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
+const idle=()=>{try{return calm()}catch(e){return true}}; // 앱이 오류로 멈췄으면 새 버전이 고칠 수 있게 엽니다
+const free=()=>!document.hidden&&(boot()||!touched&&idle());
+const page=()=>location.pathname+location.search;
+function go(){if(!next||!free())return;
+// 새로 열어도 옛 화면이면 주소를 바꿔 한 번 더, 그래도 안 되면 멈춥니다 (끝없이 다시 열지 않게)
+let n=0;try{const a=(sessionStorage.getItem('upd')||'').split(' ');n=a[0]===next?+a[1]:0;if(n>1)return;sessionStorage.setItem('upd',next+' '+(n+1))}catch(e){return}
+n?location.replace(location.pathname+'?v='+next+location.hash):location.reload()}
+async function look(again){if(busy||document.hidden)return;if(next)return go();if(Date.now()-last<60000)return;busy=true;last=Date.now();
+try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const {v}=await r.json();
+// 새 화면을 먼저 받아 휴대폰에 저장된 옛 화면을 바꿔 놓고, 정말 새 것일 때만 엽니다
+if(v&&v!==V){const h=await fetch(page(),{cache:'reload'});if(h.ok&&(await h.text()).includes("const V='"+v+"'"))next=v;else last=0}}
+catch(e){last=0;if(!again)setTimeout(()=>look(true),3000)}
+busy=false;go()}
+const back=()=>{if(!document.hidden)look()};
+for(const k of ['pointerdown','keydown'])addEventListener(k,()=>{touched=true},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)touched=false;else back()});
+addEventListener('pageshow',back);addEventListener('focus',back);look()})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -234,12 +260,14 @@ button,input,select{border-color:color-mix(in srgb,var(--sub) 38%,transparent);b
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="kit.js"></script>
-<script src="people.js"></script>
-<script src="stories.js"></script>
+<script src="kit.js?v=1639741147"></script>
+<script src="people.js?v=1428200043"></script>
+<script src="stories.js?v=393072121"></script>
 <script>
 // 일반 웹 주소(깃허브 페이지)에서 열렸는지. Claude 안이나 스마트폰 앱에서는 false입니다
 const WEB=!window.claude&&!window.BOOKAPP;
+// 새 버전으로 바꿔 열어도 잃을 것이 없는 때인지 (맨 위의 새 버전 확인이 씁니다). 쓰던 글, 고른 사진, 열린 창이 있으면 기다립니다
+function calm(){return !visit&&!room&&!mode&&!TR&&!editing&&!finding&&!tryT&&!cover&&!document.querySelector('dialog[open]')&&!['title','memo','capv','bin','cin','qt','qm','code'].some(id=>$(id)?.value.trim())}
 const G={'소설':0x3f6fb5,'추리':0x6b4a86,'과학':0x2f8f83,'에세이':0xd07b52,'자기계발':0xd14b3d,'전문서적':0x3d5a73,'인문·역사':0x2f6f5e,'시':0x8a6fc0,'건강':0x2faa6a,'종교':0x8a7a4f,'외국어':0x2a8fbd,'여행':0xe0733a,'어린이':0xf06292,'청소년':0x4a6fd0,'경제/경영':0x1f7a8c,'취미/실용/스포츠':0xd9a21b,'만화/애니':0x9c4dcc,'예술':0xc2185b,'사회·정치':0x546e7a,'요리':0xbf5b2c},names=Object.keys(G);
 const $=id=>document.getElementById(id);
 let books=[];try{books=JSON.parse(localStorage.getItem('books'))||[]}catch(e){}
@@ -2027,7 +2055,7 @@ finally{if(live())stopFind()}}
 $('search').onclick=find;
 $('title').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!finding)find()}};
 $('title').oninput=()=>{stopFind();if(editing)return;const q=$('title').value,a=lookup(q,8);showHits(a);say(!norm(q)||a.length?'':WEB?'목록에 없는 책이에요. 직접 입력을 눌러 작가와 장르를 골라 주세요.':'목록에 없는 책이에요. 웹에서 찾기를 누르거나 아래에 직접 입력해 주세요.')};
-fetch('books.json').then(r=>r.ok?r.json():Promise.reject()).then(a=>{
+fetch('books.json?v=845123765').then(r=>r.ok?r.json():Promise.reject()).then(a=>{
 CAT=index(a.filter(x=>Array.isArray(x)&&x[0]).map(([title,author,genre,publisher,pages,cast])=>({cast,title:String(title),author:String(author||''),genre:Object.hasOwn(G,genre)?genre:'',publisher:publisher||'',pages:pages||0})));
 keyed();draw();if($('title').value&&!editing&&!finding)$('title').oninput()}).catch(()=>{}).then(()=>{if(sync().life.length)redraw()});
 function store(){landFix();try{localStorage.setItem('books',JSON.stringify(books));return true}catch(e){return false}}
@@ -2643,8 +2671,8 @@ let capRun=0;
 // ---------- 일반 웹 주소: 사진을 이 휴대폰 안에서 읽습니다 (read 폴더). 사진은 밖으로 나가지 않습니다 ----------
 let HERE=null,hereN=0;const hereWait=new Map();
 function hereStop(){if(!HERE)return;HERE.terminate();HERE=null;for(const w of hereWait.values())w.no(new Error('멈춤'));hereWait.clear()}
-const hereFind=()=>window.findBooks?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='read/find.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('받기'))};document.head.append(s)});
-function hereAsk(im,tell){if(!HERE){HERE=new Worker('read/reader.js');HERE.onmessage=({data:d})=>{if(d.load!==undefined){for(const w of hereWait.values())w.tell({load:d.load});return}const w=hereWait.get(d.id);if(!w)return;if(d.at!==undefined){w.tell({at:d.at});return}hereWait.delete(d.id);d.err?w.no(new Error(d.err)):w.ok(d.lines)};HERE.onerror=()=>{for(const w of hereWait.values())w.no(new Error('받기'));hereWait.clear();HERE?.terminate();HERE=null}}
+const hereFind=()=>window.findBooks?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='read/find.js?v=4101588549';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('받기'))};document.head.append(s)});
+function hereAsk(im,tell){if(!HERE){HERE=new Worker('read/reader.js?v=2111885759');HERE.onmessage=({data:d})=>{if(d.load!==undefined){for(const w of hereWait.values())w.tell({load:d.load});return}const w=hereWait.get(d.id);if(!w)return;if(d.at!==undefined){w.tell({at:d.at});return}hereWait.delete(d.id);d.err?w.no(new Error(d.err)):w.ok(d.lines)};HERE.onerror=()=>{for(const w of hereWait.values())w.no(new Error('받기'));hereWait.clear();HERE?.terminate();HERE=null}}
 return new Promise((ok,no)=>{const id=++hereN;hereWait.set(id,{ok,no,tell});HERE.postMessage({id,w:im.width,h:im.height,data:im.data},[im.data.buffer])})}
 // 사진 한 장의 글줄을 모두 읽습니다. 긴 캡처는 조각마다 읽어 합칩니다
 async function hereLines(f,tell){const T=await capOpen(f),im=T[0].im,W=im.naturalWidth,H=im.naturalHeight,parts=[],k=Math.min(1,1600/Math.min(W,T[0].h));for(const [i,t] of T.entries()){const c=document.createElement('canvas');c.width=Math.round(t.w*k);c.height=Math.round(t.h*k);const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,t.x,t.y,t.w,t.h,0,0,c.width,c.height);const lines=await hereAsk(g.getImageData(0,0,c.width,c.height),x=>tell(x.load!==undefined?x:{at:(i+x.at)/T.length}));c.width=c.height=0;parts.push({y:t.y*k,h:t.h*k,lines})}return{lines:findBooks.join(parts),w:W*k,h:H*k}}
@@ -2909,6 +2937,6 @@ for(const g of GUIDE)g[2]=g[2].filter(t=>!/Claude/.test(t)).map(t=>t.replace('�
 navigator.storage?.persist?.().catch(()=>{})}
 setInterval(()=>{if(!document.hidden)askWx()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)askWx()});askWx();
 </script>
-<script src="pets.js"></script>
-<script src="things.js"></script>
+<script src="pets.js?v=2624700437"></script>
+<script src="things.js?v=61042018"></script>
 <script>modelsReady()</script></body></html>
