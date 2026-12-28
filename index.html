@@ -2806,9 +2806,8 @@ $('citygo').onclick=()=>{cityS='';$('cityq').value='';cityView();$('cityd').show
 $('wxgo').onclick=()=>{if(!cfg.city){wxNote='먼저 지역을 골라 주세요.';wxLine();return}cfg.wx=cfg.time='자동';keep();askWx(true)};
 $('wxchip').onclick=()=>{$('wxbox').open=true;$('wxbox').scrollIntoView({block:'center',behavior:still.matches?'auto':'smooth'})};
 // ---------- 일반 웹 주소에서만: Claude가 있어야 하는 단추를 숨기고, 쓰던 기록을 옮기는 길을 엽니다 ----------
-if(WEB){{const a=(t,h)=>{const e=el('a',t);e.href=h;e.target='_blank';e.rel='noopener';return e},src=()=>[a('MET Norway','https://api.met.no/'),' (',a('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/deed.ko'),')'],li=el('li','날씨: ');
-document.querySelector('#wxbox p small').replaceChildren('낮과 밤은 그 지역의 해 뜨고 지는 시각을 따라가요. 날씨는 노르웨이 기상청의 예보를 맑음, 흐림, 비, 눈으로 간추린 것이에요. 날씨를 물을 때 고른 지역의 위치와 인터넷 주소(IP)가 그곳에 전해져요. 자료: ',...src());
-li.append(...src());document.querySelector('#credd ul').append(li)}
+if(WEB){{const a=(t,h)=>{const e=el('a',t);e.href=h;e.target='_blank';e.rel='noopener';return e},p=el('p');document.querySelector('#wxbox p small').parentElement.hidden=true;
+p.append('날씨는 ',a('노르웨이 기상청(MET Norway)','https://api.met.no/'),'의 예보를 간추린 것이에요 (',a('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/deed.ko'),'). 날씨를 확인할 때 고른 지역의 위치와 인터넷 주소(IP)가 그곳에 전해져요.');document.querySelector('#credd ul').after(p)}
 $('search').textContent=FINDT;$('chkgo').parentElement.hidden=true;document.querySelector('.capx').hidden=true;
 for(const id of['covpic','cappic','cappic2','qpic'])$(id).closest('label').hidden=true;
 for(const e of document.querySelectorAll('p small'))if(/Claude|캡처한 사진/.test(e.textContent))e.textContent=/팻말/.test(e.textContent)?'최근 12개는 마을에 팻말로도 서요.':'';
