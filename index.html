@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='3153101394';if(!V)return;
+(()=>{const V='737345818';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -256,7 +256,7 @@ button,input,select{border-color:color-mix(in srgb,var(--sub) 38%,transparent);b
 <dialog id="story" class="bd" aria-labelledby="syh"><h2 id="syh" tabindex="-1"></h2><p>지금까지의 마을을 잠깐 돌아볼까요?</p><dl id="syl"></dl><button id="syx" class="go">계속 읽기</button><button id="syp" class="qt">책마을 플러스 보기</button></dialog>
 <dialog id="whod" class="bd" aria-labelledby="whoh"><div class="dh"><h2 id="whoh" tabindex="-1">나는 누구인가요?</h2><button id="whox">나중에</button></div><div id="whog"></div></dialog>
 <dialog id="shopd" class="bd" aria-labelledby="shoph"><div class="shtop"><div class="dh"><h2 id="shoph" tabindex="-1">나</h2><button id="shopx">닫기</button></div><div class="shme"><canvas id="shopv" width="300" height="300" aria-label="나의 모습"></canvas><div><b id="shopn"></b><div id="shopa" aria-live="polite"></div></div></div></div><nav id="shopt"></nav><div id="shopc" hidden></div><div id="shopg" class="shg"></div><details id="shopp" hidden><summary></summary><div id="shopl"></div></details></dialog>
-<dialog id="credd" class="bd" aria-labelledby="credh"><div class="dh"><h2 id="credh">만든 이와 출처</h2><button id="credx">닫기</button></div><p>책마을의 건물, 한복, 식물과 많은 소품은 직접 만들었어요. 아래 3D 모델은 누구나 쓸 수 있게 공개된 작품(CC0)이에요. 만든 분들께 고마움을 전해요.</p><ul class="pf"><li>Kenney: 나무, 동물, 자동차, 가구, 음식</li><li>Kay Lousberg (KayKit): 사람 인물과 동작</li><li>Quaternius: 선인장</li><li>Tomás Laulhé, Don McCurdy: 로봇</li><li>three.js: 3D를 그리는 도구 (MIT)</li><li>네이버 나눔손글씨 펜: 기록 벽의 손글씨 (SIL OFL 1.1)</li><li>PaddleOCR, RapidOCR: 사진 속 한글을 읽는 모델 (Apache 2.0)</li><li>ONNX Runtime: 그 모델을 휴대폰 안에서 돌리는 도구 (MIT)</li></ul></dialog>
+<dialog id="credd" class="bd" aria-labelledby="credh"><div class="dh"><h2 id="credh">만든 이와 출처</h2><button id="credx">닫기</button></div><p>책마을의 건물, 한복, 식물과 많은 소품은 직접 만들었어요. 아래 3D 모델은 누구나 쓸 수 있게 공개된 작품(CC0)이에요. 만든 분들께 고마움을 전해요.</p><ul class="pf"><li>Kenney: 나무, 동물, 자동차, 가구, 음식</li><li>Kay Lousberg (KayKit): 사람 인물과 동작</li><li>Quaternius: 선인장</li><li>Tomás Laulhé, Don McCurdy: 로봇</li><li>three.js: 3D를 그리는 도구 (MIT)</li><li>네이버 나눔손글씨 펜: 기록 벽의 손글씨 (SIL OFL 1.1)</li><li>PaddleOCR, RapidOCR: 사진 속 한글을 읽는 모델 (Apache 2.0)</li><li>ONNX Runtime: 그 모델을 휴대폰 안에서 돌리는 도구 (MIT)</li><li>국립중앙도서관 국가서지: 책 제목, 작가, 쪽수 (공공누리 제1유형, CC0)</li></ul></dialog>
 <dialog id="bkd" class="bd" aria-labelledby="bkh"><div class="dh"><h2 id="bkh" tabindex="-1">이렇게 바뀌어요</h2><button id="bkx">취소</button></div><p id="bkp"></p><nav id="bkm"></nav><div id="bkl" aria-live="polite"></div><button id="bkgo" class="go"></button><p id="bke" aria-live="polite"></p></dialog>
 <dialog id="landd" aria-labelledby="landh"><div class="dh"><h2 id="landh" tabindex="-1">땅 넓히기</h2><button id="landx">닫기</button></div><p id="landp" aria-live="polite"></p><div id="landw"></div><button id="landb" class="lb"><span><b>땅 넓히기</b><small>집을 30채 더 지을 수 있어요</small></span><i>1,000원</i></button><button id="landf" class="lb"><span><b>평생 무제한</b><small>읽는 만큼 끝없이 자라요</small></span><i>4,900원</i></button><button id="landa" class="lb"><span><b>광고 보고 집 한 채</b><small></small></span><i>무료</i></button><p><small>한번 지은 집은 없어지지 않아요. 책 기록은 권수에 상관없이 언제나 무료예요. 지금은 시험용이라 눌러도 돈이 나가지 않아요.</small></p><button id="landt"></button></dialog>
 <dialog id="add" aria-labelledby="adh"><h2 id="adh">광고가 나올 자리</h2><div id="adv">시험용 화면이에요.<br>스토어용 앱에서는 여기에 광고 영상이 나와요.</div><p id="adn" aria-live="polite"></p><button id="adk" class="go"></button><button id="adx">그만 보기</button></dialog>
@@ -2140,6 +2140,7 @@ const add=(t,fn,cls)=>{const b=el('button',t,cls);b.onclick=fn;bar.append(b)};
 if(old){row.append(el('small',`서재에 있어요 (${old.status||'완독'})`));add('기록 수정',()=>edit(old))}
 else{add('읽는 중',()=>c.genre?register(c,'읽는 중'):askGenre(c,'읽는 중',row),'go');add('다 읽었어요',()=>c.genre?register(c,'완독'):askGenre(c,'완독',row),'go');add('읽고 싶어요',()=>c.genre?register(c,'읽고 싶음'):askGenre(c,'읽고 싶음',row));add('자세히 입력',()=>fill(c))}
 if(old&&old.status==='읽고 싶음'){const b=el('button','읽기 시작','go');b.onclick=()=>startRead(old);bar.prepend(b)}
+if(c.eds&&!c.pages&&(!old||!ptPages(old))){const e=el('select','');e.setAttribute('aria-label',`${c.title} 판 고르기`);e.append(new Option('어느 책인가요? (쪽수)',''),...c.eds.map(([p,y,n])=>new Option([p,y||'',n+'쪽'].filter(Boolean).join(', '),n)));e.onchange=()=>{const n=+e.value||0;if(!old){c.pages=n;return}if(!n)return;old.pages=String(n);if(old.status==='완독')old.page=old.pages;const ok=store();e.remove();list();redraw();stats();say(ok?`${old.title}: 전체 ${n}쪽으로 적었어요.`:'저장 공간 문제로 이 브라우저에 남지 않아요.')};row.append(e)}
 row.append(bar);
 if(c.url){const l=el('a','책 정보 보기');l.href=c.url;l.target='_blank';l.rel='noopener noreferrer';row.append(l)}
 return row}
@@ -2183,10 +2184,41 @@ const got=cleanHits(data);showHits(got);say(got.length?`${got.length}권을 찾�
 finally{if(live())stopFind()}}
 $('search').onclick=find;
 $('title').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!finding)find()}};
-$('title').oninput=()=>{stopFind();if(editing)return;const q=$('title').value,a=lookup(q,8);showHits(a);say(!norm(q)||a.length?'':WEB?'목록에 없는 책이에요. 직접 입력을 눌러 작가와 장르를 골라 주세요.':'목록에 없는 책이에요. 웹에서 찾기를 누르거나 아래에 직접 입력해 주세요.')};
-fetch('books.json?v=1805017966').then(r=>r.ok?r.json():Promise.reject()).then(a=>{
+$('title').oninput=()=>{stopFind();if(editing)return;const q=$('title').value,a=lookup(q,8);showHits(a);clearTimeout(libT);
+const none=()=>say(WEB?'목록에 없는 책이에요. 직접 입력을 눌러 작가와 장르를 골라 주세요.':'목록에 없는 책이에요. 웹에서 찾기를 누르거나 아래에 직접 입력해 주세요.');
+if(!norm(q)){say('');return}if(!WEB||norm(q).length<2){a.length?say(''):none();return}
+say(a.length?'':'찾고 있어요.');libT=setTimeout(async()=>{let L=[],bad=false;try{L=await nlFind(q,12)}catch(e){bad=true}
+if(editing||$('title').value!==q)return;const all=a.map(c=>{const m=L.find(x=>likeB(x,c));return m&&!c.pages?{...c,eds:m.eds||(m.pages?[[m.publisher,m.year,m.pages]]:null)}:c}).concat(L.filter(x=>!a.some(c=>likeB(x,c)))).slice(0,12);
+if(all.length){if(L.length)showHits(all);say('')}else if(bad)say('책 정보를 받지 못했어요. 인터넷 연결을 확인하거나 아래에 직접 입력해 주세요.');else none()},250)};
+// ---------- 도서관 책 정보 ----------
+// lib/의 색인은 국립중앙도서관 국가서지에서 만들었고(tools/library.py) 일반 웹 주소에만 있습니다
+// 한 줄: [제목, 작가, 출판사, 쪽수, KDC 분류기호, 판 수, 최근 연도, 판마다 쪽수가 크게 다르면 [[출판사, 연도, 쪽수]…]]
+let libT=0;const LIBM=new Map(),LIBN=2048,libKey=k=>{let h=0;for(const c of [...k].slice(0,3))h=(h*131+c.codePointAt(0))%1000003;return h%LIBN};
+function libRows(k){const n=libKey(k);let p=LIBM.get(n);if(!p){p=fetch(`lib/${n}.json`).then(r=>{if(r.ok)return r.json();if(r.status===404)return[];throw Error('책 정보 '+r.status)}).then(a=>a.map(r=>({title:r[0],author:r[1],publisher:r[2],pages:r[3],kdc:r[4],n:r[5],year:r[6]||'',eds:r[7],t:norm(r[0])})));p.catch(()=>LIBM.delete(n));LIBM.set(n,p);if(LIBM.size>12)LIBM.delete(LIBM.keys().next().value)}return p}
+// 제목의 앞부분으로 찾습니다. 앞 세 글자까지 맞는 파일 하나만 받고, 두 글자만 쓰면 제목이 딱 두 글자인 책만 나옵니다
+// 제목이 똑같은 책, 많이 나온 책 순서. author를 주면 그 작가의 책을 앞에 둡니다
+async function nlFind(text,max=12,author=''){const q=norm(text);if(!WEB||q.length<2)return[];const au=norm(author),mark=c=>(au&&c.author&&(norm(c.author).includes(au)||au.includes(norm(c.author)))?1000:0)+(c.t===q?500:0)+Math.min(400,c.n*4)+(+c.year>2015?3:0);
+return(await libRows(q)).filter(c=>c.t.startsWith(q)).map(c=>[mark(c),c]).sort((a,b)=>b[0]-a[0]).slice(0,max).map(([,c])=>({...c,...(c.eds?{publisher:'',year:''}:{}),genre:kdcGenre(c)}))}
+// 외국 작가는 이름을 적는 법이 달라서(J.K. 롤링, 조앤 K. 롤링) 제목이 똑같으면 성만 같아도 같은 책으로 봅니다
+const lastN=a=>norm(String(a||'').split(/[,&]/)[0].trim().split(/[\s·.]+/).pop()),likeB=(a,b)=>same(a,b)||norm(a.title)===norm(b.title)&&lastN(a.author).length>1&&lastN(a.author)===lastN(b.author);
+// 도서관 분류기호(KDC)로 고르는 장르. 추리처럼 분류기호로 알 수 없는 것은 가까운 장르로 두고, 짐작할 수 없으면 비워 사용자가 고릅니다
+function kdcGenre({kdc,title,publisher}){const k=String(kdc||'');if(!/^\d{3}/.test(k))return'';const n=+k.slice(0,3),h=n/100|0,t=n/10|0;
+if(/어린이|주니어|키즈|아이세움|꼬마|아이들/.test(publisher||''))return'어린이';
+if(h===8)return n%10===1?'시':n%10===3?'소설':n%10===4||n%10===6||n%10===8?'에세이':'';
+if(n===657)return'만화/애니';if(n===199||n===325&&/성공|습관|자기/.test(title||''))return'자기계발';if(n===594)return'요리';
+if(h===1)return'인문·역사';if(h===2)return'종교';if(t===32)return'경제/경영';if(h===3)return'사회·정치';if(h===4)return'과학';if(t===51)return'건강';if(t===59)return'취미/실용/스포츠';if(h===5||n<10&&n>3)return'전문서적';if(t===69)return'취미/실용/스포츠';if(h===6)return'예술';if(h===7)return'외국어';if(t===98)return'여행';if(h===9)return'인문·역사';return''}
+// 서재의 책 가운데 쪽수나 작가가 빈 책을 도서관 정보로 채웁니다. 제목이 똑같고 책이 하나로 정해질 때만 채우고, 적어 둔 값은 바꾸지 않습니다
+// 앱의 책 목록에 쪽수 없이 있는 책은 여러 권짜리이거나 판마다 쪽수가 크게 달라 비워 둔 것이라 채우지 않습니다
+async function libFill(){if(!WEB||visit)return 0;let tried={},n=0;try{tried=JSON.parse(localStorage.getItem('libtry'))||{}}catch(e){}
+const id=b=>norm(b.title)+'|'+norm(b.author),L=books.filter(b=>(!ptPages(b)||!b.author)&&!(+b.vols>1)&&norm(b.title).length>1&&!tried[id(b)]).slice(0,20);
+for(const b of L){let a;const k=id(b),t=norm(b.title),pg=+b.pages||0;try{a=(await libRows(t)).filter(c=>c.t===t&&(b.author?c.author&&(auOK(c,b)||likeB(c,b)):true))}catch(e){break}
+if(!books.includes(b)||editing===b||id(b)!==k||(+b.pages||0)!==pg)continue;tried[k]=1;
+if(a.length!==1)continue;const c=a[0];let did=false;if(!b.author&&c.author){b.author=c.author;did=true}if(!ptPages(b)&&c.pages&&!(BYKEY.get(t)||[]).some(x=>likeB(x,b))){b.pages=String(c.pages);if(b.status==='완독')b.page=b.pages;did=true}n+=did}
+if(L.length)try{localStorage.setItem('libtry',JSON.stringify(tried))}catch(e){}
+if(n&&store()){list();stats();if(calm())redraw()}return n}
+fetch('books.json?v=2487975482').then(r=>r.ok?r.json():Promise.reject()).then(a=>{
 CAT=index(a.filter(x=>Array.isArray(x)&&x[0]).map(([title,author,genre,publisher,pages,cast])=>({cast,title:String(title),author:String(author||''),genre:Object.hasOwn(G,genre)?genre:'',publisher:publisher||'',pages:pages||0})));
-keyed();draw();if($('title').value&&!editing&&!finding)$('title').oninput()}).catch(()=>{}).then(()=>{if(sync().life.length)redraw()});
+keyed();draw();if($('title').value&&!editing&&!finding)$('title').oninput()}).catch(()=>{}).then(()=>{if(sync().life.length)redraw();setTimeout(libFill,4000)});
 function store(){landFix();try{localStorage.setItem('books',JSON.stringify(books));return true}catch(e){return false}}
 let cover='';
 $('photo').onchange=()=>{const f=$('photo').files[0];cover='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
