@@ -7,3 +7,5 @@ people.js: KayKit Adventurers, Kay Lousberg (CC0)
 pets.js: Kenney Cube Pets 3.0 (CC0), Quaternius (CC0), 로봇은 앱에 Tomás Laulhé, Don McCurdy로 적혀 있음
 things.js: Kenney, www.kenney.nl (CC0)
 three.js: MIT (CDN에서 불러오며 이 저장소에는 들어 있지 않음)
+
+fonts/: 네이버 나눔손글씨 펜 (Copyright NHN Corporation, SIL Open Font License 1.1, fonts/LICENSE.txt)
