@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='1476350641';if(!V)return;
+(()=>{const V='4077245237';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -80,7 +80,7 @@ h2{font-size:1.1rem;margin:24px 0 8px}
 #card{margin:8px 0 0}
 #card:has(>.book){padding:16px}#card .book{gap:16px}#card .book b{font-size:1.15rem;line-height:1.35;margin-bottom:4px;word-break:keep-all}#card .book .st{color:var(--accent)}
 .bmemo{margin:14px 0 0;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.bmemo.all{display:block}#card .mopen,#card .more button{border:0;background:none;color:var(--sub);font-size:.92rem;padding:0 6px}#card .mopen{padding:0}
-#card .bgo{display:block;width:100%;min-height:50px;margin:14px 0 0;font-size:1.05rem;font-weight:700}#card .more{justify-content:space-around;gap:0 6px;margin:4px 0 -8px}#card>.more:only-child{margin:0}#card .remsg{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 6px;margin:8px 0 0;text-align:center;scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom))}#card .remsg button{border:0;background:none;color:var(--accent);font-weight:700;padding:0 8px}#card .mopen+.bgo{margin-top:4px}@media(max-width:350px){#card .more{gap:0}#card .more button{padding:0 2px;font-size:.88rem}}
+#card .bgo{display:block;width:100%;min-height:50px;margin:14px 0 0;font-size:1.05rem;font-weight:700}#card .more{justify-content:space-around;gap:0 6px;margin:4px 0 -8px}#card>.more:only-child{margin:0}#card .mopen+.bgo{margin-top:4px}@media(max-width:350px){#card .more{gap:0}#card .more button{padding:0 2px;font-size:.88rem}}
 #party{max-width:420px;width:calc(100% - 32px);border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;text-align:center;overflow-x:hidden}#party::backdrop{background:rgba(10,20,18,.6)}#party h2{margin:8px 0;font-size:1.35rem;word-break:keep-all}#party nav{justify-content:center}#party .cast{display:flex;justify-content:center}#party .cast canvas{width:min(170px,33%);min-width:104px;height:auto;aspect-ratio:1;margin:0;cursor:default}
 .gift{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border-radius:12px;padding:8px 12px;margin:8px 0}.gift canvas{width:92px;height:92px;margin:0;flex:none;cursor:default}.gift small,.gift b{display:block}
 .meter i{transition:width 1s}#conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}#conf i{position:absolute;top:-14px;width:8px;height:14px;animation:fall 1.9s ease-in forwards}@keyframes fall{to{top:104%;rotate:540deg}}
@@ -2016,7 +2016,7 @@ function readWhen(b){const a=b.start||'',z=b.end||b.date||'',f=(d,y)=>DATE.test(
 // 건물을 누르면 뜨는 책 카드: 책 정보, 감상, 큰 단추 하나, 나머지는 글자 단추. 비어 있는 정보는 칸도 만들지 않습니다
 function showBook(b){sel=null;const st=b.status||'완독',inn=room===b;if(b.anon){card('친구가 읽은 책',[`${b.genre}, ${st}`],[]);cardB=b;return}
 card(b.title,[],[]);cardB=b;const btn=(t,fn,c)=>{const q=el('button',t,c);q.onclick=fn;return q},more=el('nav','','more');
-if(!visit){if(inn)more.append(btn(`인테리어: ${ROOMS[roomOf(b)].n}`,()=>{b.rm=(roomOf(b)+1)%ROOMS.length;store();redraw();showBook(b)}));more.append(btn('기록 수정',()=>edit(b)));if(st==='완독')more.append(btn('다시 읽었어요',()=>rereadTap(b)));if(!inn)more.append(btn('건물 바꾸기',()=>houseColors(b)))}
+if(!visit){if(inn)more.append(btn(`인테리어: ${ROOMS[roomOf(b)].n}`,()=>{b.rm=(roomOf(b)+1)%ROOMS.length;store();redraw();showBook(b)}));more.append(btn('기록 수정',()=>edit(b)));if(!inn)more.append(btn('건물 바꾸기',()=>houseColors(b)))}
 if(inn&&wallUp){$('card').replaceChildren(more);$('card').hidden=visit;return}
 const pg=+b.page||0,all=+b.pages||0,box=el('div','','book'),txt=el('div',''),add=(t,c)=>{if(t)txt.append(el('small',t,c))};
 txt.append(el('b',b.title));add(b.author);add(starText(b.star),'st');add([st,+b.re>1?`${b.re}번 읽음`:'',all?st==='완독'||!pg?`${all}쪽`:`${pg} / ${all}쪽`:''].filter(Boolean).join(' · '));add(readWhen(b));
@@ -2720,14 +2720,10 @@ $('csvf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 $('csvo').onclick=async()=>{const q=v=>{v=String(v??'').replace(/[\t\r\n]+/g,' ');return/^[=+\-@]/.test(v)?"'"+v:v},t=[['제목','작가','장르','상태','별점','시작일','완독일','전체 쪽','감상'],...books.map(b=>[b.title,b.author,b.genre,b.status||'완독',b.star||'',b.start,b.end||b.date,b.pages,b.memo])].map(r=>r.map(q).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);$('iomsg').textContent=`${books.length}권을 표로 복사했어요. 엑셀이나 구글 시트에 붙여넣으세요.`}catch(e){$('bout').value=t;$('bout').hidden=false;$('bout').select();$('iomsg').textContent='아래 글을 길게 눌러 전체를 복사하세요.'}};
 // 홈 화면 위젯에 붙여 넣을 짧은 글
 $('wgb').onclick=async()=>{const y=today().slice(0,4),n=books.filter(b=>endOf(b).startsWith(y)).length,b=books.filter(x=>x.status==='읽는 중').sort((p,q)=>(logs.findLastIndex?.(l=>l.t===q.title)??0)-(logs.findLastIndex?.(l=>l.t===p.title)??0))[0],t=[`날 ${today()}`,`완독 ${n}`,`목표 ${+cfg.goal||0}`,`연속 ${streak()}`,b?`쪽 ${+b.page||0}/${+b.pages||0}`:'',b?`책 ${b.title.replace(/[|]/g,' ').slice(0,30)}`:''].filter(Boolean).join('|');$('wgo').value=t;$('wgo').hidden=false;try{await navigator.clipboard.writeText(t);$('wgm').textContent='복사했어요. 홈 화면의 책마을 위젯을 길게 눌러 위젯 편집에 붙여넣으세요.'}catch(e){$('wgo').select();$('wgm').textContent='위의 글을 길게 눌러 복사한 뒤, 위젯 편집에 붙여넣으세요.'}};
-// 다시 읽기
-// 하루에 한 번만 셉니다. 여러 번 눌러도 횟수와 쪽수가 부풀지 않고, 잘못 눌렀으면 바로 취소합니다
-function reread(b){const was={re:b.re,end:b.end};b.re=Math.min(99,(+b.re||1)+1);b.end=today();if(!store()){setRe(b,was.re);b.end=was.end;return null}addLog(b,0,+b.pages||0);return()=>{unread(b.title,b.end,1,+b.pages||0);setRe(b,was.re);b.end=was.end;store()}}
+// 읽은 횟수 고치기 ('기록 수정'에서 씁니다)
 function setRe(b,n){if(+n>1)b.re=Math.min(99,Math.floor(+n));else delete b.re}
 // 줄인 횟수만큼 그날 더해진 쪽수를 뺍니다
 function unread(t,d,n,pages){const l=logs.find(x=>x.d===d&&x.t===t);if(!l||!pages)return;l.p-=pages*Math.min(n,Math.floor(l.p/pages));if(!l.p&&!l.m)logs.splice(logs.indexOf(l),1);saveLogs()}
-function rereadTap(b){const done=+b.re>1&&b.end===today(),undo=done?null:reread(b),show=(t,fn)=>{list();stats();redraw();wallSync(true);showBook(b);const p=el('p',t,'remsg');p.setAttribute('role','status');if(fn){const q=el('button','취소');q.setAttribute('aria-label','다시 읽은 기록 취소');q.onclick=fn;p.append(q)}$('card').append(p);p.scrollIntoView({block:'nearest'})};
-if(done)show(`오늘 이미 ${b.re}번째로 적었어요. 횟수는 '기록 수정'에서 고칠 수 있어요.`);else if(!undo)show('저장 공간이 모자라 적지 못했어요.');else show(`${b.re}번째 읽은 책으로 적었어요.`,()=>{undo();show('취소했어요.')})}
 quotes();dueRow();
 
 dueRow0=dueRow;
