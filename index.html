@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='1090592005';if(!V)return;
+(()=>{const V='3720085286';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -272,7 +272,8 @@ button,input,select{border-color:color-mix(in srgb,var(--sub) 38%,transparent);b
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="kit.js?v=1639741147"></script>
 <script src="people.js?v=1428200043"></script>
-<script src="stories.js?v=2031794839"></script>
+<script src="stories.js?v=1183120897"></script>
+<script src="comics.js?v=759730438"></script>
 <script src="wall.js?v=2701342230"></script>
 <script>
 // 일반 웹 주소(깃허브 페이지)에서 열렸는지. Claude 안이나 스마트폰 앱에서는 false입니다
@@ -513,14 +514,14 @@ const MAN=k=>KON&&Object.hasOwn(KWHO,k);
 const FULL=(x)=>{const w=KWHO[x.k],p=x.p&&x.p!=='없음'?x.p:'';let hat=p||w.p||'',t=x.t&&x.t!=='없음'?x.t:x.t?'':w.t||'';if(p==='책'||p==='지팡이'){t=p;hat=w.p||''}if(x.p==='없음'&&x.o0)hat='';return{y:x.y&&HEADS[x.y]?x.y:w.y,o:x.o&&CLOTHES[x.o]?x.o:w.o,hat,t,e:FACES.includes(x.e)?x.e:'기본',b:x.b&&x.b!=='없음'?x.b:''}};
 function kayData(n){if(KD[n])return KD[n];const o=PEOPLE.who[n];return KD[n]={l:o.l,l4:o.l4||200,s:o.s,z:8000,p:new Int16Array(u8(o.p)),q:new Int8Array(u8(o.q)),c:new Uint8Array(u8(o.c)),j:new Uint8Array(u8(o.j)),w:new Uint8Array(u8(o.w)),i:new Uint16Array(u8(o.i))}}
 // 머리, 옷, 덧옷 조각을 모아 한 덩어리로. 세 번째 값 1은 흰 소매, 2는 둘째 색
-function kayBody(list){const key=JSON.stringify(list);if(KF[key])return KF[key];const v=[],ix=[],seen={};
+function kayBody(list,fit){const key=JSON.stringify(fit?[list,fit]:list);if(KF[key])return KF[key];const v=[],ix=[],seen={};
 for(const [n,p,tag] of list){const d=kayData(n),r=d.s[p];if(!r||tag===1)continue;for(let i=r[0];i<r[1];i++){const q=d.i[i],t=n+(tag||'')+q;if((p==='Head'||p==='Hooded')&&d.p[q*3+2]>1500&&d.p[q*3+2]<4350&&d.p[q*3+1]>9850&&d.p[q*3+1]<11500&&Math.abs(d.p[q*3])<2700){d.q[q*3]*=.35;d.q[q*3+1]=18;d.q[q*3+2]=115}if(!(t in seen)){seen[t]=v.length;v.push([d,q,tag])}ix.push(seen[t])}}
-return KF[key]={v,ix:new THREE.BufferAttribute(new Uint16Array(ix),1),pose:[]}}
+return KF[key]={v,fit,ix:new THREE.BufferAttribute(new Uint16Array(ix),1),pose:[]}}
 let KM;
 // 자세 하나를 굳혀 두고, 같은 모습의 인물들이 함께 씁니다
 function kayPose(B,f){if(B.pose[f])return B.pose[f];KM=KM||new Float32Array(u8(PEOPLE.m));const n=B.v.length,P=new Float32Array(n*3),N=new Float32Array(n*3),o=f*PEOPLE.b*12;
 for(let i=0;i<n;i++){const [d,q]=B.v[i],w=d.w[q]/255,a=o+d.j[q*2]*12,b=o+d.j[q*2+1]*12,x=d.p[q*3]/8000,y=d.p[q*3+1]/8000,z=d.p[q*3+2]/8000,s=d.q[q*3],t=d.q[q*3+1],u=d.q[q*3+2];let l=0;
-for(let r=0;r<3;r++){const m0=KM[a+r]*w+KM[b+r]*(1-w),m1=KM[a+3+r]*w+KM[b+3+r]*(1-w),m2=KM[a+6+r]*w+KM[b+6+r]*(1-w),m3=KM[a+9+r]*w+KM[b+9+r]*(1-w);P[i*3+r]=(m0*x+m1*y+m2*z+m3)*KSC;const e=N[i*3+r]=m0*s+m1*t+m2*u;l+=e*e}
+for(let r=0;r<3;r++){const m0=KM[a+r]*w+KM[b+r]*(1-w),m1=KM[a+3+r]*w+KM[b+3+r]*(1-w),m2=KM[a+6+r]*w+KM[b+6+r]*(1-w),m3=KM[a+9+r]*w+KM[b+9+r]*(1-w);P[i*3+r]=(m0*x+m1*y+m2*z+m3)*KSC*(B.fit&&r!==1?B.fit[1]:1);const e=N[i*3+r]=m0*s+m1*t+m2*u;l+=e*e}
 l=Math.sqrt(l)||1;for(let r=0;r<3;r++)N[i*3+r]/=l}return B.pose[f]={P:f3(P),N:f3(N)}}
 const BP={};
 // 머리와 손이 간 자리: 모자와 손에 든 것이 따라갑니다
@@ -529,10 +530,12 @@ return BP[f]={at:[0,1,2].map(r=>(KM[h+3+r]*1.2+KM[h+9+r]-(r===1?1.2:0))*KSC),hr:
 const SKIN=[0xf6cfae,0xe9b48c,0xcf9468,0xfadcc4],KG={};let KMAT;const skinOf=(x,c)=>KWHO[x.k].skin||SKIN[hash(x.k+c)%(KWHO[x.k].c?2:4)];
 const c2Of=x=>num(x.d||KWHO[x.k].d||'#f2efe6');
 function kayLook(x,c,F){const w=KWHO[x.k],hd=HEADS[F.y][0],cap=w.hat&&!x.o&&!(x.p&&!['없음','안경','목도리','선글라스','나비넥타이','리본'].includes(x.p))&&(!x.y||x.y===w.y),list=[[hd,hd==='Rogue_Hooded'?'Hooded':'Head'],...CLOTHES[F.o],...(w.x||[]).filter(p=>p[1]==='Cape'?!x.o&&!x.b:cap)];if(F.b==='망토')list.push(['Knight','Cape',2]);if(F.b==='별밤 망토')list.push(['Knight','Cape',0x2b3170]);
-const B=kayBody(list),bald=F.y==='민머리',skin=skinOf(x,c),hair=bald?skin:x.h?num(x.h):w.hair,c2=c2Of(x),id=[JSON.stringify(list),c,c2,hair,skin,bald].join();if(KG[id])return KG[id];
-const n=B.v.length,K=new Float32Array(n*3);for(let i=0;i<n;i++){const [d,q,tag]=B.v[i],m=d.c[q*4+3],t=m===255?(tag===2?c2:tag>2?tag:c):m===4?c2:m===2&&hair!==undefined?hair:m===3||m===0&&d.j[q*2]===3&&d.p[q*3+2]>1800&&d.p[q*3+1]<11900&&Math.abs(d.p[q*3])<3000&&d.c[q*4]>190?skin:null,r=[d.c[q*4],d.c[q*4+1],d.c[q*4+2]],l=m===255?d.l[0]:m===2?d.l[1]:m===4?d.l4:d.l[2],k=Math.max(...r)/l;
+const own=ownHead(x,w);if(own)list.shift();const B=kayBody(list,w.fit),bald=F.y==='민머리',skin=skinOf(x,c),hair=x.h?num(x.h):bald&&!own?skin:w.hair,c2=c2Of(x),id=[JSON.stringify(list),c,c2,hair,skin,bald].join();if(KG[id])return KG[id];
+const n=B.v.length,K=new Float32Array(n*3);for(let i=0;i<n;i++){const [d,q,tag]=B.v[i],m=d.c[q*4+3],fx=m===0&&tag%1,t=fx||m===255?(tag===2||tag===2.5?c2:tag>2?tag:c):m===4?c2:m===2&&hair!==undefined?hair:m===3||m===0&&d.j[q*2]===3&&d.p[q*3+2]>1800&&d.p[q*3+1]<11900&&Math.abs(d.p[q*3])<3000&&d.c[q*4]>190?skin:null,r=[d.c[q*4],d.c[q*4+1],d.c[q*4+2]],l=fx?(Math.max(...r)<100?62:253):m===255?d.l[0]:m===2?d.l[1]:m===4?d.l4:d.l[2],k=Math.max(...r)/l;
 for(let j=0;j<3;j++)K[i*3+j]=(t===null?r[j]:Math.min(255,(t>>(16-j*8)&255)*(m===2?(bald?1:.6+.4*k):m===3?1:k)))/255}
 return KG[id]={B,C:f3(K),g:[],hair,skin}}
+// 만화 이야기의 인물은 머리와 얼굴을 따로 빚습니다 (comics.js). 머리 모양을 직접 고르면 원래 머리로 돌아갑니다
+const ownHead=(x,w)=>!!CHEAD[x.k]&&(!x.y||x.y===w.y);
 const ball1=()=>THREE.Sphere?new THREE.Sphere(new THREE.Vector3(0,.5,0),1.2):null;
 // 멀리서 보는 도시에서는 가까운 점을 합쳐 가볍게 그립니다
 function lite1(L,lv=1){const B=L.B,fk='far'+lv;if(B[fk])return B[fk];const z=lv>1?1.75:1,cell=(L.pet?.045/B.s:900)*z,rep=new Map(),n=L.pet?B.n:B.v.length,to=new Uint16Array(n);for(let i=0;i<n;i++){const [d,q]=L.pet?[B,i]:B.v[i],ce=!L.pet&&d.j[q*2]===3?380*z:cell,k=[0,1,2].map(r=>Math.round(d.p[q*3+r]/ce)).join()+(L.pet?B.c[i]+'-'+(B.j?B.j[i*2]:B.j1[i]):'-'+d.c[q*4+3]+'-'+(d.c[q*4]>>5)+'-'+d.j[q*2]);if(!rep.has(k))rep.set(k,i);to[i]=rep.get(k)}
@@ -549,10 +552,10 @@ const PETK=k=>petOn()&&Object.hasOwn(PETS,k);
 // 자세 고르기: t는 0~1 사이 되풀이
 function pose(g,act,t=0){const k=g.userData.kay;if(k&&k.skip&&k.f>=0)return;if(!k){const w=g.userData.walk;if(w){const i=act==='walk'||act==='Walking_A'?Math.round(Math.sin(t*6.283)*2)+2:2;if(w.at!==i){w.at=i;const n=w.make(i);w.mesh.children.forEach((m,j)=>{if(n.children[j])m.geometry=n.children[j].geometry})}}return}
 if(k.L.pet){act={Walking_A:'walk',read:'Idle',sitread:'Idle',work:'Cheer',hold:'Idle',wave:'Cheer'}[act]||act;const [s,n]=k.L.pet.f[act],f=s+Math.floor((t%1+1)%1*n)%n;if(k.f!==f){k.f=f;k.mesh.geometry=kayGeo(k.L,f,k.far)}return}
-const [s,n]=PEOPLE.f[act],f=s+Math.floor((t%1+1)%1*n)%n;if(k.f===f)return;k.f=f;k.mesh.geometry=kayGeo(k.L,f,k.far);const a=bonePose(f);k.top.position.set(a.at[0],a.at[1]+1.2*KSC,a.at[2]);k.top.rotation.set(...a.hr);if(k.item){k.item.position.set(...a.hand);if(k.item.userData.turn)k.item.rotation.set(...a.gr)}}
+if(k.sit)act='sitread';const [s,n]=PEOPLE.f[act],f=s+Math.floor((t%1+1)%1*n)%n;if(k.f===f)return;k.f=f;k.mesh.geometry=kayGeo(k.L,f,k.far);const a=bonePose(f);k.top.position.set(a.at[0],a.at[1]+1.2*KSC,a.at[2]);k.top.rotation.set(...a.hr);if(k.fit){k.top.position.y+=k.up;k.mesh.position.y=k.up}if(k.item){k.item.position.set(...a.hand);if(k.fit){k.item.position.x*=k.fit[1];k.item.position.y+=k.up}if(k.item.userData.turn)k.item.rotation.set(...a.gr)}}
 const kept=g=>{g.traverse(o=>{o.userData.keep=true;o.castShadow=false});return g};
 // 표정: 눈, 눈썹, 입을 따로 그려 바꿔 끼웁니다
-function faceMesh(e,hair,brow){const k='face'+[e,hair,brow].join();if(FIG[k])return FIG[k].clone();return(FIG[k]=kept(bake(()=>{const D=0x1c1c24,X=.077,Y=.158,Z=.176,arc=(x,y,r,up,c=D,w=.008)=>{for(let i=0;i<7;i++){const a=.35+i/6*2.44,q=ball(w,c,x+Math.cos(a)*r,y+(up?1:-1)*Math.sin(a)*r*.9,Z+.004);q.scale.z=.6}},eye=(s,k=1,dx=0,dy=0)=>{const q=ball(.0285*k,D,s*X+dx,Y+dy,Z-.008);q.scale.set(.86,1.22,.5);const w=ball(.0098*k,0xffffff,s*X+dx+.009,Y+dy+.014*k,Z+.006);w.scale.z=.5;const v=ball(.005*k,0xffffff,s*X+dx-.008,Y+dy-.012*k,Z+.006);v.scale.z=.5},eyes=(k,dx,dy)=>{eye(-1,k,dx,dy);eye(1,k,dx,dy)},one=(s,y,t)=>{if(!brow)return;const b=box(.056,.013,.014,blend(hair,0,.12),s*X,y,Z-.004);b.rotation.z=t},
+function faceMesh(e,hair,brow,iris){const k='face'+[e,hair,brow,iris].join();if(FIG[k])return FIG[k].clone();return(FIG[k]=kept(bake(()=>{const D=0x1c1c24,X=.077,Y=.158,Z=.176,arc=(x,y,r,up,c=D,w=.008)=>{for(let i=0;i<7;i++){const a=.35+i/6*2.44,q=ball(w,c,x+Math.cos(a)*r,y+(up?1:-1)*Math.sin(a)*r*.9,Z+.004);q.scale.z=.6}},eye=(s,k=1,dx=0,dy=0)=>{const q=ball(.0285*k,D,s*X+dx,Y+dy,Z-.008);q.scale.set(.86,1.22,.5);if(iris!==undefined){q.scale.set(1.02,1.42,.5);const i=ball(.0195*k,iris,s*X+dx,Y+dy-.01*k,Z+.0015);i.scale.set(1,1.15,.35)}const w=ball(.0098*k,0xffffff,s*X+dx+.009,Y+dy+.014*k,Z+.006);w.scale.z=.5;const v=ball(.005*k,0xffffff,s*X+dx-.008,Y+dy-.012*k,Z+.006);v.scale.z=.5},eyes=(k,dx,dy)=>{eye(-1,k,dx,dy);eye(1,k,dx,dy)},one=(s,y,t)=>{if(!brow)return;const b=box(.056,.013,.014,blend(hair,0,.12),s*X,y,Z-.004);b.rotation.z=t},
 brow1=(y,t,l=.056)=>{if(!brow)return;for(const s of[-1,1]){const b=box(l,.013,.014,blend(hair,0,.12),s*X,y,Z-.004);b.rotation.z=s*t}},mouth=(w,h,c)=>{const q=ball(1,c,0,.068,Z+.004);q.scale.set(w,h,.006)};
 if(e==='웃음'){eyes(1.04);brow1(Y+.046,-.12);arc(0,.08,.031,false,D,.0085)}
 else if(e==='활짝'){eyes(1.12);brow1(Y+.054,-.14);mouth(.036,.027,0x7a2430);const t=ball(1,0xf08a96,0,.054,Z+.007);t.scale.set(.022,.01,.005)}
@@ -572,7 +575,7 @@ else if(e==='화남'){eye(-1);eye(1);brow1(Y+.034,.42,.06);arc(0,.056,.022,true)
 else if(e==='사랑'){for(const s of[-1,1]){for(const h of[-1,1]){const q=ball(.0155,0xe0405e,s*X+h*.0115,Y+.008,Z);q.scale.z=.5}const q=cyl(.026,0,.034,0xe0405e,s*X,Y-.03,Z,4);q.scale.z=.35}arc(0,.078,.026,false)}
 else{eyes(1);brow1(Y+.044,-.06);if(e==='기본')arc(0,.082,.022,false)}
 if(['웃음','활짝','사랑','부끄','윙크','눈웃음','메롱','신남','감동'].includes(e))for(const s of[-1,1]){const q=ball(e==='부끄'?.03:.022,0xf59aa0,s*.128,.1,Z-.024);q.scale.set(1,.65,.4)}}))).clone()}
-function setFace(g,e){const k=g.userData.kay;if(!k||!k.faces||k.fe===e||k.faceOn===false&&k.faces[k.fe])return;k.fe=e;for(const n in k.faces)k.faces[n].visible=n===e;if(!k.faces[e]){const m=faceMesh(e,k.L.hair,!k.nobrow);k.faces[e]=m;k.top.add(m)}}
+function setFace(g,e){const k=g.userData.kay;if(!k||!k.faces||k.fe===e||k.faceOn===false&&k.faces[k.fe])return;k.fe=e;for(const n in k.faces)k.faces[n].visible=n===e;if(!k.faces[e]){const m=faceMesh(e,k.L.hair,!k.nobrow,k.iris);if(k.fit)m.scale.setScalar(k.fit[0]);k.faces[e]=m;k.top.add(m)}}
 // 머리 모양에 덧붙이는 것 (머리 원점 기준)
 function hairParts(y,c){const dk=blend(c,0,.12);
 if(y==='양갈래')for(const s of[-1,1]){ball(.075,c,s*.215,.1,-.03);ball(.055,c,s*.235,.02,-.02);ball(.022,0xe85d8a,s*.19,.13,-.03)}
@@ -626,10 +629,11 @@ const ITEMS={책:()=>{const b=box(.15,.19,.045,0xb4472e,0,-.02,.03);box(.135,.17
 괭이:()=>{cyl(.012,.012,.62,0xa8743f,0,-.22,0,6);box(.03,.02,.13,0x8d99a3,0,.37,.05);box(.09,.07,.014,0x8d99a3,0,.32,.11)},낚싯대:()=>{const r=cyl(.006,.012,.95,0x9a6a3a,0,-.08,0,6);r.position.set(0,.3,.32);r.rotation.x=.8;cyl(.002,.002,.62,0xffffff,0,0,.66,4);ball(.018,0xe0405e,0,.02,.66)}};
 const TURN=['괭이'];
 function kayPerson(x,c){const w=KWHO[x.k],F=FULL(x),cn=num(c),L=kayLook(x,cn,F),inner=new THREE.Group();KMAT=KMAT||new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8});
-const mesh=new THREE.Mesh(kayGeo(L,0,FAR()),KMAT);mesh.userData.keep=true;mesh.receiveShadow=true;const c2=c2Of(x),id='top'+[F.y,F.hat,F.b,cn,c2,L.hair,w.beard,JOBF[x.k]&&!x.o?x.k:'',CTOP[F.o]?F.o:''].join();
-if(!FIG[id])FIG[id]=kept(bake(()=>{hairParts(F.y,L.hair);if(F.hat)hatParts(F.hat,blend(cn,0,.4));if(w.beard){const q=ball(.05,L.hair,0,.02,.15);q.scale.set(.8,1.3,.5);for(const s of[-1,1]){const m=ball(.028,L.hair,s*.03,.092,.178);m.scale.set(1.3,.4,.4);m.rotation.z=-s*.25}}backParts(F.b,c2);if(JOBF[x.k]&&!x.o)JOBF[x.k](c2);if(CTOP[F.o])CTOP[F.o]()}));
+const mesh=new THREE.Mesh(kayGeo(L,0,FAR()),KMAT);mesh.userData.keep=true;mesh.receiveShadow=true;const c2=c2Of(x),id='top'+[F.y,F.hat,F.b,cn,c2,L.hair,w.beard,JOBF[x.k]&&!x.o||ownHead(x,w)?x.k+!!x.o+ownHead(x,w):'',CTOP[F.o]?F.o:''].join();
+if(!FIG[id])FIG[id]=kept(bake(()=>{const all=world,hk=w.fit?w.fit[0]:1;if(w.fit){world=new THREE.Group();world.scale.setScalar(hk);all.add(world)}if(ownHead(x,w))CHEAD[x.k](L.skin,L.hair,c2,cn);else hairParts(F.y,L.hair);if(F.hat)hatParts(F.hat,blend(cn,0,.4));if(w.beard){const q=ball(.05,L.hair,0,.02,.15);q.scale.set(.8,1.3,.5);for(const s of[-1,1]){const m=ball(.028,L.hair,s*.03,.092,.178);m.scale.set(1.3,.4,.4);m.rotation.z=-s*.25}}if(w.fit){world=new THREE.Group();world.scale.set(w.fit[1],1,w.fit[1]);all.add(world)}backParts(F.b,c2);const low=world;if(w.fit){world=new THREE.Group();world.scale.set(1,CLOW,.95);low.add(world)}if(JOBF[x.k]&&!x.o)JOBF[x.k](c2);world=low;if(CTOP[F.o])CTOP[F.o]();world=all}));
 const top=new THREE.Group();top.add(FIG[id].clone());inner.add(mesh,top);let item=null;if(F.t&&ITEMS[F.t]){const k='item'+F.t+thOn();if(!FIG[k])FIG[k]=kept(bake(ITEMS[F.t]));item=new THREE.Group();item.add(FIG[k].clone());item.userData.turn=TURN.includes(F.t);inner.add(item)}
-inner.scale.setScalar(w.s||1);const kay={mesh,L,top,item,f:-1,faces:{},fe:'',far:FAR(),nobrow:F.y==='민머리'&&false,e:F.e};return{inner,kay}}
+if(w.fit&&CGROUND[x.k]&&!x.o){const k='곁'+x.k+thOn();if(!FIG[k])FIG[k]=kept(bake(()=>CGROUND[x.k](cn,c2)));inner.add(FIG[k].clone())}
+inner.scale.setScalar(w.s||1);const kay={mesh,L,top,item,f:-1,faces:{},fe:'',far:FAR(),nobrow:F.y==='민머리'&&false,e:F.e,iris:ownHead(x,w)?w.iris:undefined,fit:w.fit,up:w.up||0,sit:w.sit&&!x.o};return{inner,kay}}
 function petPerson(x,c){const o=PETS[x.k],L=petLook(x.k,num(c)),inner=new THREE.Group();KMAT=KMAT||new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8});const mesh=new THREE.Mesh(kayGeo(L,0,FAR()),KMAT);mesh.userData.keep=true;mesh.receiveShadow=true;inner.add(mesh);
 const p=x.p&&x.p!=='없음'?x.p:'',comb=x.k==='N';if(p||comb){const id='pt'+[x.k,p,c].join();if(!FIG[id])FIG[id]=kept(bake(()=>{if(comb)for(let i=0;i<3;i++)ball(.034,0xd8343a,0,o.h[1]+.005,.06-i*.055);if(p==='책'||p==='지팡이')return;const g=new THREE.Group(),was=world,cap=!['안경','선글라스','목도리','나비넥타이'].includes(p);g.scale.setScalar(o.h[1]*(cap?1.15:1.5));g.position.set(0,cap?o.h[1]*.97-.31*o.h[1]*1.15+.02:o.h[1]*.62-.158*o.h[1]*1.5,cap?0:o.h[2]*.86-.185*o.h[1]*1.5);if(p==='목도리'||p==='나비넥타이')g.position.y=o.h[1]*.34;was.add(g);world=g;hatParts(p,blend(num(c),0x202020,.35));world=was}));inner.add(FIG[id].clone())}
 return{inner,kay:{mesh,L,top:new THREE.Group(),f:-1,far:FAR()}}}
@@ -899,7 +903,7 @@ const short=(s,n)=>[...s].length>n?[...s].slice(0,n-1).join('')+'…':s;
 
 let actors=[],spots=[],wild=null,wildAt=null,sel=null,moving=false,reach=20;
 function addActor(b,x,j,opt,parent){const g=person(x,dye(b,j,x)),a={g,b,x,i:j,home:[0,0],at:[0,0],to:[0,0],t:1,pause:9,lane:0,speed:.5,ph:Math.random()*6,face:0,fix:opt.fix,read:true};g.userData.book.visible=canRead(x);parent.add(g);place(a);actors.push(a);return a}
-const canRead=x=>!'SQGIAX'.includes(x.k);
+const canRead=x=>!'SQGIAX'.includes(x.k)&&!KWHO[x.k]?.sit;
 let rgN=2;
 function spawn(b,i,at,parent,off){const list=castOf(b);list.forEach((x,j)=>{if(actors.length>=(view==='all'?48:120))return;CROWD=view!=='all'&&actors.length>=12;const c=dye(b,j,x),g=person(x,c),n=[at[0],at[1]],a={g,b,x,i:j,rg:rgN,home:n,at:n,to:n,t:1,pause:Math.random()*3,lane:((j%3)-1)*.28,speed:.45+Math.random()*.25,ph:Math.random()*6,face:Math.random()*6};parent.add(g);if(env.w==='비'&&!'SQGLlU'.includes(x.k))g.userData.umb.visible=true;place(a);actors.push(a);mood(a,0);CROWD=false})}
 // 벤치 자리에 앉아 책 읽는 주민
@@ -1780,6 +1784,11 @@ const TALET=[[/백설\s*공주(?!에게)/,'설ㄱㄴㄷㄹㅁㅂㅅ'],[/신데�
 Object.assign(ITEMS,SITEM);Object.assign(JOBF,SFACE);Object.assign(OWNACT,SACT);
 for(const [k,v] of Object.entries(SKIND)){if(KINDS[k])console.error('겹친 글자',k);KINDS[k]=v[0];KWHO[k]=v[1]}
 {const o=Object.entries(KGROUP);for(const [k] of o)delete KGROUP[k];o.forEach(([k,v])=>{KGROUP[k]=v;if(k==='이야기 친구')KGROUP['마법 이야기']=Object.keys(SKIND).join('')})}
+// ---------- 만화 이야기의 인물 (comics.js) ----------
+Object.assign(ITEMS,CITEM);Object.assign(JOBF,CBODY);Object.assign(OWNACT,CACT);
+// 색에 .5를 더하면 흰색으로 정해진 조각(앞치마, 도복, 조끼, 신발)도 그 색으로 물듭니다
+for(const [k,v] of Object.entries(CKIND)){if(KINDS[k])console.error('겹친 글자',k);KINDS[k]=v[0];const o='만화 '+k;Object.defineProperty(CLOTHES,o,{value:v[1].map(p=>Array.isArray(p)?p.length>1&&typeof p[1]==='string'?p:['Wear',p[0],p[1]+.5]:['Wear',p])});KWHO[k]={y:'짧은 머리',o,fit:[1,1],...v[2]}}
+{const o=Object.entries(KGROUP);for(const [k] of o)delete KGROUP[k];o.forEach(([k,v])=>{KGROUP[k]=v;if(k==='마법 이야기')KGROUP['만화 이야기']=Object.keys(CKIND).join('')})}
 for(const k in SH)HX[k]=SH[k].f;Object.assign(FIT,SFIT);
 // 새로 생긴 것을 그 책의 마을 둘레 빈터에 놓습니다
 function plant1(k,g){cfg.deco=cfg.deco||{};const a=cfg.deco[g]=cfg.deco[g]||[];if(a.length>=DCAP)return false;const lay=layout(inG(g)),E=(rgOf(lay)+.5)*S,big=DECO[k].big||.6;for(let t=0;t<90;t++){const r=E+4.1+Math.floor(t/22)*2.6,h=.35+t*2.39996,sx=Math.sin(h),cz=Math.cos(h),m=r/Math.max(Math.abs(sx),Math.abs(cz)),i=Math.round(sx*m/Q),j=Math.round(cz*m/Q),p=warp(g,i*Q,j*Q),s=secretOf(g,E);if(Math.hypot(p[0]-s.x,p[1]-s.z)<3.4)continue;if(a.some(d=>{const q=warp(g,d[1]*Q,d[2]*Q);return Math.hypot(q[0]-p[0],q[1]-p[1])<big+(DECO[d[0]]?.big||.6)+.35}))continue;a.push([k,i,j,0]);return true}return false}
