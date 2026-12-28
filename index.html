@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='3848671090';if(!V)return;
+(()=>{const V='3153101394';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -78,6 +78,9 @@ h2{font-size:1.1rem;margin:24px 0 8px}
 #clist{padding:0}#clist li{list-style:none}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .make{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:start}#xview{width:130px;height:130px;background:var(--card);border-radius:12px;cursor:default;touch-action:auto}.make label{display:inline-block}
 #card{margin:8px 0 0}
+#card:has(>.book){padding:16px}#card .book{gap:16px}#card .book b{font-size:1.15rem;line-height:1.35;margin-bottom:4px;word-break:keep-all}#card .book .st{color:var(--accent)}
+.bmemo{margin:14px 0 0;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.bmemo.all{display:block}#card .mopen,#card .more button{border:0;background:none;color:var(--sub);font-size:.92rem;padding:0 6px}#card .mopen{padding:0}
+#card .bgo{display:block;width:100%;min-height:50px;margin:14px 0 0;font-size:1.05rem;font-weight:700}#card .more{justify-content:space-around;gap:0 6px;margin:4px 0 -8px}#card>.more:only-child{margin:0}#card .mopen+.bgo{margin-top:4px}@media(max-width:350px){#card .more{gap:0}#card .more button{padding:0 2px;font-size:.88rem}}
 #party{max-width:420px;width:calc(100% - 32px);border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;text-align:center;overflow-x:hidden}#party::backdrop{background:rgba(10,20,18,.6)}#party h2{margin:8px 0;font-size:1.35rem;word-break:keep-all}#party nav{justify-content:center}#party .cast{display:flex;justify-content:center}#party .cast canvas{width:min(170px,33%);min-width:104px;height:auto;aspect-ratio:1;margin:0;cursor:default}
 .gift{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border-radius:12px;padding:8px 12px;margin:8px 0}.gift canvas{width:92px;height:92px;margin:0;flex:none;cursor:default}.gift small,.gift b{display:block}
 .meter i{transition:width 1s}#conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}#conf i{position:absolute;top:-14px;width:8px;height:14px;animation:fall 1.9s ease-in forwards}@keyframes fall{to{top:104%;rotate:540deg}}
@@ -2033,11 +2036,21 @@ function shrink(f,ok,bad){const im=new Image(),u=URL.createObjectURL(f);im.onerr
 function setCover(b,src){const k=norm(b.title),old=covers[k];if(src)covers[k]=src;else delete covers[k];try{localStorage.setItem('covers',JSON.stringify(covers))}catch(e){if(old)covers[k]=old;else delete covers[k];return false}for(const o of books)if(norm(o.title)===k)o.cover='';store();return true}
 // 진짜 표지 넣기와 서점에서 보기
 function coverTools(b,redo){const n=el('nav',''),l=el('label',coverOf(b)?'표지 바꾸기':'진짜 표지 넣기','pickf'),i=document.createElement('input'),m=el('small',''),a=el('a','교보문고에서 표지 보기');i.type='file';i.accept='image/*';i.setAttribute('aria-label','표지 사진 고르기');i.onchange=()=>{const f=i.files[0];if(f)shrink(f,s=>{if(setCover(b,s)){list();redraw();redo()}else m.textContent='저장 공간이 모자라 표지를 넣지 못했어요.'},()=>m.textContent='사진을 읽지 못했어요. 다른 사진을 골라 주세요.')};l.append(i);a.href='https://search.kyobobook.co.kr/search?keyword='+encodeURIComponent(b.title);a.target='_blank';a.rel='noopener noreferrer';n.append(l);if(coverOf(b)){const x=el('button','그림 표지로');x.onclick=()=>{setCover(b,'');for(const o of books)if(norm(o.title)===norm(b.title))o.cover='';store();list();redraw();redo()};n.append(x)}const w=el('div','','ctools');w.append(n,a,m);return w}
-function showBook(b){sel=null;const st=b.status||'완독';if(b.anon){card('친구가 읽은 책',[`${b.genre}, ${st}`],[]);cardB=b;return}
-const when=[b.start,b.end||b.date].some(Boolean)?`${b.start||''} ~ ${b.end||b.date||''}`:'';card(b.title,[starText(b.star),when,[b.author,+b.re>1?`${b.re}번 읽음`:st,b.pages?`${b.page||0}/${b.pages}쪽`:''].filter(Boolean).join(', '),b.memo,castOf(b).length?(castOf(b)[0].guest?'놀러 온 손님: ':'사는 인물: ')+castOf(b).map(x=>x.n||KINDS[x.k]).join(', '):b.status==='읽고 싶음'?'':'이 책에는 아직 인물이 없어요.'],
-[...(room===b?[['밖으로 나가기',()=>leaveRoom(),'go'],...(visit?[]:[[`인테리어 바꾸기 (${ROOMS[roomOf(b)].n})`,()=>{b.rm=(roomOf(b)+1)%ROOMS.length;store();redraw();showBook(b)}]])]:st==='완독'?[['들어가기',()=>enterRoom(b),'go']]:[]),...(visit?[]:[['인물 꾸미기',()=>openCast(b)],['건물 모양과 색',()=>houseColors(b)],...(st==='완독'?[['한 번 더 읽었어요',()=>{reread(b);showBook(b)}]]:[]),['기록 수정',()=>edit(b)]])]);
-cardB=b;if(room===b&&wallUp){const n=$('card').querySelector('nav');n.firstChild.remove();n.style.margin='0';$('card').replaceChildren(n);return}
-cardB=b;const box2=el('div','','book');const kids=[...$('card').childNodes],txt=el('div','');txt.append(...kids);box2.append(coverEl(b),txt);$('card').replaceChildren(box2);if(st==='읽고 싶음'){txt.insertBefore(el('small','읽고 싶은 책이에요. 읽기 시작하면 건물을 지어요.'),txt.children[1]);if(!visit){const q=el('button','읽기 시작','go');q.onclick=()=>startRead(b);txt.querySelector('nav').prepend(q)}}else if(st!=='완독')txt.insertBefore(el('small',st==='중단'?'공사를 멈춘 책이에요.':'아직 공사 중이에요. 완독하면 안에 들어갈 수 있어요.'),txt.children[1])}
+// 책 카드에 적는 날짜: 비어 있는 쪽은 빼고, 올해가 아닐 때만 해를 적습니다
+function readWhen(b){const a=b.start||'',z=b.end||b.date||'',f=(d,y)=>DATE.test(d)?(y?+d.slice(0,4)+'년\u00a0':'')+`${+d.slice(5,7)}월\u00a0${+d.slice(8)}일`:d,y=d=>d.slice(0,4)!==today().slice(0,4);return a&&z&&a!==z?`${f(a,y(a)||y(z))} ~ ${f(z,a.slice(0,4)!==z.slice(0,4))}`:z?f(z,y(z)):a?f(a,y(a))+'부터':''}
+// 건물을 누르면 뜨는 책 카드: 책 정보, 감상, 큰 단추 하나, 나머지는 글자 단추. 비어 있는 정보는 칸도 만들지 않습니다
+function showBook(b){sel=null;const st=b.status||'완독',inn=room===b;if(b.anon){card('친구가 읽은 책',[`${b.genre}, ${st}`],[]);cardB=b;return}
+card(b.title,[],[]);cardB=b;const btn=(t,fn,c)=>{const q=el('button',t,c);q.onclick=fn;return q},more=el('nav','','more');
+if(!visit){if(inn)more.append(btn(`인테리어: ${ROOMS[roomOf(b)].n}`,()=>{b.rm=(roomOf(b)+1)%ROOMS.length;store();redraw();showBook(b)}));more.append(btn('기록 수정',()=>edit(b)));if(st==='완독')more.append(btn('다시 읽었어요',()=>{reread(b);showBook(b)}));if(!inn)more.append(btn('건물 바꾸기',()=>houseColors(b)))}
+if(inn&&wallUp){$('card').replaceChildren(more);$('card').hidden=visit;return}
+const pg=+b.page||0,all=+b.pages||0,box=el('div','','book'),txt=el('div',''),add=(t,c)=>{if(t)txt.append(el('small',t,c))};
+txt.append(el('b',b.title));add(b.author);add(starText(b.star),'st');add([st,+b.re>1?`${b.re}번 읽음`:'',all?st==='완독'||!pg?`${all}쪽`:`${pg} / ${all}쪽`:''].filter(Boolean).join(' · '));add(readWhen(b));
+if(st==='읽는 중'){if(all&&pg){const m=el('div','','meter'),i=el('i','');i.style.width=Math.min(100,pg/all*100)+'%';m.append(i);txt.append(m)}add('완독하면 안에 들어갈 수 있어요.')}
+box.append(coverEl(b),txt);$('card').replaceChildren(box);
+if(b.memo){const m=el('p',b.memo,'bmemo');$('card').append(m);if(m.scrollHeight>m.clientHeight+2){const q=btn('더 보기',()=>{const on=m.classList.toggle('all');q.textContent=on?'접기':'더 보기';q.setAttribute('aria-expanded',on)},'mopen');q.setAttribute('aria-expanded',false);$('card').append(q)}}
+// 집 안에서는 그림 아래에 '밖으로 나가기'가 이미 있습니다
+const main=inn?null:st==='완독'?['들어가기',()=>enterRoom(b)]:st==='읽고 싶음'&&!visit?['읽기 시작',()=>startRead(b)]:null;
+if(main)$('card').append(btn(...main,'go bgo'));if(more.firstChild)$('card').append(more)}
 function meet(a){sel=a;render();greet(a);const x=a.x;if(a.me1){const b=a.bk;card(x.n||'나',[b?`『${b.title}』 읽는 중`:'',visit?'':ptText(points().left)],[...(visit?[]:[['꾸미기',shopOpen,'go']]),['산책하기',()=>setMode('walk')],...(b?[['이 책 보기',()=>showBook(b)]]:[])]);return}if(a.land){card(a.npc,[`『${a.b.title}』${josa(a.b.title,'을','를').slice(a.b.title.length)} 읽고 찾아왔어요. 땅을 넓히면 집을 지을 수 있어요.`],[['땅 넓히기',landOpen,'go']]);return}if(a.npc){card(a.npc,[],[]);return}card(x.n||`${KINDS[x.k]} 주민`,[x.guest?`『${a.b.title}』 집에 놀러 온 손님`:`『${a.b.title}』에 사는 ${KINDS[x.k]}`,!visit&&!x.guest&&a.b.memo?`“${short(a.b.memo.replace(/\s+/g,' '),70)}” 이 말을 아직 기억해요.`:'',a.act?'지금 '+a.act[0]:a.sit||a.read&&a.fix?'지금 책을 읽고 있어요':'',x.f],visit?[['내 책에 데려오기',()=>adopt(x,a.b),'go']]:view==='all'?[['마을로 들어가기',()=>goVillage(a.b.genre,a.b),'go']]:[...(room?[]:[['이 책 보기',()=>showBook(a.b),'go']]),['인물 꾸미기',()=>openCast(a.b)]])}
 
 // ---------- 인물 꾸미기와 나누기 ----------
