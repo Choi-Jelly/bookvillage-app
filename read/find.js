@@ -53,13 +53,15 @@
     for (let i = 1; i <= x.length; i++) { const q = [i]; for (let j = 1; j <= m; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (x[i - 1] !== y[j - 1])); p = q }
     return 1 - Math.min(...p) / x.length;
   };
-  // 잘린 제목에 맞는 책을 가까운 차례로 돌려줍니다. 작가를 읽었는데 다르면 다른 책입니다
+  // 외국 작가는 이름을 적는 법이 달라서(J.K. 롤링, 조앤 K. 롤링) 성이 같으면 같은 작가로 봅니다
+  const last = s => norm(String(s || '').split(/[,&]/)[0].trim().split(/[\s·.]+/).pop());
+  // 잘린 제목에 맞는 책을 가까운 차례로 돌려줍니다. 작가를 읽었는데 다르면 다른 책입니다. n(판 수)이 있으면 많이 나온 책이 앞에 옵니다
   const guess = (t, au, known) => {
     const cut = DOTS.test(t), s = bare(t), n = norm(s).length, a = bare(au), head = s.split(/\s+[-–—:|]\s*|\s*[(\[（:：]/)[0], D = x => norm(x).replace(/\D/g, ''), got = [], seen = new Set();
     if (n < 2) return [];
     for (const [i, c] of known.entries()) {
       if (DOTS.test(c.title) || !D(c.title).startsWith(D(s))) continue;
-      const w = !a ? 0 : !norm(c.author) ? 0 : Math.max(near(c.author, a), norm(a).length > 1 ? Math.max(front(a, c.author), front(c.author, a)) : 0) > .7 ? 1 : -1;
+      const w = !a ? 0 : !norm(c.author) ? 0 : Math.max(near(c.author, a), norm(a).length > 1 ? Math.max(front(a, c.author), front(c.author, a)) : 0) > .7 || last(a).length > 1 && /\s|\./.test(a) && last(a) === last(c.author) ? 1 : -1;
       if (w < 0) continue;
       let v = front(s, c.title);
       // 책 이름은 다 보이고 부제에서 잘린 것
@@ -70,7 +72,7 @@
       if (seen.has(id)) continue;
       seen.add(id); got.push([w * 2 + (v > .97 ? 1 : v) + (whole ? .2 : 0), i, c]);
     }
-    return got.sort((x, y) => y[0] - x[0] || x[1] - y[1]).slice(0, 12).map(x => x[2]);
+    return got.sort((x, y) => y[0] - x[0] || (y[2].n || 0) - (x[2].n || 0) || x[1] - y[1]).slice(0, 12).map(x => x[2]);
   };
 
   function findBooks(raw, o) {
@@ -202,7 +204,7 @@
       // 제목이 같은 책이 여러 권인데 작가를 읽지 못했으면 고를 수 있게 합니다
       else if (best && !b.author) { const q = known.filter((c, i) => norm(c.title) === norm(best.title) && norm(c.author) && known.findIndex(d => norm(d.title) === norm(c.title) && norm(d.author) === norm(c.author)) === i); if (q.length > 1) picks = q }
       const r = { title: best ? best.title : b.title, author: best ? best.author || bare(b.author) : cut ? bare(b.author) : b.author, end: b.end || '', status: b.status || '', genre: best?.genre || '', sure: !b.weak && (!!best || b.score > .9 && (!!b.author || !!b.spine)) };
-      if (b.weak && !best) r.sure = false;
+      if (b.weak && !best) { r.sure = false; r.weak = true }
       if (cut || picks.length) Object.assign(r, { cut: cut || !!picks.length && norm(b.title) !== norm(r.title), picks, read: { title: b.title, author: bare(b.author) } });
       // 똑같이 잘린 제목이 한 화면에 둘이면 시리즈의 다른 책입니다
       const d = res.find(x => !(r.cut && x.cut && (cut || picks.length > 1)) && ( norm(x.title) === norm(r.title) || norm(x.title).length > 4 && near(x.title, r.title) > .88 && dg(x.title) === dg(r.title)));
@@ -219,6 +221,7 @@
   // 한두 글자를 잘못 읽은 같은 제목인지. 숫자(권수)가 다르면 다른 책입니다
   findBooks.alike = (a, b) => norm(a).replace(/\D/g, '') === norm(b).replace(/\D/g, '') && near(a, b) > (Math.min(norm(a).length, norm(b).length) < 4 ? .85 : .78);
   findBooks.guess = guess;
+  findBooks.bare = bare;
   root.findBooks = findBooks;
   if (typeof module === 'object') module.exports = findBooks;
 })(typeof self === 'object' ? self : globalThis);
