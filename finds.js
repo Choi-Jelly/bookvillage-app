@@ -526,5 +526,5 @@ card(FIND[k][0],[`『${b.title}』`],[['방에서 보기',()=>enterRoom(b),'go']
 // ---------- 전시 ----------
 // 방에서 놓을 자리에 얇은 받침과 함께 그립니다. 기록을 가리지 않게 키를 k로 줄입니다
 function findIn(b,x,y,z,k){const f=!visit&&findOf(b);if(!f)return false;at3(x,y,z,()=>{fCyl(.15,.15,.014,0x2c2d30,0,0,0,32);at3(0,.014,0,()=>findDraw(f))},k);return true}
-const findBooks=()=>visit?[]:books.filter(findOf).sort((a,b)=>String(b.itd||'').localeCompare(String(a.itd||''))),
+const findGot=()=>visit?[]:books.filter(findOf).sort((a,b)=>String(b.itd||'').localeCompare(String(a.itd||''))),
 findPic=(v,k)=>{const id='줍'+k,t=v.getContext('2d');if(THUMB[id]){t.drawImage(THUMB[id],0,0);return}shot(v,()=>at3(0,0,0,()=>findDraw(k),2.3));const c=canv(150);c.getContext('2d').drawImage(v,0,0);THUMB[id]=c};

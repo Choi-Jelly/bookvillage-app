@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='943704790';if(!V)return;
+(()=>{const V='1998956923';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -267,7 +267,7 @@ button,input,select{border-color:color-mix(in srgb,var(--sub) 38%,transparent);b
 <script src="stories.js?v=1183120897"></script>
 <script src="comics.js?v=759730438"></script>
 <script src="wall.js?v=1571054340"></script>
-<script src="finds.js?v=3327380880"></script>
+<script src="finds.js?v=347094284"></script>
 <script src="genre.js?v=3462253105"></script>
 <script src="festival.js?v=3029948973"></script>
 <script src="decor.js?v=1562643858"></script>
@@ -2443,7 +2443,7 @@ const PLACE={집:'집 안',마을:'마을',길:'찻길',물:'물 위',하늘:'�
 const ridePic=(v,l)=>shot(v,()=>{const f=()=>l[2]==='물'&&!RDRAW[l[0]]?thing(l[0],0,0,0,1,.5):rideRaw(l[0]);goldR(l[0])?gild(f):f()}),goldN=a=>Math.max(0,Math.min(a.length,giftN(a===RIDE?'탈':'살')-a.length));
 const colNums=()=>[['인물',colHave().length,colAll().length],['탈것',rides().length,RIDE.length],['살림',life().length,LIFE.length],['꾸미기',wears().length,WEAR.length]];
 let colTab='인물';
-function colView(){const have=cfg.col||{},nums=colNums(),fb=findBooks();if(colTab==='주운 물건'&&!fb.length)colTab='인물';$('colmsg').textContent=`다 읽은 책 ${finN()}권. 책을 등록하면 네 가지 중 두 가지가 무작위로 뽑혀요.`;{const q=nums.find(n=>n[0]===colTab);$('colbar').hidden=!q;if(q)$('colbar').firstElementChild.style.width=q[1]/q[2]*100+'%'}
+function colView(){const have=cfg.col||{},nums=colNums(),fb=findGot();if(colTab==='주운 물건'&&!fb.length)colTab='인물';$('colmsg').textContent=`다 읽은 책 ${finN()}권. 책을 등록하면 네 가지 중 두 가지가 무작위로 뽑혀요.`;{const q=nums.find(n=>n[0]===colTab);$('colbar').hidden=!q;if(q)$('colbar').firstElementChild.style.width=q[1]/q[2]*100+'%'}
 $('colnav').classList.toggle('five',!!fb.length);$('colnav').replaceChildren(...nums.concat(fb.length?[['주운 물건',fb.length]]:[]).map(([t,a,z])=>{const b=el('button',z?`${t}\n${a} / ${z}`:`${t}\n${a}`);b.setAttribute('aria-pressed',colTab===t);b.onclick=()=>{colTab=t;$('coltip').textContent='';colView()};return b}));
 const todo=[],cell=(on,name,draw1,tip)=>{const b=el('button','',on?'cell':'cell off');if(on){const v=canv(150);b.append(v,el('small',name));todo.push(()=>draw1(v));b.onclick=()=>{$('coltip').textContent=tip}}else{b.append(el('b','?'));b.setAttribute('aria-label','아직 열리지 않음');b.disabled=true}return b},secs=[];
 const group=(t,list)=>{if(!list.length)return;const on=list.filter(x=>x[0]).length;secs.push(el('h2',`${t} ${on} / ${list.length}`));const g=el('div','','cells');[...list].sort((a,b)=>(b[0]?1:0)-(a[0]?1:0)).forEach(x=>g.append(cell(...x)));secs.push(g)};
