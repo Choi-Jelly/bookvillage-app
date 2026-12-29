@@ -3,7 +3,7 @@
 // x=2 줄은 위에서 아래로 흐르는 개울입니다. warp()가 칸 좌표를 살짝 굽은 실제 자리로 바꿉니다.
 // 집을 옮긴 자리는 책의 al에 남습니다. 예전 둥근 마을에서 옮긴 자리(lot)는 지우지 않고 두며, 친구의 초대 글에서만 씁니다.
 // 이 파일은 index.html보다 먼저 읽히고, index.html의 함수는 불릴 때 찾아 씁니다.
-const AK=.79,AX=2; // 칸의 가로 너비를 줄이는 비율, 개울이 있는 줄
+const AK=.98,AX=2; // 칸의 가로 너비 비율(집과 집 사이에 작은 정원만큼 틈이 남습니다), 개울이 있는 줄
 const BEND={};
 const bendOf=g=>BEND[g]||(BEND[g]=(h=>({p:(h%628)/100,q:((h>>>9)%628)/100,s:h}))(hash(g+' 골목')));
 function warp(g,x,z){const b=bendOf(g);return[x*AK+.75*(Math.sin(z*.17+b.p)-Math.sin(b.p)),z+.7*(Math.sin(x*.2+b.q)-Math.sin(b.q))]}
@@ -39,19 +39,27 @@ return out}
 // ---------- 배치 ----------
 const alleyLot=(L,p)=>Array.isArray(p)&&L.cells.has(p[0]+','+p[1]);
 let LAYC=null;
-function layout(bs,g){g=g||bs[0]?.genre||pick;const key=g+'\n'+bs.map(b=>[b.title,b.author,b.start,b.end,b.pages,b.anon?1:0,visit?b.lot:b.al,storyOf(b).h].join('|')).join('\n');LAYC=LAYC||new Map();const old=LAYC.get(key);if(old)return old;
-let w=1,rows;for(;;w++){rows=rowsOf(g,w);if(w>=2&&rows.reduce((n,r)=>n+r.xs.length,0)>=bs.length*1.12||w===1&&bs.length<=14)break}
-const out=[],cells=new Map(),free=rows.map(r=>r.xs.slice());rows.forEach((r,i)=>r.xs.forEach(x=>cells.set(x+','+r.z,i)));out.cells=cells;out.w=w;out.g=g;
+// 이 배치로 바뀌기 전에 꾸며 둔 빈 자리(cfg.yard)는 되도록 비워 둡니다. 처음 한 번만 적고, 뒤에 놓는 물건 때문에 집이 움직이지는 않습니다
+function yards(){if(cfg.yard)return;const Y={},put=(g,x,z)=>{const k=Math.round(x/S)+','+Math.round(z/S);(Y[g]=Y[g]||new Set()).add(k)};for(const g in cfg.deco||{})for(const d of cfg.deco[g])put(g,d[1]*Q,d[2]*Q);for(const g in cfg.way||{})for(const k in cfg.way[g]){const a=cfg.way[g][k];for(let i=0;i+1<a.length;i+=2)put(g,a[i]*WC,a[i+1]*WC)}cfg.yard={};for(const g in Y)cfg.yard[g]=[...Y[g]];keep()}
+function layout(bs,g){g=g||bs[0]?.genre||pick;const yard=new Set(!visit&&cfg.yard&&cfg.yard[g]||[]),key=g+'\n'+[...yard].join(';')+'\n'+bs.map(b=>[b.title,b.author,b.start,b.end,b.pages,b.anon?1:0,visit?b.lot:b.al,storyOf(b).h].join('|')).join('\n');LAYC=LAYC||new Map();const old=LAYC.get(key);if(old)return old;
+let w=1,rows;for(;;w++){rows=rowsOf(g,w);if(w>=2&&rows.reduce((n,r)=>n+r.xs.length,0)>=bs.length*1.3||w===1&&bs.length<=14)break}
+const out=[],cells=new Map(),// 골목마다 네 자리에 하나쯤은 정원으로 남겨 둡니다. 자리가 모자랄 때만 씁니다
+free=rows.map(r=>[-1,1].flatMap(s=>{const a=r.xs.filter(x=>(x-AX)*s>0&&!yard.has(x+','+r.z));return a.slice(0,a.length-(a.length>>2))}));let spare=true;rows.forEach((r,i)=>r.xs.forEach(x=>cells.set(x+','+r.z,i)));out.cells=cells;out.w=w;out.g=g;
 const at=(i,p)=>{out[i]=p;const r=cells.get(p[0]+','+p[1]);free[r]=free[r].filter(x=>x!==p[0])};
 bs.forEach((b,i)=>{const p=visit?b.lot:b.al;if(alleyLot(out,p)&&!out.some(q=>String(q)===String(p)))at(i,p.slice())});
 const signs1=[],groups=alleyGroups(bs,bs.map((_,i)=>i)),runs=l=>l.reduce((a,x)=>{const r=a[a.length-1];r&&x-r[r.length-1]<=2?r.push(x):a.push([x]);return a},[]);
 const cap=2*w+1;for(const G of groups){const name=G.n&&G.n+(/ 골목$/.test(G.n)?'':' 골목'),todo=G.a.filter(i=>!out[i]);let part=0;const pin=G.a.find(i=>out[i]);
 while(todo.length){let best=null;const need=Math.min(cap,todo.length);
-// 이미 자리를 정한 이웃의 골목을 먼저, 다음은 한 번에 들어가는 첫 골목, 없으면 가장 긴 빈자리
+// 이미 자리를 정한 이웃의 골목을 먼저, 다음은 한 번에 들어가는 첫 골목(빈 골목은 모자라도 건너뛰지 않습니다), 없으면 가장 긴 빈자리
 if(pin!==undefined&&!part){const r=cells.get(String(out[pin]));if(free[r].length)best=[r,free[r]]}
-if(!best)for(let r=0;r<rows.length&&!best;r++){if(rows[r].side&&need<rows[r].xs.length&&w<3&&r>4)continue;const f=runs(free[r]).find(a=>a.length>=need);if(f)best=[r,f]}
+if(!best)for(let r=0;r<rows.length&&!best;r++){if(rows[r].side&&need<rows[r].xs.length&&w<3&&r>4)continue;const f=runs(free[r]).find(a=>a.length>=need)||!rows[r].side&&!out.some(p=>p&&p[1]===rows[r].z)&&runs(free[r]).sort((a,b)=>b.length-a.length)[0];if(f)best=[r,f]}
 if(!best){let m=0;for(let r=0;r<rows.length;r++)for(const f of runs(free[r]))if(f.length>m){m=f.length;best=[r,f]}}
-if(!best)break;const got=best[1].slice(0,Math.min(need,best[1].length)),z=rows[best[0]].z;part++;got.forEach(x=>at(todo.shift(),[x,z]));if(name)signs1.push({n:name,x:got[0],z,k:got.length})}}
+if(!best&&spare){spare=false;rows.forEach((r,j)=>free[j]=r.xs.filter(x=>!out.some(p=>p&&p[0]===x&&p[1]===r.z)));continue}
+if(!best)break;const got=best[1].slice(0,Math.min(need,best[1].length)),z=rows[best[0]].z,m0=todo[0];part++;got.forEach(x=>at(todo.shift(),[x,z]));if(name)signs1.push({n:name,x:got[0],z,k:got.length,m0})}}
+// 남는 자리를 골목 안에 고르게 나눕니다. 순서는 그대로여서 같은 골목의 책은 계속 나란히 섭니다. 직접 옮긴 집은 움직이지 않습니다
+const set1=new Set();bs.forEach((b,i)=>{const p=visit?b.lot:b.al;if(out[i]&&Array.isArray(p)&&String(p)===String(out[i]))set1.add(i)});
+rows.forEach((r,j)=>{for(const s of[-1,1]){const side=x=>(x-AX)*s>0,own=[],held=new Set();out.forEach((p,i)=>{if(p&&p[1]===r.z&&side(p[0])&&cells.get(String(p))===j)set1.has(i)?held.add(p[0]):own.push(i)});let xs=r.xs.filter(x=>side(x)&&!held.has(x)&&!yard.has(x+','+r.z));if(xs.length<own.length)xs=r.xs.filter(x=>side(x)&&!held.has(x));own.sort((a,b)=>out[a][0]-out[b][0]);own.forEach((i,k)=>out[i]=[xs[Math.floor((k+.5)*xs.length/own.length)],r.z])}free[j]=r.xs.filter(x=>!out.some(p=>p&&p[0]===x&&p[1]===r.z))});
+for(const s of signs1)s.x=out[s.m0][0];
 // 자리가 모자라면(있을 수 없지만) 바깥 줄에 놓습니다
 let far=1;bs.forEach((b,i)=>{if(!out[i]){out[i]=[-w-2+(far%(2*w+3)),w+3+(far/(2*w+3)|0)];far++}});
 out.signs=signs1.filter(s=>s.k>1||signs1.filter(t=>t.n===s.n).length===1);
@@ -72,7 +80,7 @@ const offLine=(P,x,z)=>{let m=1e9;for(let i=0;i<P.length;i++){const a=P[i],b=P[(
 const roadLine=(g,L)=>L.road||(L.road=outline(g,L,1.75,96));
 // 땅의 쓰임. x, z는 unwarp한 칸 좌표, pad는 물건의 반지름
 function landUse(g,L,x,z,pad=.3){const cx=creekX(g,z);if(Math.abs(x-cx)*AK<.72+pad*.8)return'개울';const u=x/S,v=z/S;
-for(const r of L.rests)if(Math.abs(x-r.x*S)*AK<.85+pad*.6&&Math.abs(z-r.z*S)<.8+pad*.6)return'쉼터';
+for(const r of L.rests)if(Math.abs(x-restX(r)*S)*AK<.85+pad*.6&&Math.abs(z-r.z*S)<.8+pad*.6)return'쉼터';
 for(let j=L.j0;j<=L.j1;j++)if(Math.abs(z-(j+.5)*S)<.4+pad*.7&&u>L.i0+.4&&u<L.i1+.6&&!((j===-1||j===0)&&u>-1.6&&u<1.5))return'골목길';
 if(v>L.j0+.4&&v<L.j1+.6)for(const i of[L.i0,1,2,L.i1])if(Math.abs(x-(i+.5)*S)*AK<.24+pad*.6)return'골목길';
 if(hasRoad()&&offLine(roadLine(g,L),...warp(g,x,z))<.75+pad*.8)return'찻길';return''}
@@ -127,7 +135,9 @@ for(let i=0;i<9;i++)box(.035,.2,.02,0xfdfaf2,-.8+i*.2,0,-.72);box(1.66,.02,.02,0
 };
 // 쉼터에서 노는 자리: [x, z, 바라보는 쪽, 하는 일, 손에 든 것, 자세, 몸짓]. 낚시는 물가 쪽을 봅니다
 const RESTACT={공터:[[.2,.45,.6,'공놀이를 하고 있어요',null,'Cheer','뛰기'],[.75,.5,-.9,'공을 쫓아다니고 있어요',null,'wave','춤']],놀이터:[[0,.62,3.0,'놀이터에서 뛰어놀고 있어요',null,'Cheer','뛰기'],[.62,.68,.2,'친구를 부르고 있어요',null,'wave','흔들']],낚시터:[],분수터:[[-.1,.68,.1,'분수 앞에서 사진을 찍고 있어요','카메라','hold','둘러보기']],'나무 그늘':[[.75,.55,-.6,'나무 그늘에서 노래하고 있어요','마이크','wave','흔들']],텃밭:[[-.35,.66,3.1,'텃밭에 물을 주고 있어요','물뿌리개','hold']]};
-const restOf=(g,r)=>[...lotAt(g,[r.x,r.z]),lotTurn(g,[r.x,r.z])];
+// 낚시터는 칸이 넓어진 만큼 물가로 당겨 놓습니다
+const restX=r=>r.x+(r.s||0)*(1-.79/AK);
+const restOf=(g,r)=>[...lotAt(g,[restX(r),r.z]),lotTurn(g,[r.x,r.z])];
 function restMeshes(g,L){for(const r of L.rests){const [x,z,t]=restOf(g,r);if(feClear(x,z))continue;at3(x,0,z,()=>{world.rotation.y=t;REST[r.k](hash(g+r.z),r)})}}
 // 쉼터에 사람을 보냅니다. 한 마을에 몇 명만 가고 나머지는 골목을 거닙니다
 function restPeople(g,L){const free=actors.filter(a=>!a.fix&&!a.sit&&MAN(a.x.k)&&a.b);let left=Math.floor(free.length*.4);for(const r of L.rests){const [X,Z,t]=restOf(g,r),c=Math.cos(t),n=Math.sin(t),put=(x,z)=>[X+x*c+z*n,Z-x*n+z*c];
