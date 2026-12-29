@@ -3,11 +3,13 @@
 // 모두 이 앱에서 새로 지은 모양입니다. 바닷속 만화에 나오는 집(파인애플 집, 돌 얼굴 집, 바위 돔 집, 통발 식당, 양동이 식당)이나 그와 비슷한 모양은 넣지 않습니다.
 // 층은 c.fl을 보고 스스로 쌓습니다(SEAFIT의 n:10). 아귀 등불집만 아래에 층을 받칩니다.
 const SEA={},SEAFIT={};
+// 특별한 마을의 집을 그릴 때 함께 쓰는 붓. towns.js도 씁니다
+const HK={};
 {
 const far=()=>view==='all';
 const Y=f=>.05+FT[f],light=(c,k=.35)=>blend(c,0xffffff,k),dim=(c,k=.15)=>blend(c,0,k);
 const turn=(x,y,z,ry,fn,rx=0,rz=0)=>at3(x,y,z,()=>{world.rotation.order='YXZ';world.rotation.set(rx,ry,rz);fn()});
-const egg=(c,x,y,z,sx,sy,sz)=>{const m=Math.max(sx,sy,sz),q=m>.3?mesh(LOWB?new THREE.SphereGeometry(1,far()?11:14,far()?7:9):new THREE.SphereGeometry(1,26,18),c,x,y,z):ball(1,c,x,y,z);q.scale.set(sx,sy,sz);return q};
+const egg=(c,x,y,z,sx,sy,sz)=>{const m=Math.max(sx,sy,sz),q=m>.3?mesh(LOWB?new THREE.SphereGeometry(1,far()?11:14,far()?7:9):new THREE.SphereGeometry(1,24,15),c,x,y,z):ball(1,c,x,y,z);q.scale.set(sx,sy,sz);return q};
 // 창. 도시처럼 멀리서 볼 때는 납작한 원 하나로 그립니다
 const rw=(c,x,y,z,r,f,ry=0)=>far()?turn(x,y,z,ry,()=>live(mesh(new THREE.CircleGeometry(r*1.15,8),c.gl,0,0,.03,null,c.lit),'창',{h:(x*3.7+y*5.3+z*2.9+9)%1})):rwin(c,x,y,z,r,f,ry);
 const aw=(c,x,y,z,w,h,f,ry=0)=>far()?rw(c,x,y+h/2,z,w*.7,f,ry):awin(c,x,y,z,w,h,f,ry);
@@ -25,6 +27,7 @@ const weed=(x,z,h,c=0x3fae7a)=>far()||windy(x,z,.09,()=>{for(let i=0;i<4;i++)egg
 // 층마다 동그란 창. 높은 집은 한 층에 하나씩 번갈아
 const ports=(c,r,f0,f,t,x=0,z=0)=>{for(let i=f0;i<f;i++){const y=(Y(i)+Y(i+1))/2+.02,w=Math.min(.095,(FT[i+1]-FT[i])*.24);for(const s of c.fl>3?[i%2?1:-1]:[-1,1]){const a=s*.55;rw(c,x+Math.sin(a)*r,y,z+Math.cos(a)*r,w,t,a)}if(c.fl<=3||i%3===0){const a=i%2?2.4:3.7;rw(c,x+Math.sin(a)*r,y,z+Math.cos(a)*r,w,t,a)}}};
 
+Object.assign(HK,{far,Y,light,dim,turn,egg,rod,pipe,bub,eye,smile,star,weed,rw,aw,ports});
 // 찻주전자 집: 가라앉은 찻주전자. 층이 늘면 찻잔을 한 층에 하나씩 받칩니다
 SEA.찻주전자=c=>{const p=c.rc,l=light(p,.72),g=0xf0c23c,n=c.fl-1;cyl(.76,.56,.08,l,0,.03,0,28);cyl(.77,.77,.018,p,0,.1,0,28);
 for(let i=0;i<n;i++){const y=Y(i)+.05,h=FT[i+1]-FT[i],x=n>1?(i%2?.035:-.035):0,k=i%2?p:[0xfdf3e6,light(p,.55)][(i>>1)%2],s=i%2?-1:1;cyl(.52,.4,h,k,x,y,0,24);cyl(.535,.535,.035,g,x,y+h-.028,0,24);const q=ring(h*.27,.035,k,x+s*.53,y+h*.55,0);q.scale.x=.9;
