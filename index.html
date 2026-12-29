@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='3462270631';if(!V)return;
+(()=>{const V='1824828051';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -265,13 +265,16 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="kit.js?v=1639741147"></script>
 <script src="people.js?v=1428200043"></script>
 <script src="alive.js?v=2604775254"></script>
-<script src="homes.js?v=524770075"></script>
-<script src="alley.js?v=4077928837"></script>
+<script src="homes.js?v=234672625"></script>
+<script src="alley.js?v=1270300737"></script>
 <script src="halls.js?v=758829769"></script>
 <script src="civic.js?v=2766876047"></script>
 <script src="sea.js?v=2671158374"></script>
 <script src="towns.js?v=3913843090"></script>
-<script src="stories.js?v=1183120897"></script>
+<script src="stories.js?v=19205424"></script>
+<script src="marks.js?v=2755911398"></script>
+<script src="places.js?v=3272790540"></script>
+<script src="about.js?v=819753004"></script>
 <script src="comics.js?v=759730438"></script>
 <script src="wall.js?v=1571054340"></script>
 <script src="finds.js?v=347094284"></script>
@@ -294,7 +297,7 @@ let CAT=[['채식주의자','한강','소설'],['82년생 김지영','조남주'
 const NORM=new Map(),norm=s=>{s=String(s||'');let r=NORM.get(s);if(r===undefined){r=s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');if(NORM.size>9000)NORM.clear();NORM.set(s,r)}return r};
 const words=s=>String(s||'').split(/\s+/).map(norm).filter(Boolean);
 const index=a=>a.map(c=>{c.t=norm(c.title);c.k=c.t+' '+norm(c.author);return c});
-let BYKEY=new Map(),STORY_M=new Map();const keyed=()=>{BYKEY=new Map();STORY_M=new Map();for(const c of CAT){const a=BYKEY.get(c.t);a?a.push(c):BYKEY.set(c.t,[c])}};
+let BYKEY=new Map(),BYT1=null,STORY_M=new Map();const keyed=()=>{BYKEY=new Map();BYT1=null;STORY_M=new Map();for(const c of CAT){const a=BYKEY.get(c.t);a?a.push(c):BYKEY.set(c.t,[c])}};
 CAT=index(CAT);keyed();
 // 제목이 검색어로 시작하는 책, 제목에 든 책, 나머지 순서
 function lookup(text,max){const all=norm(text),w=words(text),tier=[[],[],[]];if(!all)return[];
@@ -580,19 +583,24 @@ function cleanOne(x){if(!x||!Object.hasOwn(KINDS,x.k))return null;const o={k:x.k
 for(const q of['c','h'])if(color(x[q]))o[q]=x[q];return o}
 const fromKinds=s=>[...String(s||'')].filter(k=>Object.hasOwn(KINDS,k)).slice(0,5).map(k=>({k}));
 // ---------- 책 내용 찾기 (자료는 stories.js) ----------
-const STORY_L=STORY_T.trim().split('\n').map(l=>{const [t,a,h,c]=l.split('|');return{t,a,h:/^\d+$/.test(h)?+h:h,c:c?c.split(',').map(x=>{const m=x.match(/^(\S+)(?: (.*?))?(?: (#[0-9a-f]{6}))?$/),o={k:m[1]};if(m[2])o.n=m[2];if(m[3])o.c=m[3];return o}):null}});
-// 책 한 권의 이야기: h 집, c 인물. sure는 책을 알아본 것이고, 아니면 제목이나 분야로 짐작한 것
-function storyOf(b){const id=[b.title,b.author,b.genre].join('\n');let r=STORY_M.get(id);if(r)return r;r={h:null,c:null,sure:false};
+const STORY_L=STORY_T.trim().split('\n').map(l=>{const [t,a,h,c,m]=l.split('|');return{t,a,m,h:/^\d+$/.test(h)?+h:h,c:c?c.split(',').map(x=>{const m=x.match(/^(\S+)(?: (.*?))?(?: (#[0-9a-f]{6}))?$/),o={k:m[1]};if(m[2])o.n=m[2];if(m[3])o.c=m[3];return o}):null}});
+// 앱 목록에서 같은 책 찾기. 판 이름이나 권수만 다른 책도 같은 책으로 봅니다
+function catOf(b,n=norm(b.title)){const of=k=>{const l=BYKEY.get(k)||[];return l.find(x=>same(x,b))||l.find(x=>likeB(x,b))},r=of(n);if(r)return r;const s=n.replace(/제?\d+권?$|[상중하]권?$/,'');if(s!==n&&s.length>1){const l=(BYKEY.get(s)||[]).filter(x=>norm(b.author)&&auOK(x,b));if(l.length)return l[0]}
+if(!BYT1){BYT1=new Map();for(const c of CAT){const k=T1(c.title).c;BYT1.has(k)?BYT1.get(k).push(c):BYT1.set(k,[c])}}return(BYT1.get(T1(b.title).c)||[]).find(x=>same(x,b))||null}
+// 책 한 권의 이야기: h 집, m 마당에 서는 소재, t 색 분위기, c 인물. sure는 책을 알아본 것이고, 아니면 제목이나 분야로 짐작한 것
+// a는 골목을 묶을 때만 쓰는 옛 기준입니다. 집 모양이 바뀌어도 집의 자리는 그대로 있습니다
+function storyOf(b){const id=[b.title,b.author,b.genre,b.kd].join('\n');let r=STORY_M.get(id);if(r)return r;r={h:null,c:null,m:'',t:'',a:null,sure:false};
 if(!b.anon&&b.title){const n=norm(b.title),n2=n.replace(/\d+권?$/,''),au=norm(b.author),okA=l=>!l.a||!au||au.includes(norm(l.a)),hit=STORY_L.find(l=>okA(l)&&(n===l.t||n2===l.t||l.t.length>=4&&!/^\d+$/.test(l.t)&&n.includes(l.t))),hp=/해리포터/.test(n)?STORY_L.filter(l=>l.t.startsWith('해리포터')&&l.t.length>4).find(l=>n.includes(l.t.slice(4))):null,L=hp||hit;
-const cat=(BYKEY.get(n)||[]).find(x=>same(x,b)),tale=taleOf(b.title),w=STORY_W.find(x=>x[0].test(b.title)),told=STORY.includes(b.genre);
-if(L){r.h=L.h||null;r.sure=true}
+const cat=catOf(b,n),tale=taleOf(b.title),w=STORY_W.find(x=>x[0].test(b.title)),told=STORY.includes(b.genre),look=cat&&cat.look?cat.look.split(','):null,g=about(b);
+r.a=L&&L.h?L.h:w?w[1]:null;
 if(L&&L.c)r.c=L.c;else if(tale.length)r.c=tale.map(k=>({k}));else if(cat&&cat.cast)r.c=fromKinds(cat.cast);else if(w&&told&&w[2]){const l=[...w[2]].filter(k=>KINDS[k]),i=hash(b.title)%Math.min(2,l.length);r.c=[l[i],...l.filter((_,j)=>j!==i)].slice(0,5).map(k=>({k}))}
-if(!L&&w&&w[1]!==null){r.h=w[1];r.sure=true}
-if(r.h===null&&!L&&STORY_G[b.genre]){const g=STORY_G[b.genre];r.h=g[hash(b.title+'집')%g.length]}}
+if(look){r.h=/^\d+$/.test(look[0])?+look[0]:look[0];r.m=look[1]||'';r.t=look[2]||'';r.sure=true}else if(L){r.h=L.h||g.h;r.m=L.m||g.m;r.sure=true}else{r.h=g.h;r.m=g.m;r.sure=g.sure}
+if(typeof r.h==='string'&&!SH[r.h])r.h=g.h}
 if(STORY_M.size>3000)STORY_M=new Map();STORY_M.set(id,r);return r}
 const storyCast=b=>storyOf(b).c,
 // 책에 맞는 집. 모양을 직접 고른 책(hx)과 테마 마을은 그대로 둡니다
 storyHouse=b=>b.hx||b.anon||th()?null:storyOf(b).h,
+storyMark=b=>{if(b.anon||th())return'';const m=storyOf(b).m;return MARK[m]?m:''},mkLow=b=>view!=='rail'&&inG(view).length>24?2:false,
 storyLook=b=>{const h=storyHouse(b);return h!==null&&SH[h]?SH[h]:null},
 // 등록할 때 이사 온 이웃. 책의 인물을 아는 책에서는 그 책의 인물일 때만, 우주인은 우주 이야기에서만 씁니다
 nwOf=b=>{if(!KINDS[b.nw])return'';const s=storyCast(b);if(s)return s.some(x=>x.k===b.nw)?b.nw:'';return'우월'.includes(b.nw)&&!spaceB(b)?'':b.nw},
@@ -709,7 +717,9 @@ const styleOK=a=>Array.isArray(a)&&a.length===3&&Number.isInteger(a[0])&&a[0]>=0
 function styleAll(){let ch=false;const last={};for(const b of books){const L=last[b.genre]=last[b.genre]||[];if(!styleOK(b.hs)){const s=freeStyle(b),used=(i,n)=>new Set(L.slice(-n).map(a=>a[i])),go=(i,m,k,n)=>{const u=used(i,n);while(u.has(s[i]))s[i]=(s[i]+k)%m};go(0,18,5,12);go(1,16,5,9);go(2,16,3,7);b.hs=s;ch=true}L.push(b.hs)}if(ch)store()}
 const styleOf=b=>styleOK(b.hs)?b.hs:freeStyle(b);
 const lookC=(b,k)=>{const l=storyLook(b)[k];return l[(hash(b.title)>>>4)%l.length]};
-const roofOf=b=>th()?blend(th().roofs[styleOf(b)[1]%th().roofs.length],0xffffff,(styleOf(b)[1]>>2)*.05):b.rc?num(b.rc):cfg.roof[b.genre]?num(cfg.roof[b.genre]):storyLook(b)?lookC(b,'r'):blend(ROOFS[styleOf(b)[1]],G[b.genre]||0x666666,.1),wallOf=b=>th()?th().walls[styleOf(b)[2]%th().walls.length]:b.wc?num(b.wc):cfg.wall[b.genre]?num(cfg.wall[b.genre]):storyLook(b)?lookC(b,'w'):WALLC[styleOf(b)[2]];
+// 책의 분위기에 맞는 지붕 색. 앱 목록의 책에만 적혀 있습니다: r 붉은, y 노란, b 푸른, g 초록, p 분홍과 보라, e 흙빛, d 어두운, c 차가운, w 따뜻한, a 차분한
+const MOODC={r:[0xb8432f,0xd6455a,0xa03a34],y:[0xe0a526,0xe8b84a,0xd9922f],b:[0x3f7fc4,0x4f6fa8,0x3f8fae],g:[0x4b9e63,0x5f8a3f,0x3f7f62],p:[0xc9588f,0x8a5cc0,0xd98aa8],e:[0x9a6a3f,0x8a5a3a,0xb07a45],d:[0x4d4578,0x6a3a58,0x2c5a70],c:[0x74b0d8,0x9cc8dc,0x6a8fc4],w:[0xe07b3f,0xd98a5a,0xc9684a],a:[0x6f8cae,0xab8f68,0x6c9a8c]},moodOf=b=>{const l=!b.anon&&!b.hx&&MOODC[storyOf(b).t];return l?l[(hash(b.title)>>>6)%3]:0};
+const roofOf=b=>th()?blend(th().roofs[styleOf(b)[1]%th().roofs.length],0xffffff,(styleOf(b)[1]>>2)*.05):b.rc?num(b.rc):cfg.roof[b.genre]?num(cfg.roof[b.genre]):moodOf(b)||(storyLook(b)?lookC(b,'r'):blend(ROOFS[styleOf(b)[1]],G[b.genre]||0x666666,.1)),wallOf=b=>th()?th().walls[styleOf(b)[2]%th().walls.length]:b.wc?num(b.wc):cfg.wall[b.genre]?num(cfg.wall[b.genre]):storyLook(b)?lookC(b,'w'):WALLC[styleOf(b)[2]];
 // ---------- 쪽수와 층수 ----------
 // 100쪽에 한 층(반올림)이고 1층에서 10층까지입니다. 50쪽이 안 되면 아담한 오두막, 쪽수를 모르면 0(전부터 있던 높이)
 const pagesOf=b=>b.anon?+b.pages||0:ptPages(b),floorsN=n=>Math.max(1,Math.min(10,Math.round(n/100))),floorsOf=b=>{const n=pagesOf(b);return n>0?floorsN(n):0};
@@ -763,6 +773,8 @@ for(const x of[-.75,.75])for(const z of[-.65,.65])cyl(.022,.022,T,0x8d7a55,x,.05
 for(let y=.5;y<T;y+=n>3?.9:.5){for(const z of[-.65,.65])box(1.6,.03,.1,0xb98f55,0,y,z);for(const x of[-.75,.75])box(.1,.03,1.4,0xb98f55,x,y,0)}
 if(c.stop){for(const x of[-.5,0,.5])flower(x,.03,.72,0xe8e8e8);box(1.1,.12,.03,0xd9b13b,0,.4,.7)}
 else{cyl(.03,.03,T+.5,0xe0a526,.95,0,-.6,6);box(1.1,.05,.05,0xe0a526,.55,T+.47,-.6);{const o={p:[.1,T+.48,-.6],a:[0,0,1],m:.22,s:.8,h:(c.h%97)/97};live(cyl(.01,.01,.3,0x444444,.1,T+.18,-.6,4),'흔들',o);live(box(.2,.13,.16,c.wc,.1,T+.06,-.6),'흔들',o)}for(let i=0;i<3;i++)box(.18,.08,.1,0xc86f4a,-.5+i*.2,.05,.76)}}
+// 왼쪽 앞에 이미 물건이 있는 집은 소재 조각을 오른쪽이나 마루 위에 둡니다
+const MSPOT={편의점:[.6,.05],서점:[.6,.05],9:[-.42,.17]};
 function bookHouse(b){const h=hash(b.title+(b.author||'')),st=b.status||'완독',done=st==='완독',F=floorsOf(b),type=HTYPE.has(b)?HTYPE.get(b):th()?th().types[styleOf(b)[0]%th().types.length]:storyHouse(b)??styleOf(b)[0],fit=fitOf(type),fl=F?Math.min(F,fit.n):1+(h>>>5)%3,wc=wallOf(b),dc=DOORC[(h>>>16)%8],
 H=fl*.52,lit=done?winGlow():{},gl=done?0xffe3a0:0x7f97a8,rc=snowy(roofOf(b)),tr=blend(wc,0xffffff,.55),dk=blend(rc,0,.25);
 const pane=(x,y,z,w=.2,t=.26)=>{if(view!=='all')box(w+.06,t+.06,.03,0xfaf7ee,x,y-.03,z);live(box(w,t,.03,gl,x,y,z+.012,null,lit),'창',{h:(x*3.7+y*5.3+h%97/97)%1})};
@@ -771,15 +783,19 @@ if(st==='읽고 싶음'){box(1.6,.03,1.45,blend(groundColor(),0xb98f55,.35),0,0,
 box(1.75,.05,1.6,[0xcdbf9f,0xc9c4b8,0xb9cf9a,0xd9b99a][(h>>>19)%4],0,0,0);
 if(st!=='완독'){rising(b,{F,fl,h,wc,tr,gl,entry,stop:st==='중단'});return}
 const wins=(w,z,n,x0=0,skip=true)=>{for(let f=0;f<fl;f++)for(let i=0;i<n;i++){const x=-w/2+w*(i+.5)/n;if(skip&&!f&&Math.abs(x)<.25)continue;pane(x+x0,.2+f*.52,z)}};
-const tex1=['brick','stone',null,null][(h>>>21)%4],small=F&&pagesOf(b)<50,cc={H,wc,rc,tr,dk,dc,gl,lit,fl,F,h,pane,entry,wins,snow:env.snow};
+const tex1=['brick','stone',null,null][(h>>>21)%4],small=F&&pagesOf(b)<50,cc={H,wc,rc,tr,dk,dc,gl,lit,fl,F,h,pane,entry,wins,snow:env.snow},mk=small||view==='all'?'':storyMark(b);let up1=false;
+// 책의 소재 조각(marks.js). 세울 자리가 정해진 집은 스스로 c.top을 부르고, 나머지는 마당 앞 모서리에 섭니다
+cc.top=(x,y,z,k=.8)=>{if(!mk||up1)return;up1=true;const lw=LOWB;LOWB=lw||mkLow(b);markAt(mk,rc,x,y,z,k);LOWB=lw};
 if(small&&typeof type==='number'&&type<18&&!b.hx&&!th())cottage(cc);
 else resize1(F,fit,small,cc,()=>{
 if(HOME[type]){HOME[type](cc)}
 else if(HX[type]){const lw=LOWB;LOWB=(type>28||typeof type==='string')&&(view==='all'||view!=='rail'&&inG(view).length>24)?2:lw;HX[type](cc);LOWB=lw}
 });
+if(mk&&!up1){const lw=LOWB;LOWB=lw||mkLow(b);const [x,y]=MSPOT[type]||[-.6,.05];markAt(mk,rc,x,y,.56,.92,true);LOWB=lw}
 // 집 앞 작은 물건도 책마다 다릅니다
 if(env.night)disc(.72,0,.056,.72,0xffa040,.13);const e=(h>>>23)%8,bush=()=>{for(const s of[-1,1])ball(.11,0x5fa85a,s*.7,.12,.6)};
 if(SEA[type]||TOWN[type]);
+else if(mk&&!up1){const s=MSPOT[type]?.[0]>0?-1:1;if(e%2)flower(s*.62,.03,.68,ROOFS[h%8],e);else ball(.11,0x5fa85a,s*.66,.12,.6)}
 else if(e===1)for(const s of[-1,1])for(let i=0;i<2;i++)flower(s*(.52+i*.2),.03,.68,ROOFS[(h+i*3)%8],i);
 else if(e===2){for(const s of[-1,1])for(let i=0;i<3;i++)box(.05,.2,.025,0xffffff,s*(.38+i*.17),.05,.76);for(const s of[-1,1])box(.46,.03,.02,0xffffff,s*.55,.14,.755)}
 else if(e===3){cyl(.02,.025,.34,0x7a5233,.62,.05,.68,6);box(.14,.13,.2,dc,.62,.38,.68);ball(.1,0x5fa85a,-.68,.12,.62)}
@@ -868,7 +884,7 @@ const HTYPE=new Map();
 function spreadTypes(bs,lay){const T=th()?[...new Set(th().types)]:HOUSES.map((_,i)=>i),at=new Map(),used={},ch=[];bs.map((b,i)=>i).sort((a,b)=>!!bs[b].hx-!!bs[a].hx||a-b).forEach(i=>{const b=bs[i],[x,z]=lay[i],w0=styleOf(b)[0],st=storyHouse(b),want=th()?th().types[w0%th().types.length]:st??w0,near={};for(let dx=-2;dx<3;dx++)for(let dz=-2;dz<3;dz++){const t=at.get((x+dx)+','+(z+dz)),d=Math.abs(dx)+Math.abs(dz);if(t!==undefined)near[t]=(near[t]||0)+(d===1?100:d===2&&dx&&dz?12:2)}
 let t=want;if(near[want]>=(T.length>9?2:12)&&!(b.hx&&!th())&&!(st!==null&&storyOf(b).sure)){const c=q=>(near[q]||0)*50+(used[q]||0)+(hash(b.title+q)%100)/100;t=T.reduce((a,q)=>c(q)<c(a)?q:a,T[0])}at.set(x+','+z,t);used[t]=(used[t]||0)+1;HTYPE.set(b,t);if(!th()&&!visit&&st===null&&styleOK(b.hs)&&b.hs[0]!==t)ch.push([b,t])});if(ch.length){ch.forEach(([b,t])=>b.hs=[t,b.hs[1],b.hs[2]]);if(books.includes(ch[0][0]))store()}}
 function houses(g,bs,lay,parent){spreadTypes(bs,lay);const n=Math.ceil(bs.length/12),box=Array.from({length:n},()=>[]),todo=[];bs.forEach((b,i)=>{const p=[...lotAt(g,lay[i]),lotTurn(g,lay[i])];if(feSkip(b,p))return;box[Math.min(n-1,Math.floor((Math.atan2(p[0],p[1])/6.2832+.5)*n))].push([b,p])});
-const base=[g,view==='all',env.snow,env.night,cfg.ground,cfg.theme,thOn()].join();for(const l of box){if(!l.length)continue;const k=base+l.map(([b,p])=>[p[0].toFixed(2),p[1].toFixed(2),b.title,b.author,b.status||'완독',b.status&&b.status!=='완독'?b.page:'',b.pages,floorsOf(b),HTYPE.get(b),styleOf(b),roofOf(b),wallOf(b)].join('|')).join('\n');const q=BLK.get(k);if(q){q.n=blkN;parent.add(q.m);continue}todo.push([k,l])}
+const base=[g,view==='all',env.snow,env.night,cfg.ground,cfg.theme,thOn()].join();for(const l of box){if(!l.length)continue;const k=base+l.map(([b,p])=>[p[0].toFixed(2),p[1].toFixed(2),b.title,b.author,b.status||'완독',b.status&&b.status!=='완독'?b.page:'',b.pages,floorsOf(b),HTYPE.get(b),storyMark(b),styleOf(b),roofOf(b),wallOf(b)].join('|')).join('\n');const q=BLK.get(k);if(q){q.n=blkN;parent.add(q.m);continue}todo.push([k,l])}
 const make=([k,l])=>{const m=bake(()=>l.forEach(([b,p])=>{const was=world,h=new THREE.Group();h.position.set(p[0],0,p[1]);h.rotation.y=p[2];was.add(h);world=h;bookHouse(b);world=was}));m.traverse(o=>{o.userData.keep=true;if(o.isMesh)seeThrough(o.material)});BLK.set(k,{m,n:blkN});parent.add(m)};
 // 새로 지을 집이 많으면 가운데부터 조금만 짓고, 나머지는 다음 장면들에 나누어 짓습니다. 한꺼번에 지으면 화면이 몇 초 멈춥니다
 if(filmOn||FE||visit||document.getElementById('boot')){todo.forEach(make);return}
@@ -2073,7 +2089,7 @@ function fill(c){$('manual').open=true;const keepEdit=editing;if(!keepEdit)clear
 function genreChip(c){if(!c.genre)c.genre=titleGenre(c).g;const g=el('select','','gchip');g.setAttribute('aria-label',`${c.title} 장르`);for(const k of order())g.add(new Option(k,k));g.value=c.genre;g.onchange=()=>{c.genre=g.value;c.gset=true};return g}
 function register(c,status){
 if(books.some(x=>same(x,c)))return;
-const wish=status==='읽고 싶음',fin=status==='완독',b={title:c.title,author:c.author||'',genre:c.genre,status,start:fin||wish?'':today(),end:fin?today():'',page:fin?String(c.pages||''):'',pages:String(c.pages||''),memo:'',cover:'',cast:Array.isArray(c.cast)?c.cast:undefined};for(const k of['cv','isbn'])if(c[k])b[k]=c[k];if(window.BOOKAPP)setTimeout(coverSeek,800);
+const wish=status==='읽고 싶음',fin=status==='완독',b={title:c.title,author:c.author||'',genre:c.genre,status,start:fin||wish?'':today(),end:fin?today():'',page:fin?String(c.pages||''):'',pages:String(c.pages||''),memo:'',cover:'',cast:Array.isArray(c.cast)?c.cast:undefined};for(const k of['cv','isbn'])if(c[k])b[k]=c[k];if(KDOK(c.kdc))b.kd=c.kdc;kdSet(b);if(window.BOOKAPP)setTimeout(coverSeek,800);
 books.push(b);pick=b.genre;const ok=store();clear();$('found').replaceChildren();list();draw();nowList();
 stats();if(ok&&room&&room.lib)card(b.title,[wish?'읽고 싶은 책에 담았어요.':fin?'다 읽은 책으로 등록했어요.':'읽는 중으로 등록했어요.'],[]);if(fin){done(b,ok);if(ok)welcome(b,true,2);return}if(ok)welcome(b,!wish);
 say(ok?`${b.title}: ${wish?'읽고 싶은 책에 담았어요.'+(isW(b)?'':' 마을에 지을 자리를 잡아 뒀어요.'):'읽는 중으로 등록했어요. '+(isW(b)?'집은 땅을 넓히면 지을 수 있어요.':'건물 공사를 시작했어요.')}`:'저장 공간 문제로 이 브라우저에 남지 않아요.')}
@@ -2118,7 +2134,7 @@ if(all.length){if(L.length)showHits(all);say('')}else if(bad)say('책 정보를 
 // lib/의 색인은 국립중앙도서관 국가서지에서 만들었고(tools/library.py) 일반 웹 주소에만 있습니다
 // 한 줄: [제목, 작가, 출판사, 쪽수, KDC 분류기호, 판 수, 최근 연도, 판마다 쪽수가 크게 다르면 [[출판사, 연도, 쪽수]…]]
 let libT=0;const LIBM=new Map(),LIBN=2048,libKey=k=>{let h=0;for(const c of [...k].slice(0,3))h=(h*131+c.codePointAt(0))%1000003;return h%LIBN};
-function libRows(k){const n=libKey(k);let p=LIBM.get(n);if(!p){p=fetch(`lib/${n}.json`).then(r=>{if(r.ok)return r.json();if(r.status===404)return[];throw Error('책 정보 '+r.status)}).then(a=>a.map(r=>({title:r[0],author:r[1],publisher:r[2],pages:r[3],kdc:r[4],n:r[5],year:r[6]||'',eds:r[7],t:norm(r[0])})));p.catch(()=>LIBM.delete(n));LIBM.set(n,p);if(LIBM.size>12)LIBM.delete(LIBM.keys().next().value)}return p}
+function libRows(k){const n=libKey(k);let p=LIBM.get(n);if(!p){p=fetch(`lib/${n}.json`).then(r=>{if(r.ok)return r.json();if(r.status===404)return[];throw Error('책 정보 '+r.status)}).then(a=>a.map(r=>({title:r[0],author:r[1],publisher:r[2],pages:r[3],kdc:r[4],n:r[5],year:r[6]||'',eds:r[7],t:norm(r[0])})));p.then(a=>p.rows=a,()=>{});p.catch(()=>LIBM.delete(n));LIBM.set(n,p);if(LIBM.size>12)LIBM.delete(LIBM.keys().next().value)}return p}
 // 제목의 앞부분으로 찾습니다. 앞 세 글자까지 맞는 파일 하나만 받고, 두 글자만 쓰면 제목이 딱 두 글자인 책만 나옵니다
 // 제목이 똑같은 책, 많이 나온 책 순서. author를 주면 그 작가의 책을 앞에 둡니다
 async function nlFind(text,max=12,author=''){const q=norm(text);if(!WEB||q.length<2)return[];const au=norm(author),mark=c=>(au&&c.author&&(norm(c.author).includes(au)||au.includes(norm(c.author)))?1000:0)+(c.t===q?500:0)+Math.min(400,c.n*4)+(+c.year>2015?3:0);
@@ -2135,6 +2151,15 @@ const by=c=>b.author&&c.author&&(auOK(c,b)||lastN(c.author).length>1&&lastN(c.au
 const G1=new Set(full.map(kdcGenre).filter(Boolean)),f=top(full);return f&&(!b.author||now.g==='소설')?{g:f,sure:!b.author&&G1.size===1}:now}
 // 서재의 책 가운데 쪽수나 작가가 빈 책을 도서관 정보로 채웁니다. 제목이 똑같고 책이 하나로 정해질 때만 채우고, 적어 둔 값은 바꾸지 않습니다
 // 앱의 책 목록에 쪽수 없이 있는 책은 여러 권짜리이거나 판마다 쪽수가 크게 달라 비워 둔 것이라 채우지 않습니다
+// 도서관 분류기호(kd)는 책의 내용에 맞는 집을 고를 때 씁니다. 이미 받아 둔 자료에서만 바로 찾고, 없으면 libFill이 나중에 채웁니다
+const KDOK=k=>/^\d{1,3}(\.\d{1,4})?$/.test(k||''),kdHead=b=>{const n=norm(b.title),s=norm(String(b.title).split(/\s*[:：(（\[|]|\s+[-–—]\s+/)[0].replace(/\s*(제\s*)?\d+\s*권?\s*$/,''));return s.length>1?s:n};
+function kdFrom(b,R){const n=norm(b.title),q=kdHead(b),by=c=>b.author&&c.author&&(auOK(c,b)||likeB(c,{...b,title:c.title})),A=R.filter(c=>KDOK(c.kdc)&&(c.t===n||c.t===q)),top=l=>{const m={};for(const c of l)m[c.kdc]=(m[c.kdc]||0)+c.n;return Object.keys(m).sort((x,y)=>m[y]-m[x])[0]||''};
+const mine=A.filter(by);if(mine.length)return top(mine);if(b.author){const l=q.length>2?R.filter(c=>KDOK(c.kdc)&&by(c)&&c.t.startsWith(q)):[];return top(l)}return new Set(A.map(c=>c.kdc.slice(0,2))).size===1?top(A):''}
+function kdSet(b){if(b.kd||!b.title)return false;const R=LIBM.get(libKey(kdHead(b)))?.rows,k=R&&kdFrom(b,R);if(k)b.kd=k;return!!k}
+async function kdFill(){if(!WEB||visit)return 0;let T={},n=0;try{T=JSON.parse(localStorage.getItem('kdtry'))||{}}catch(e){}
+const id=b=>norm(b.title)+'|'+norm(b.author),L=books.filter(b=>!b.kd&&kdHead(b).length>1&&!T[id(b)]&&!catOf(b)?.look).slice(0,20);
+for(const b of L){const k=id(b);try{await libRows(kdHead(b))}catch(e){break}if(!books.includes(b)||id(b)!==k)continue;T[k]=1;n+=kdSet(b)}
+if(L.length)try{localStorage.setItem('kdtry',JSON.stringify(T))}catch(e){}if(n&&store()&&calm())redraw();return n}
 async function libFill(){if(!WEB||visit)return 0;let tried={},n=0;try{tried=JSON.parse(localStorage.getItem('libtry'))||{}}catch(e){}
 const id=b=>norm(b.title)+'|'+norm(b.author),L=books.filter(b=>(!ptPages(b)||!b.author)&&!(+b.vols>1)&&norm(b.title).length>1&&!tried[id(b)]).slice(0,20);
 for(const b of L){let a;const k=id(b),t=norm(b.title),pg=+b.pages||0;try{a=(await libRows(t)).filter(c=>c.t===t&&(b.author?c.author&&(auOK(c,b)||likeB(c,b)):true))}catch(e){break}
@@ -2142,9 +2167,9 @@ if(!books.includes(b)||editing===b||id(b)!==k||(+b.pages||0)!==pg)continue;tried
 if(a.length!==1)continue;const c=a[0];let did=false;if(!b.author&&c.author){b.author=c.author;did=true}if(!ptPages(b)&&c.pages&&!(BYKEY.get(t)||[]).some(x=>likeB(x,b))){b.pages=String(c.pages);if(b.status==='완독')b.page=b.pages;did=true}n+=did}
 if(L.length)try{localStorage.setItem('libtry',JSON.stringify(tried))}catch(e){}
 if(n&&store()){list();stats();if(calm())redraw()}return n}
-fetch('books.json?v=2487975482').then(r=>r.ok?r.json():Promise.reject()).then(a=>{
-CAT=index(a.filter(x=>Array.isArray(x)&&x[0]).map(([title,author,genre,publisher,pages,cast])=>({cast,title:String(title),author:String(author||''),genre:Object.hasOwn(G,genre)?genre:'',publisher:publisher||'',pages:pages||0})));
-keyed();draw();if($('title').value&&!editing&&!finding)$('title').oninput()}).catch(()=>{}).then(()=>{if(sync().life.length)redraw();setTimeout(libFill,4000)});
+fetch('books.json?v=856680609').then(r=>r.ok?r.json():Promise.reject()).then(a=>{
+CAT=index(a.filter(x=>Array.isArray(x)&&x[0]).map(([title,author,genre,publisher,pages,cast,look])=>({cast,look,title:String(title),author:String(author||''),genre:Object.hasOwn(G,genre)?genre:'',publisher:publisher||'',pages:pages||0})));
+keyed();draw();if($('title').value&&!editing&&!finding)$('title').oninput()}).catch(()=>{}).then(()=>{if(sync().life.length)redraw();setTimeout(()=>libFill().then(kdFill),4000)});
 function store(){landFix();try{localStorage.setItem('books',JSON.stringify(books));return true}catch(e){return false}}
 let cover='';
 $('photo').onchange=()=>{const f=$('photo').files[0];cover='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
@@ -2253,7 +2278,7 @@ if(!b.title){$('msg').textContent='책 제목을 입력해 주세요.';return}
 if(b.start&&b.end&&b.end<b.start){$('msg').textContent='끝낸 날이 시작한 날보다 빨라요.';return}
 if(b.pages&&+b.page>+b.pages){$('msg').textContent='읽은 페이지가 전체보다 많아요.';return}
 if(b.status==='완독'){if(b.pages)b.page=b.pages;if(!b.end)b.end=today()}
-b.star=formStar;if(b.status==='읽고 싶음')b.start=b.end='';const pd=(+b.page||0)-(+editing?.page||0);if(b.status!=='읽고 싶음'&&pd>0&&(editing||b.status==='읽는 중'))addLog(b,0,pd);b.cover=cover||editing?.cover||'';if(editing?.lot&&editing.genre===b.genre)b.lot=editing.lot;if(editing?.al&&editing.genre===b.genre)b.al=editing.al;if(editing?.cast)b.cast=editing.cast;if(editing?.who>=0)b.who=editing.who;if(editing?.rm>=0)b.rm=editing.rm;for(const k of['rc','wc','hs','g0','nw','re','gv','hx','ho','hb','cv','isbn','cvt','it','itd'])if(editing?.[k])b[k]=editing[k];if(+b.re>1&&$('renum').value){const n=Math.max(1,Math.min(99,Math.floor(+$('renum').value)||1)),cut=b.re-n;setRe(b,n);if(cut>0)unread(editing.title,editing.end,cut,+editing.pages||0)}const fin1=b.status!=='완독'||editing&&(editing.status||'완독')==='완독'?0:editing?1:2,fresh=!editing||editing.status==='읽고 싶음'&&b.status!=='읽고 싶음';
+b.star=formStar;if(b.status==='읽고 싶음')b.start=b.end='';const pd=(+b.page||0)-(+editing?.page||0);if(b.status!=='읽고 싶음'&&pd>0&&(editing||b.status==='읽는 중'))addLog(b,0,pd);b.cover=cover||editing?.cover||'';if(editing?.lot&&editing.genre===b.genre)b.lot=editing.lot;if(editing?.al&&editing.genre===b.genre)b.al=editing.al;if(editing?.cast)b.cast=editing.cast;if(editing?.who>=0)b.who=editing.who;if(editing?.rm>=0)b.rm=editing.rm;for(const k of['rc','wc','hs','g0','nw','re','gv','hx','ho','hb','cv','isbn','cvt','it','itd'])if(editing?.[k])b[k]=editing[k];if(editing?.kd&&norm(editing.title)===norm(b.title))b.kd=editing.kd;kdSet(b);if(+b.re>1&&$('renum').value){const n=Math.max(1,Math.min(99,Math.floor(+$('renum').value)||1)),cut=b.re-n;setRe(b,n);if(cut>0)unread(editing.title,editing.end,cut,+editing.pages||0)}const fin1=b.status!=='완독'||editing&&(editing.status||'완독')==='완독'?0:editing?1:2,fresh=!editing||editing.status==='읽고 싶음'&&b.status!=='읽고 싶음';
 if(books.includes(editing))books[books.indexOf(editing)]=b;else books.push(b);
 if(b.status==='완독'||!b.due)delete b.due;pick=b.genre;const ok=store();clear();$('found').replaceChildren();list();draw();stats();
 $('msg').textContent=ok?auto?`저장했어요. 장르: ${auto}`:'저장했어요.':'저장 공간 문제로 이 브라우저에 남지 않아요.';if(ok)welcome(b,fresh&&b.status!=='읽고 싶음',fin1)};
@@ -2336,10 +2361,10 @@ if(!Array.isArray(d.books))throw'이 백업에는 책 기록이 없어요.';d.cf
 if(!d.old){d.covers=Object.fromEntries(Object.entries(bkObj(d.covers)).filter(([,v])=>bkPic(v)));d.friends=(Array.isArray(d.friends)?d.friends:[]).filter(f=>f&&f.name&&f.c).slice(0,20)}return d}
 const bkPic=v=>/^(data:image\/|https:\/\/)/.test(v);
 // 책 한 권을 알맞은 값만 남겨 옮깁니다. 여기 없는 이름의 값은 그대로 둡니다
-const BKK=new Set('title author genre status start end date page pages memo cover vol vols due re rm star who rc wc hs nw gv hx cv isbn ho g0 lot al cast'.split(' '));
+const BKK=new Set('title author kd genre status start end date page pages memo cover vol vols due re rm star who rc wc hs nw gv hx cv isbn ho g0 lot al cast'.split(' '));
 function bkBook(x,c){const day=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'',num=v=>/^\d{1,5}$/.test(v)?String(v):'';
 const b={title:String(x?.title||'').slice(0,200),author:String(x?.author||'').slice(0,200),genre:Object.hasOwn(G,x?.genre)?x.genre:'소설',status:STATUS.includes(x?.status)?x.status:'완독',start:day(x?.start),end:day(x?.end||x?.date),page:num(x?.page),pages:num(x?.pages),memo:String(x?.memo||'').slice(0,5000),cover:bkPic(x?.cover)?x.cover:''};
-for(const k of['vol','vols'])if(num(x?.[k]))b[k]=num(x[k]);if(day(x?.due))b.due=x.due;if(+x?.re>1)b.re=Math.min(99,Math.floor(+x.re));if(Number.isInteger(x?.rm)&&ROOMS[x.rm])b.rm=x.rm;b.star=[1,2,3,4,5].includes(x?.star)?x.star:0;if([0,1,2,3,4].includes(x?.who))b.who=x.who;for(const k of['rc','wc'])if(/^#[0-9a-f]{6}$/i.test(x?.[k]))b[k]=x[k];if(styleOK(x?.hs))b.hs=x.hs;if(Object.hasOwn(KINDS,x?.nw))b.nw=x.nw;if(gvOK(x?.gv))b.gv=x.gv;if(x?.hx===1)b.hx=1;if(/^https:\/\/[^\s"'<>\\]+$/.test(x?.cv))b.cv=x.cv;if(/^\d{10,13}$/.test(x?.isbn))b.isbn=x.isbn;if(x?.ho===1||!c.land)b.ho=1;if(x?.g0||c.jobs!==1)b.g0=1;if(lotOK(x?.lot))b.lot=x.lot;if(Array.isArray(x?.al)&&x.al.length===2&&x.al.every(n=>Number.isInteger(n)&&Math.abs(n)<40))b.al=x.al;if(Array.isArray(x?.cast))b.cast=x.cast.map(cleanOne).filter(Boolean).slice(0,5);
+for(const k of['vol','vols'])if(num(x?.[k]))b[k]=num(x[k]);if(day(x?.due))b.due=x.due;if(+x?.re>1)b.re=Math.min(99,Math.floor(+x.re));if(Number.isInteger(x?.rm)&&ROOMS[x.rm])b.rm=x.rm;b.star=[1,2,3,4,5].includes(x?.star)?x.star:0;if([0,1,2,3,4].includes(x?.who))b.who=x.who;for(const k of['rc','wc'])if(/^#[0-9a-f]{6}$/i.test(x?.[k]))b[k]=x[k];if(styleOK(x?.hs))b.hs=x.hs;if(Object.hasOwn(KINDS,x?.nw))b.nw=x.nw;if(gvOK(x?.gv))b.gv=x.gv;if(x?.hx===1)b.hx=1;if(/^https:\/\/[^\s"'<>\\]+$/.test(x?.cv))b.cv=x.cv;if(/^\d{10,13}$/.test(x?.isbn))b.isbn=x.isbn;if(KDOK(x?.kd))b.kd=x.kd;if(x?.ho===1||!c.land)b.ho=1;if(x?.g0||c.jobs!==1)b.g0=1;if(lotOK(x?.lot))b.lot=x.lot;if(Array.isArray(x?.al)&&x.al.length===2&&x.al.every(n=>Number.isInteger(n)&&Math.abs(n)<40))b.al=x.al;if(Array.isArray(x?.cast))b.cast=x.cast.map(cleanOne).filter(Boolean).slice(0,5);
 for(const k of Object.keys(bkObj(x)))if(!BKK.has(k)&&k!=='__proto__')b[k]=x[k];return b}
 // 같은 책 찾기: 제목이 똑같은 것부터 봅니다
 function bkFind(l){const m=new Map();for(const b of l){const k=norm(b.title);m.has(k)?m.get(k).push(b):m.set(k,[b])}return b=>(m.get(norm(b.title))||[]).find(o=>same(o,b))||l.find(o=>same(o,b))}
@@ -2695,7 +2720,7 @@ function dayIn(v){const m=String(v||'').match(/(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d
 async function bringIn(text){const a=csvRows(text);if(a.length<2)return'표를 찾지 못했어요. 첫 줄에 제목, 작가 같은 이름이 있어야 해요.';const hd=a[0].map(norm),at={};for(const k in HEAD){at[k]=-1;for(const n of HEAD[k]){const i=hd.indexOf(norm(n));if(i>=0){at[k]=i;break}}}if(at.title<0)return"'제목' 칸을 찾지 못했어요. 첫 줄의 칸 이름을 확인해 주세요.";let n=0,same0=0;const ask=[],got=[];const g=(r,k)=>at[k]<0?'':String(r[at[k]]||'').trim();for(const r of a.slice(1,2001)){const title=g(r,'title').slice(0,200);if(!title)continue;const s=norm(g(r,'status')),b={title,author:g(r,'author').slice(0,200),memo:g(r,'memo').replace(/<[^>]+>/g,' ').slice(0,5000),start:dayIn(g(r,'start')),end:dayIn(g(r,'end')),pages:(g(r,'pages').match(/\d{1,5}/)||[''])[0],page:'',cover:'',g0:1};if(books.some(o=>same(o,b))||got.some(o=>same(o,b))){same0++;continue}b.status=/toread|wanttoread|읽고싶|위시|wish/.test(s)?'읽고 싶음':/currently|읽는중|reading|읽고있/.test(s)&&!/^read$/.test(s)?'읽는 중':/didnot|dnf|중단|그만/.test(s)?'중단':'완독';b.star=Math.max(0,Math.min(5,Math.round(+(g(r,'star').match(/[\d.]+/)||[0])[0])));const c=lookup(title,3).find(x=>same(x,b)),gn=g(r,'genre');b.genre=c?.genre||names.find(k=>gn&&(k===gn||k.split(/[\/·]/).some(p=>gn.includes(p))))||'';if(!b.genre){b.genre=titleGenre(b).g;ask.push(b)}if(!b.pages&&c?.pages)b.pages=String(c.pages);if(b.status==='완독')b.page=b.pages;else b.end='';if(b.status==='읽고 싶음'){b.start='';b.star=0}got.push(b)}
 // 장르 칸이 없던 책은 여덟 권씩 도서관 자료에서 찾고, 30초가 지나면 나머지는 제목으로 정한 대로 둡니다
 const end=Date.now()+3e4;for(let i=0;i<ask.length&&Date.now()<end;i+=8)await Promise.all(ask.slice(i,i+8).map(async b=>{b.genre=(await genreOf(b)).g}));
-for(const b of got){if(books.some(o=>same(o,b)))continue;books.push(b);newcomer(b);n++}
+for(const b of got){if(books.some(o=>same(o,b)))continue;kdSet(b);books.push(b);newcomer(b);n++}
 const ok=store();sync();list();draw();stats();return ok?`${n}권을 옮겨 왔어요.${same0?` 이미 있던 ${same0}권은 그대로 두었어요.`:''}`:'저장 공간 문제로 이 브라우저에 남지 않아요.'}
 $('csvf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\uFFFD'))try{t=new TextDecoder('euc-kr').decode(buf)}catch(x){}$('iomsg').textContent=t.startsWith('PK')?'엑셀 파일(.xlsx)은 바로 읽을 수 없어요. 엑셀에서 CSV로 저장한 뒤 골라 주세요.':($('iomsg').textContent='옮기고 있어요.',await bringIn(t))};
 $('csvo').onclick=async()=>{const q=v=>{v=String(v??'').replace(/[\t\r\n]+/g,' ');return/^[=+\-@]/.test(v)?"'"+v:v},t=[['제목','작가','장르','상태','별점','시작일','완독일','전체 쪽','감상'],...books.map(b=>[b.title,b.author,b.genre,b.status||'완독',b.star||'',b.start,b.end||b.date,b.pages,b.memo])].map(r=>r.map(q).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);$('iomsg').textContent=`${books.length}권을 표로 복사했어요. 엑셀이나 구글 시트에 붙여넣으세요.`}catch(e){$('bout').value=t;$('bout').hidden=false;$('bout').select();$('iomsg').textContent='아래 글을 길게 눌러 전체를 복사하세요.'}};
@@ -2896,7 +2921,7 @@ $('capx').onclick=()=>$('capd').close();$('capd').onclose=()=>{capRun++;capL=[];
 $('capre').onclick=()=>capWork(capLeft.splice(0),'',capRun);
 $('capt').onclick=()=>{const v=$('capv').value;if(v.trim())capText(v);else $('fmsg').textContent='붙여넣은 글이 없어요.'};
 $('capall').onclick=()=>{const on=!capL.some(b=>b.on&&!b.dup);capL.forEach(b=>b.on=on);capRows()};
-$('capok').onclick=()=>{const l=capL.filter(b=>b.on&&!b.dup),add=[];for(const x of l){if(books.some(o=>same(o,x)))continue;const st=x.status,b={title:x.title,author:x.author,genre:x.genre,status:st,start:st==='읽는 중'?today():'',end:st==='완독'?x.end:'',page:st==='완독'?x.pages:'',pages:x.pages,memo:'',cover:'',star:st==='완독'?x.star:0};books.push(b);newcomer(b);add.push(b)}
+$('capok').onclick=()=>{const l=capL.filter(b=>b.on&&!b.dup),add=[];for(const x of l){if(books.some(o=>same(o,x)))continue;const st=x.status,b={title:x.title,author:x.author,genre:x.genre,status:st,start:st==='읽는 중'?today():'',end:st==='완독'?x.end:'',page:st==='완독'?x.pages:'',pages:x.pages,memo:'',cover:'',star:st==='완독'?x.star:0};kdSet(b);books.push(b);newcomer(b);add.push(b)}
 if(!add.length)return;const ok=store();$('capd').close();pick=add[add.length-1].genre;list();draw();nowList();stats();const got=sync();if((got.life.length||got.ride.length)&&!room&&!mode)redraw();$('fmsg').textContent=$('iomsg').textContent=ok?`${add.length}권을 등록했어요.`:'저장 공간 문제로 이 브라우저에 남지 않아요.';if(ok){const go=()=>party(null,[],got,add);add.length===1&&feOK(add[0],true)?festival(add[0],go):go()}};
 
 // 채팅에서 Claude가 대신 읽어 준 책 목록(inbox.json). 한 번 등록하거나 닫으면 다시 뜨지 않고, 기록하기에 버튼으로 남습니다

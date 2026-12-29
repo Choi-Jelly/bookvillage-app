@@ -20,7 +20,7 @@ function rowsOf(g,w){const h=bendOf(g).s,R=[],xs=[];for(let x=-w-2;x<=w+2;x++)if
 const K1=RESTK.filter(q=>q!=='낚시터'),k=z===-2||i&&i%6===5?'낚시터':K1[(h+i*(1+h%2*2))%5],near=[AX-1,AX+1][(h>>>i)&1],inner=z===2?0:[-1,0,-2][(h>>>(i+3))%3],rx=k==='낚시터'?near:inner;R.push({z,xs:xs.filter(x=>x!==rx),rest:{k,x:rx,z,s:k==='낚시터'?(rx<AX?1:-1):0}})},side=z=>{R.push({z,xs:xs.filter(x=>x<-1),side:1},{z,xs:xs.filter(x=>x>AX),side:1})};
 full(2,1);side(1);side(0);full(-2,0);side(-1);for(let i=3;i<=Math.max(w+2,3);i++){full(-i,i*2-4);full(i,i*2-3)}return R}
 // ---------- 골목 이름: 같은 시리즈, 같은 작가, 비슷한 이야기, 만난 계절, 두께 순서로 묶습니다 ----------
-const ALLEYH={마법학교:'마법',돌문방:'마법',바위감옥:'마법',마법시합장:'마법',비밀본부:'마법',마법약공방:'마법',마법은행:'마법',마법탑:'마법',등대:'바다',바닷가오두막:'바다',배집:'바다',천문대:'별빛',우주기지:'별빛',온실:'숲속',풍차:'숲속',농장:'숲속',산장:'숲속',언덕집:'숲속',12:'숲속',탐정사무소:'수수께끼',대저택:'수수께끼',흉가:'으스스한',편의점:'동네 가게',서점:'책방',빵집:'맛있는',식당:'맛있는',학교:'학교',11:'옛이야기',초가집:'옛이야기',신전:'옛이야기',13:'왕국',요새:'왕국',기차역:'기차',호텔:'불빛',회사:'일하는 사람들'};
+const ALLEYH={마법학교:'마법',우물집:'마법',감옥:'마법',깃발경기장:'마법',모임회관:'마법',마법약공방:'마법',떠돌이천막:'마법',마법탑:'마법',등대:'바다',바닷가오두막:'바다',배집:'바다',천문대:'별빛',우주기지:'별빛',온실:'숲속',풍차:'숲속',농장:'숲속',산장:'숲속',풀지붕집:'숲속',12:'숲속',탐정사무소:'수수께끼',대저택:'수수께끼',흉가:'으스스한',편의점:'동네 가게',서점:'책방',빵집:'맛있는',식당:'맛있는',학교:'학교',11:'옛이야기',초가집:'옛이야기',신전:'옛이야기',13:'왕국',요새:'왕국',기차역:'기차',호텔:'불빛',회사:'일하는 사람들'};
 const SEASON=['겨울','겨울','봄','봄','봄','여름','여름','여름','가을','가을','가을','겨울'];
 const auOf=b=>String(b.author||'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').split(/[,;·/|&]|\s외\s?\d*|\s(지음|글|저|옮김|그림)\b/)[0].replace(/\s*(지은이|지음|글쓴이|글|저|외)\s*:?\s*$/,'').replace(/^(지은이|글|저)\s*:\s*/,'').trim();
 const headOf=t=>String(t||'').replace(/[(\[（【].*$/,'').split(/\s*[:：]\s*|\s+[-–—]\s*/)[0].trim(),baseOf=t=>headOf(t).replace(/\s*(제?\s*\d{1,3}\s*(권|부|편)?|상|중|하)$/,'').trim();
@@ -29,7 +29,7 @@ function alleyGroups(bs,idx){const out=[],left=new Set(idx),by=(f,min,name)=>{co
 const real=b=>!b.anon&&b.title;
 by(b=>real(b)&&/\d|상$|하$/.test(headOf(b.title).slice(-3))&&norm(baseOf(b.title)).length>1&&norm(baseOf(b.title)),2,(k,a)=>baseOf(a[0].title));
 by(b=>real(b)&&norm(auOf(b)),2,(k,a)=>{const s=sameHead(a);return s.length>2?s:auOf(a[0])});
-const tie=b=>{if(!real(b))return'';const w=STORY_W.find(x=>x[0].test(b.title)),s=storyOf(b);return ALLEYH[s.sure&&s.h!==null?s.h:w&&w[1]!==null?w[1]:'']||''};by(tie,2,k=>k);
+const tie=b=>{if(!real(b))return'';return ALLEYH[storyOf(b).a??'']||''};by(tie,2,k=>k);
 const day=b=>{const m=String(b.start||b.end||b.date||'').match(/^(\d{4})-(\d\d)/);return m?[+m[1],+m[2]]:null},thick=b=>{const n=pagesOf(b);return!n?'이웃':n<=200?'얇은 책':n<=350?'도톰한 책':'두꺼운 책'};
 const rest=[...left].filter(i=>real(bs[i])),days=new Set(rest.map(i=>{const d=day(bs[i]);return d?d.join():''}));
 // 만난 날이 여러 달에 걸쳐 있을 때만 계절로 묶습니다. 한꺼번에 등록한 책은 날짜가 뜻이 없어 두께로 묶습니다
@@ -41,7 +41,7 @@ const alleyLot=(L,p)=>Array.isArray(p)&&L.cells.has(p[0]+','+p[1]);
 let LAYC=null;
 // 이 배치로 바뀌기 전에 꾸며 둔 빈 자리(cfg.yard)는 되도록 비워 둡니다. 처음 한 번만 적고, 뒤에 놓는 물건 때문에 집이 움직이지는 않습니다
 function yards(){if(cfg.yard)return;const Y={},put=(g,x,z)=>{const k=Math.round(x/S)+','+Math.round(z/S);(Y[g]=Y[g]||new Set()).add(k)};for(const g in cfg.deco||{})for(const d of cfg.deco[g])put(g,d[1]*Q,d[2]*Q);for(const g in cfg.way||{})for(const k in cfg.way[g]){const a=cfg.way[g][k];for(let i=0;i+1<a.length;i+=2)put(g,a[i]*WC,a[i+1]*WC)}cfg.yard={};for(const g in Y)cfg.yard[g]=[...Y[g]];keep()}
-function layout(bs,g){g=g||bs[0]?.genre||pick;const yard=new Set(!visit&&cfg.yard&&cfg.yard[g]||[]),key=g+'\n'+[...yard].join(';')+'\n'+bs.map(b=>[b.title,b.author,b.start,b.end,b.pages,b.anon?1:0,visit?b.lot:b.al,storyOf(b).h].join('|')).join('\n');LAYC=LAYC||new Map();const old=LAYC.get(key);if(old)return old;
+function layout(bs,g){g=g||bs[0]?.genre||pick;const yard=new Set(!visit&&cfg.yard&&cfg.yard[g]||[]),key=g+'\n'+[...yard].join(';')+'\n'+bs.map(b=>[b.title,b.author,b.start,b.end,b.pages,b.anon?1:0,visit?b.lot:b.al,storyOf(b).a].join('|')).join('\n');LAYC=LAYC||new Map();const old=LAYC.get(key);if(old)return old;
 let w=1,rows;for(;;w++){rows=rowsOf(g,w);if(w>=2&&rows.reduce((n,r)=>n+r.xs.length,0)>=bs.length*1.3||w===1&&bs.length<=14)break}
 const out=[],cells=new Map(),// 골목마다 네 자리에 하나쯤은 정원으로 남겨 둡니다. 자리가 모자랄 때만 씁니다
 free=rows.map(r=>[-1,1].flatMap(s=>{const a=r.xs.filter(x=>(x-AX)*s>0&&!yard.has(x+','+r.z));return a.slice(0,a.length-(a.length>>2))}));let spare=true;rows.forEach((r,i)=>r.xs.forEach(x=>cells.set(x+','+r.z,i)));out.cells=cells;out.w=w;out.g=g;

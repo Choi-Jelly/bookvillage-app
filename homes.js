@@ -265,5 +265,7 @@ const k=1-(n-1)*.22/n,T=.12+(n-1)*P+H,R=.62*k;cyl(R-.05,R-.05,.02,0x8a5230,0,T-.
 const sp=cyl(.016,.016,.72,0xd5dbe0,0,0,0,7);sp.position.set(.3*k,T+.2,-.16);sp.rotation.z=-.5;ball(.06,0xd5dbe0,.3*k+.18,T+.53,-.16).scale.set(1,1.4,.5);
 {const x=.2,z=R*.96,o={p:[x,T,z],a:[1,0,.2],m:.12,s:1,h:.3};live(cyl(.005,.005,.26,0xfdfaf2,x,T-.26,z+.02,4),'흔들',o);live(box(.12,.13,.014,0xfdfaf2,x,T-.39,z+.025),'흔들',o);live(box(.075,.06,.018,c.dc,x,T-.355,z+.025),'흔들',o)}
 if(!far()){for(let i=0;i<3;i++){cyl(.1,.1,.035,[0xd9a560,0xc98d48][i%2],-.62+i*.02,.13+i*.035,.42,14);for(let j=0;j<3;j++)ball(.012,0x5a3018,-.62+i*.02+Math.sin(j*2)*.05,.168+i*.035,.42+Math.cos(j*2)*.05)}const s=box(.1,.1,.1,0xffffff,.62,.13,.42);s.rotation.y=.4;const q=box(.09,.09,.09,0xfaf7f0,.55,.13,.32);q.rotation.y=.9}};
+// places.js가 같은 창과 문, 지붕을 씁니다
+HOME.K={far,mid1,at,plane,hi,Y,W,D,balcony,band,frus,roof,chimney,dormer,ivy,walls,quoin,giwa,flagpole,hangSign,lantern,pot,leaf,green,posy};
 HOME.near=()=>!mid1();HOME.giwa=giwa;HOME.pot=pot;HOME.posy=posy;HOME.leaf=leaf;HOME.green=green;HOME.BLOOM=BLOOM;
 }
