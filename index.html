@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='2304454034';if(!V)return;
+(()=>{const V='60305044';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -276,6 +276,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="genre.js?v=3462253105"></script>
 <script src="festival.js?v=3029948973"></script>
 <script src="decor.js?v=1562643858"></script>
+<script src="premium.js?v=2649468219"></script>
 <script src="film.js?v=3761549523"></script>
 <script>
 // 일반 웹 주소(깃허브 페이지)에서 열렸는지. Claude 안이나 스마트폰 앱에서는 false입니다
@@ -1356,18 +1357,19 @@ for(const [,c,v] of SHOP)({xp:[HATS,PROPS],xt:[HANDS],xb:[BACKS]}[c]||[]).forEac
 // 꾸미기는 셋으로 나뉘고 서로 겹치지 않습니다. 무료(FREEW), 포인트 상점(SHOP과 MORE), 완독 선물(WEAR).
 // 산 것을 나중에 선물로 또 받는 일이 없도록, 선물은 팔지 않고 파는 것은 선물로 나오지 않습니다
 const FREEW={xo:['티셔츠와 청바지','후드티','원피스'],xp:['모자','안경'],xt:['책']},MORE=[['striped','xo','줄무늬 티',100],['overall','xo','멜빵바지',150],['gown','xo','로브',200],['explorer','xo','모험복',200],['ribbon','xp','리본',100]],GOODS=[...SHOP,...MORE];
+premiumIn();
 const SLOT={xp:'p',xo:'o',xt:'t',xb:'b',pet:'a'},shopOf=(c,v)=>GOODS.find(i=>i[1]===c&&i[2]===v),myCfg=()=>visit&&mine?mine:cfg;
 const cleanOwn=o=>{const r={};if(o&&typeof o==='object')for(const [id,,,p] of GOODS)if(Object.hasOwn(o,id))r[id]=Number.isInteger(o[id])&&o[id]>=0&&o[id]<=1e5?o[id]:p;return r};
 const hasItem=id=>Object.hasOwn(cleanOwn(myCfg().own),id);
 // 값이 없던 때부터 입고 있던 것은 벗기지 않고 0pt에 산 것으로 둡니다. 옛 백업을 되살려도 같습니다
-function keepWorn(){const m=cleanOne(cfg.me);if(!m)return;const add=Object.entries(SLOT).map(([c,k])=>shopOf(c,m[k])).filter(i=>i&&!hasItem(i[0]));if(!add.length)return;cfg.own={...cfg.own,...Object.fromEntries(add.map(i=>[i[0],0]))};keep()}
+function keepWorn(){const m=cleanOne(cfg.me);if(!m)return;const m1=premStrip(m);if(JSON.stringify(m1)!==JSON.stringify(m)){cfg.me=m1;keep()}const add=Object.entries(SLOT).map(([c,k])=>shopOf(c,m[k])).filter(i=>i&&!hasItem(i[0]));if(!add.length)return;cfg.own={...cfg.own,...Object.fromEntries(add.map(i=>[i[0],0]))};keep()}
 // 쪽수를 안 적은 책은 책 목록에 있는 쪽수로 셉니다
 const ptPages=b=>{const n=Math.floor(+b.pages)||0;if(n>0)return n;const c=(BYKEY.get(norm(b.title))||[]).find(x=>same(x,b));return Math.max(0,Math.floor(+c?.pages)||0)},ptOf=b=>Math.min(PTMAX,ptPages(b));
 function points(){const by=new Map();let got=0;for(const b of books){if((b.status||'완독')!=='완독')continue;const p=ptOf(b),k=T1(b.title).c||b.title,l=by.get(k)||[],o=l.find(x=>same(x.b,b));if(o){if(p>o.p){got+=p-o.p;o.p=p}}else{l.push({b,p});by.set(k,l);got+=p}}
 const paid=Object.values(cleanOwn(myCfg().own)).reduce((a,n)=>a+n,0);return{got,left:Math.max(0,got-paid),lack:Math.max(0,paid-got)}}
 const ptText=n=>n.toLocaleString('ko-KR')+'pt';
 // 아이템이 잘 보이게 상반신을 크게, 등에 메는 것은 뒷모습으로 찍습니다
-const wearPic=(v,[c,n])=>{const big=c==='xo'&&n!=='갑옷'&&n!=='털옷',t=canv(400);drawFigure(t,{k:big?'w':'b',p:'없음',o0:1,z:1,c:DYE[hash(n)%8],rot:c==='xb'?3.6:.35,[{xy:'y',xe:'e',xo:'o',xp:'p',xt:'t',xb:'b'}[c]]:n});const q=v.getContext('2d'),r=v.width;q.clearRect(0,0,r,r);if(big)q.drawImage(t,40,60,320,320,0,0,r,r);else q.drawImage(t,75,c==='xt'||c==='xo'?135:105,250,250,0,0,r,r)};
+const wearPic=(v,[c,n])=>{const big=c==='xo'&&n!=='갑옷'&&n!=='털옷',t=canv(400);drawFigure(t,{k:big?'w':'b',p:'없음',o0:1,z:1,c:DYE[hash(n)%8],rot:c==='xb'?3.6:.35,[{xy:'y',xe:'e',xo:'o',xp:'p',xt:'t',xb:'b'}[c]]:n});const q=v.getContext('2d'),r=v.width;q.clearRect(0,0,r,r);if(big)q.drawImage(t,40,60,320,320,0,0,r,r);else if(PREM.some(p=>p[2][c]===n))q.drawImage(t,c==='xb'?20:55,c==='xb'?45:80,c==='xb'?360:290,c==='xb'?360:290,0,0,r,r);else q.drawImage(t,75,c==='xt'||c==='xo'?135:105,250,250,0,0,r,r)};
 // ---------- 컬렉션 늘리기: 탈것 100, 살림 100 넘게, 꾸미기 100 넘게 ----------
 const wheels=(w,z,r=.09)=>{for(const x of[-w,w])for(const y of[-z,z])tire(x,y,r)};
 Object.assign(RDRAW,{
@@ -2516,29 +2518,33 @@ function redraw(){const k=me&&[me.x,me.z,me.face],p=pan,z=zoom,c=$('card').hidde
 let shopPick=null,shopTab='옷',shopRun=0;
 const SHOPT={모습:['k'],세트:[],옷:['xo'],모자:['xp'],소품:['xt','xb'],탈것:['pet']},LOOKS=[...'bgmwoh'];
 function meRow(){$('mego').querySelector('span').textContent=ptText(points().left)+' ›'}
-const shopList=t=>{if(t==='모습')return[...new Set([...LOOKS,mine0().k])].map(k=>['','k',k,0]);if(t==='세트')return SETS.map(([n,q])=>['','set',n,0,q]);const C=SHOPT[t],n=wears().length,g=WEAR.map(([c,v],i)=>[i<n||mine0()[SLOT[c]]===v?'g+':'g-',c,v,0]).filter(i=>C.includes(i[1]));
-return[...C.flatMap(c=>(FREEW[c]||[]).map(v=>['',c,v,0])),...GOODS.filter(i=>C.includes(i[1])).sort((a,b)=>a[3]-b[3]),...g.filter(i=>i[0]==='g+'),...g.filter(i=>i[0]==='g-')]};
+const shopList=t=>{if(t==='모습')return[...new Set([...LOOKS,mine0().k])].map(k=>['','k',k,0]);if(t==='세트')return[...premShow(),...SETS.map(([n,q])=>['','set',n,0,q])];const C=SHOPT[t],n=wears().length,g=WEAR.map(([c,v],i)=>[i<n||mine0()[SLOT[c]]===v?'g+':'g-',c,v,0]).filter(i=>C.includes(i[1]));
+return[...C.flatMap(c=>(FREEW[c]||[]).map(v=>['',c,v,0])),...premOwn(C),...GOODS.filter(i=>C.includes(i[1])).sort((a,b)=>a[3]-b[3]),...g.filter(i=>i[0]==='g+'),...g.filter(i=>i[0]==='g-')]};
 // 세트는 네 가지 물건의 묶음입니다. need는 아직 사야 하는 것들
-const setOf=i=>Object.entries(i[4]).map(([c,v])=>shopOf(c,v)),need=i=>(i[1]==='set'?setOf(i):i[0]&&!/^g[+-]$/.test(i[0])?[i]:[]).filter(q=>!hasItem(q[0])),costOf=i=>need(i).reduce((a,q)=>a+q[3],0);
-const shopHas=i=>i[1]==='set'?!need(i).length:!i[0]||i[0]==='g+'||hasItem(i[0]),shopWorn=i=>i[1]==='k'?mine0().k===i[2]:i[1]==='set'?setOf(i).every(q=>mine0()[SLOT[q[1]]]===q[2]):mine0()[SLOT[i[1]]]===i[2],shopFit=i=>['k','xp','pet'].includes(i[1])||MAN(mine0().k);
+const isPrem=i=>/^set_/.test(i[0]),setOf=i=>Object.entries(i[4]).map(([c,v])=>isPrem(i)?[i[0],c,v,0]:shopOf(c,v)),need=i=>(i[1]==='set'?setOf(i):i[0]&&!/^g[+-]$/.test(i[0])?[i]:[]).filter(q=>!(isPrem(q)?premHas(q[0]):hasItem(q[0]))),costOf=i=>need(i).reduce((a,q)=>a+q[3],0);
+const shopHas=i=>i[1]==='set'?!need(i).length:!i[0]||i[0]==='g+'||!need(i).length,shopWorn=i=>i[1]==='k'?mine0().k===i[2]:i[1]==='set'?setOf(i).every(q=>mine0()[SLOT[q[1]]]===q[2]):mine0()[SLOT[i[1]]]===i[2],shopFit=i=>['k','xp','pet'].includes(i[1])||MAN(mine0().k);
 const setLook=(m,i,on=true)=>cleanOne({...m,p:'없음',o:'',t:'',b:'',a:'',...on?Object.fromEntries(setOf(i).map(q=>[SLOT[q[1]],q[2]])):{}});
 const shopLook=(i,on=true)=>i[1]==='set'?setLook(mine0(),i,on):i[1]==='k'?cleanOne({...mine0(),k:i[2],y:'',h:''}):cleanOne({...mine0(),[SLOT[i[1]]]:on?i[2]:i[1]==='xp'?'없음':''});
 function shopWear(i,on){cfg.me=shopLook(i,on);keep()}
+// 프리미엄 세트는 스토어 결제가 끝나야 생깁니다
+let shopNote='';
+async function premBuy(i){if(!premPrice(i[0]))return;try{if(await window.BOOKAPP.buy(i[0])){premGive([i[0]]);if(shopFit(i))shopWear(i,true);shopPick=null;if($('shopd').open)shopFill()}}catch(e){shopNote='결제하지 못했어요. 돈은 나가지 않았어요.'}}
 // 이미 있는 것은 누르면 바로 입고 벗습니다. 없는 것은 입어 본 모습과 값을 먼저 보여 줍니다
-function shopTap(i){if(shopHas(i)&&shopFit(i)){if(i[1]!=='k'||!shopWorn(i))shopWear(i,!shopWorn(i));shopPick=null}else shopPick=shopPick&&shopPick[1]===i[1]&&shopPick[2]===i[2]?null:i;shopShow()}
+function shopTap(i){shopNote='';if(shopHas(i)&&shopFit(i)){if(i[1]!=='k'||!shopWorn(i))shopWear(i,!shopWorn(i));shopPick=null}else shopPick=shopPick&&shopPick[1]===i[1]&&shopPick[2]===i[2]?null:i;shopShow()}
 function shopShow(){const P=points(),i=shopPick,out=[];$('shoph').textContent=mine0().n||'나';$('shopn').textContent=ptText(P.left);
 if(!i)out.push(el('small',P.lack?`지우거나 고친 책만큼 ${ptText(P.lack)}가 모자라요. 책을 더 읽으면 채워져요.`:'다 읽은 책 1쪽에 1pt'));
-else{out.push(el('small',i[1]==='set'?setOf(i).map(q=>q[2]+(hasItem(q[0])?'(산 것)':'')).join(', '):i[2]));if(i[0]==='g-')out.push(el('small','책을 완독하면 선물로 받아요.'));else if(!shopFit(i))out.push(el('small','사람 모습일 때 쓸 수 있어요.'));else if(P.left<costOf(i))out.push(el('small',`${ptText(costOf(i)-P.left+P.lack)}가 더 필요해요.`));
+else{out.push(el('small',i[1]==='set'?setOf(i).map(q=>q[2]+(hasItem(q[0])?'(산 것)':'')).join(', '):i[2]));if(i[0]==='g-')out.push(el('small','책을 완독하면 선물로 받아요.'));else if(!shopFit(i))out.push(el('small','사람 모습일 때 쓸 수 있어요.'));else if(isPrem(i)){const b=el('button',`${premPrice(i[0])}에 사기`,'go');b.onclick=()=>{b.disabled=true;shopNote='';premBuy(i).finally(()=>{b.disabled=false;if($('shopd').open)shopShow()})};out.push(b);if(shopNote)out.push(el('small',shopNote))}
+else if(P.left<costOf(i))out.push(el('small',`${ptText(costOf(i)-P.left+P.lack)}가 더 필요해요.`));
 else{const b=el('button',`${ptText(costOf(i))}로 사기`,'go');b.onclick=()=>{const N=need(i);if(!N.length||points().left<costOf(i))return;cfg.own={...cfg.own,...Object.fromEntries(N.map(q=>[q[0],q[3]]))};shopWear(i,true);shopPick=null;shopShow()};out.push(b)}}
 $('shopa').replaceChildren(...out);
-for(const t of $('shopg').querySelectorAll('.sht')){const q=t.it,w=shopHas(q)&&shopWorn(q),m=t.querySelector('small');t.setAttribute('aria-pressed',w||!!i&&i[1]===q[1]&&i[2]===q[2]);m.textContent=w?({k:'지금 모습',pet:MYRIDE[q[2]]?'타는 중':'함께 있음'}[q[1]]||'입는 중'):q[0]==='g+'?'선물':q[0]==='g-'?'완독하면 받아요':shopHas(q)?q[1]==='set'?'다 모았어요':q[0]?'산 것':'무료':ptText(costOf(q));m.className=w?'on':''}
+for(const t of $('shopg').querySelectorAll('.sht')){const q=t.it,w=shopHas(q)&&shopWorn(q),m=t.querySelector('small');t.setAttribute('aria-pressed',w||!!i&&i[1]===q[1]&&i[2]===q[2]);m.textContent=w?({k:'지금 모습',pet:MYRIDE[q[2]]?'타는 중':'함께 있음'}[q[1]]||'입는 중'):q[0]==='g+'?'선물':q[0]==='g-'?'완독하면 받아요':isPrem(q)?premHas(q[0])?PREMTRY&&!hasItem(q[0])?'판매 전 무료':'산 것':premPrice(q[0]):shopHas(q)?q[1]==='set'?'다 모았어요':q[0]?'산 것':'무료':ptText(costOf(q));m.className=w?'on':''}
 for(const c of $('shopc').querySelectorAll('button'))c.setAttribute('aria-pressed',mine0().c===c.dataset.c);
 if(R){const t=canv(400),v=$('shopv'),q=v.getContext('2d');const X=i&&shopFit(i)?shopLook(i):mine0();drawFigure(t,{...X,rot:i&&i[1]==='xb'?3.6:.35},'Idle',.2);q.clearRect(0,0,300,300);const z=MYPET[X.a]?[104,72,296]:MYRIDE[X.a]?MYRIDE[X.a][2]?[44,70,318]:[55,65,290]:[64,92,272];q.drawImage(t,z[0],z[1],z[2],z[2],0,0,300,300)}}
 function setPic(v,i){const t=canv(400),m=mine0(),x=setLook({k:MAN(m.k)?m.k:'b',c:m.c,h:m.h,n:''},i),z=MYPET[x.a]?[88,50,312]:MYRIDE[x.a][2]?[38,64,325]:[45,45,310];drawFigure(t,x,'Idle',.2);v.getContext('2d').drawImage(t,z[0],z[1],z[2],z[2],0,0,v.width,v.height)}
 function shopFill(){$('shopg').classList.toggle('two2',shopTab==='세트');const run=++shopRun,todo=[];$('shopt').replaceChildren(...Object.keys(SHOPT).map(t=>{const b=el('button',t);b.setAttribute('aria-pressed',t===shopTab);b.onclick=()=>{shopTab=t;shopPick=null;shopFill()};return b}));
 $('shopc').hidden=!['옷','모습'].includes(shopTab);const nm=el('input','');nm.value=mine0().n;nm.maxLength=20;nm.placeholder='이름';nm.setAttribute('aria-label','내 이름');nm.onchange=()=>{cfg.me=cleanOne({...mine0(),n:nm.value});keep();shopShow()};$('shopc').replaceChildren(...shopTab==='모습'?[nm]:DYE.map((c,j)=>{const b=el('button','');b.style.background=c;b.dataset.c=c;b.setAttribute('aria-label',`옷 색 ${j+1}`);b.onclick=()=>{cfg.me=cleanOne({...mine0(),c});keep();shopShow()};return b}));
-const L=shopList(shopTab),G=L.filter(i=>/^g[+-]$/.test(i[0])),H=(a,b)=>{const h=el('h3',a);if(b)h.append(el('small',b));return h};
-$('shopg').replaceChildren(...L.flatMap(i=>{const t=el('button','',i[0]==='g-'?'sht no':'sht'),v=canv(i[1]==='set'?320:200);t.it=i;t.append(v,el('b',i[1]==='k'?KINDS[i[2]]:i[2]),el('small',' '));t.onclick=()=>shopTap(i);todo.push(()=>i[1]==='set'?setPic(v,i):i[1]==='k'?drawFigure(v,{k:i[2],p:'없음',c:DYE[2]}):i[1]==='pet'?drawFigure(v,{k:'b',p:'없음',a:i[2],solo:1}):wearPic(v,[i[1],i[2]]));return G.length&&i===L[0]?[H('포인트 상점'),t]:i===G[0]?[H('완독 선물',`${G.filter(i=>i[0]==='g+').length} / ${G.length}`),t]:[t]}));
+const L=shopList(shopTab),S1=L[0]&&L[0][1]==='set'&&isPrem(L[0])?L.find(i=>!isPrem(i)):null,G=L.filter(i=>/^g[+-]$/.test(i[0])),H=(a,b)=>{const h=el('h3',a);if(b)h.append(el('small',b));return h};
+$('shopg').replaceChildren(...L.flatMap(i=>{const t=el('button','',i[0]==='g-'?'sht no':'sht'),v=canv(i[1]==='set'?320:200);t.it=i;t.append(v,el('b',i[1]==='k'?KINDS[i[2]]:i[2]),el('small',' '));t.onclick=()=>shopTap(i);todo.push(()=>i[1]==='set'?setPic(v,i):i[1]==='k'?drawFigure(v,{k:i[2],p:'없음',c:DYE[2]}):i[1]==='pet'?drawFigure(v,{k:'b',p:'없음',a:i[2],solo:1}):wearPic(v,[i[1],i[2]]));return S1&&i===L[0]?[H('프리미엄 세트'),t]:S1&&i===S1?[H('포인트 세트'),t]:G.length&&i===L[0]?[H('포인트 상점'),t]:i===G[0]?[H('완독 선물',`${G.filter(i=>i[0]==='g+').length} / ${G.length}`),t]:[t]}));
 shopShow();const go=()=>{if(!$('shopd').open||run!==shopRun)return;const f=todo.shift();if(f){f();setTimeout(go,16)}};if(R)go()}
 // 쪽수를 몰라 포인트를 못 받은 책: 여기서 바로 적습니다
 function shopPages(){const L=doneBs().filter(b=>!ptPages(b)),d=$('shopp');d.hidden=!L.length;d.querySelector('summary').textContent=`쪽수를 적으면 포인트를 받는 책 ${L.length}권`;
@@ -3089,6 +3095,8 @@ if(!APP&&(cfg.t1||[]).length){const b=el('button','하나씩 산 마을 다시 �
 {const f=plusOpen;plusOpen=function(){f();$('pl1').hidden=!!cfg.pack;$('plone').textContent=oneP(PACKT[0]);const n=PACKT.filter(k=>(cfg.got||[]).includes(k)).length;$('plhs').textContent=n?`이미 가진 마을 ${n}개도 들어 있는 값이에요`:'마을 분위기를 자주 바꾸는 분께'};openPack=plusOpen;$('plusgo').onclick=plusOpen}
 $('pl1').onclick=()=>{$('plusd').close();openThemes()};
 {const f=applyOwned;applyOwned=function(ids){const add=Object.keys(TID).filter(k=>ids.includes('theme_'+TID[k])&&!(cfg.got||[]).includes(k));if(add.length){cfg.got=[...(cfg.got||[]),...add];if(tryT&&add.includes(cfg.theme))tryT=null;keep();tryBar()}return f(ids)||add.length>0}}
+{const f=applyOwned;applyOwned=function(ids){const a=premGive(ids);return f(ids)||a}}
+addEventListener('bookapp-prices',()=>{if($('shopd').open&&shopTab==='세트')shopFill()});
 {const f=triTick;triTick=function(){f();tryBar()};setInterval(tryBar,30000)}
 addEventListener('bookapp-prices',()=>tryBar());tryBar();
 // 날씨 설정
