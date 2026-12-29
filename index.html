@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='3147945040';if(!V)return;
+(()=>{const V='3414793996';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -268,6 +268,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="alley.js?v=4077928837"></script>
 <script src="halls.js?v=758829769"></script>
 <script src="civic.js?v=2766876047"></script>
+<script src="sea.js?v=3379543980"></script>
 <script src="stories.js?v=1183120897"></script>
 <script src="comics.js?v=759730438"></script>
 <script src="wall.js?v=1571054340"></script>
@@ -733,7 +734,7 @@ if(up>0){const dy=FT[F]-FT[n],h=dy/up;if(fit.b){const [bw,bd,bz=0]=fit.b,B=bd?{x
 if(bd)box(bw,dy,bd,c.wc,0,.05,bz,fit.t);else cyl(B.q,B.q,dy,c.wc,0,.05,bz,22,fit.t);for(let i=0;i<up;i++)storey(c,B,.05+i*h,h,fit,(x,z)=>!i&&z>bz&&Math.abs(x)<.25);c.entry(bz+(bd?bd/2:B.q)-(bd?0:.02));if(bd)box(bw+.1,.05,bd+.1,c.tr,0,.03+dy,bz);else cyl(B.q+.06,B.q+.06,.05,c.tr,0,.03+dy,bz,22)}
 else{const L=splice(g,fit.y,dy,fit.k);if(fit.f)fit.f(c,fit.y,dy,up);if(!fit.f||fit.w)for(let i=0;i<up;i++)for(const q of L)storey(c,q,fit.y+i*h,h,fit,(x,z)=>L.some(o=>o!==q&&inWall(o,x,z)))}}
 else if(up<0&&fit.r)splice(g,fit.r[0],up*fit.r[1],fit.k);
-else{out.add(g);if(up<0)out.scale.setScalar(1+up*.13)}
+else{out.add(g);if(up<0&&n<10)out.scale.setScalar(1+up*.13)}
 if(small)out.scale.setScalar(Math.min(.68,out.scale.x*.72))}
 const TALL0=fit=>fit.n>1&&fit.n<10&&(fit.r||fit.s);
 // 50쪽이 안 되는 책의 오두막
@@ -767,7 +768,8 @@ else if(HX[type]){const lw=LOWB;LOWB=(type>28||typeof type==='string')&&(view===
 });
 // 집 앞 작은 물건도 책마다 다릅니다
 if(env.night)disc(.72,0,.056,.72,0xffa040,.13);const e=(h>>>23)%8,bush=()=>{for(const s of[-1,1])ball(.11,0x5fa85a,s*.7,.12,.6)};
-if(e===1)for(const s of[-1,1])for(let i=0;i<2;i++)flower(s*(.52+i*.2),.03,.68,ROOFS[(h+i*3)%8],i);
+if(SEA[type]);
+else if(e===1)for(const s of[-1,1])for(let i=0;i<2;i++)flower(s*(.52+i*.2),.03,.68,ROOFS[(h+i*3)%8],i);
 else if(e===2){for(const s of[-1,1])for(let i=0;i<3;i++)box(.05,.2,.025,0xffffff,s*(.38+i*.17),.05,.76);for(const s of[-1,1])box(.46,.03,.02,0xffffff,s*.55,.14,.755)}
 else if(e===3){cyl(.02,.025,.34,0x7a5233,.62,.05,.68,6);box(.14,.13,.2,dc,.62,.38,.68);ball(.1,0x5fa85a,-.68,.12,.62)}
 else if(e===4){for(const s of[-1,1]){cyl(.1,.08,.16,0xc86f4a,s*.62,.05,.66,12);ball(.12,s>0?0x4f9a4a:0x7ab85a,s*.62,.31,.66)}}
@@ -1647,8 +1649,10 @@ addT('빵',{n:'빵 마을',d:'갓 구운 빵 집과 밀밭 길',sky:'#ffe6bf',gr
 addT('고양이',{n:'고양이 마을',d:'고양이 집과 털실, 캣타워',sky:'#fde3cf',ground:0x9ecb86,road:0xf0d2b4,lane:0xe6c4a2,types:[71,72,74,75,76,73],roofs:pal(0xf09a3e,0xf4b266,0xe8873a,0xf0a0a8,0x8fbfc8,0xe39a45),walls:pal(0xfff6ea,0xfde8d4,0xf4ead8,0xe8f2ee),tree:catTree,small:catBit,lamp(x,z){cyl(.022,.03,.78,0x5a4a52,x,0,z,6);const b=ball(.12,0xffe3a0,x,.9,z);b.material.emissive.setHex(env.night?0xb08030:0x2a1c06);for(const s of[-1,1])cyl(0,.05,.1,0x5a4a52,x+s*.065,.97,z,4).rotation.z=-s*.3},fly:['catair','paper'],sun:0xfff0dc,cats:7});
 addT('놀이동산',{n:'놀이동산 마을',d:'관람차와 회전목마, 서커스',sky:'#a9defa',ground:0x8fd08a,road:0xf5d9b0,lane:0xf0c9c0,types:[83,84,86,85,90,88,89],roofs:pal(0xe8506a,0x4fa8e0,0xa87ae0,0xf08a3a,0x3fb8a0,0xf0609a),walls:pal(0xfffaf0,0xffeef2,0xeef7ff,0xfff6d6),tree:parkTree,small:parkBit,lamp(x,z){for(let i=0;i<6;i++)cyl(.035,.035,.13,i%2?0xffffff:0xe8506a,x,i*.13,z,8);const b=ball(.12,0xfff0b0,x,.9,z);b.material.emissive.setHex(env.night?0xb09030:0x2a2408)},drop:{c:0xffc0d8,n:150,s:.12,v:.55,k:'꽃잎'},fly:['balloonF','airship','plane'],sun:0xffffff});
 addT('꽃',{n:'꽃 마을',d:'꽃잎 지붕과 커다란 꽃 숲',sky:'#d3ecfb',ground:0x8fcc72,road:0xf3e0c4,lane:0xead2b8,types:[77,78,79,80,82,81],roofs:pal(0xf0708f,0xb98af0,0xf5a040,0xe8505a,0x7aa8f5,0xf59ac0),walls:pal(0xfffaf2,0xfff0f2,0xf3f7e6,0xfff6d8),tree:giantFlower,small:(x,z,h)=>{for(let i=0;i<4;i++)flower(x+Math.sin(i*1.7+h)*.24,0,z+Math.cos(i*1.7+h)*.2,[0xf48fb1,0xf5c542,0xffffff,0xb58ae0,0xf0705a][(h+i)%5],i%2)},lamp(x,z){const s=0x5f9f48;for(let i=0;i<20;i++)ball(.027,s,x+Math.sin(i*.15)*.09-.02,.02+i*.044,z);const b=ball(.13,0xfff0c0,x+.1,.84,z);b.scale.y=.9;b.material.emissive.setHex(env.night?0xb08a40:0x2a2008);cyl(.05,.16,.12,0xf59ac0,x+.1,.88,z,10)},drop:{c:0xf9b8d0,n:300,s:.14,v:.6,k:'꽃잎'},fly:['birdr','bflyA','paper'],sun:0xfff6e0});
+// 바닷속 마을의 집은 sea.js에 있습니다
+Object.assign(HX,SEA);Object.assign(FIT,SEAFIT);
 // 전부터 있던 특별 마을에도 새 집을 섞습니다. 새 집이 앞에 오게 해 미리 보기에서도 보입니다
-for(const [k,a] of Object.entries({바다:[29,30,31,20,20,8,17],성탄:[32,33,34,22,16],달:[35,36,37,23,8,23],과자:[38,39,40,22,21,14],핼러윈:[41,42,43,25,25],사막:[46,45,44,24,24,8],왕국:[48,47,49,13,2,47],얼음:[50,51,52,19,19],네온:[53,54,55,26,26,7],구름:[56,57,58,27,27,17],정글:[59,60,61,12,18,21],장난감:[63,62,64,28,28,16]}))THEMES[k].types=a;
+for(const [k,a] of Object.entries({바다:['찻주전자','복어','해파리','소라게','고래',30,'유리병','잠수헬멧','산호탑','바다거북',29,'아귀',31],성탄:[32,33,34,22,16],달:[35,36,37,23,8,23],과자:[38,39,40,22,21,14],핼러윈:[41,42,43,25,25],사막:[46,45,44,24,24,8],왕국:[48,47,49,13,2,47],얼음:[50,51,52,19,19],네온:[53,54,55,26,26,7],구름:[56,57,58,27,27,17],정글:[59,60,61,12,18,21],장난감:[63,62,64,28,28,16]}))THEMES[k].types=a;
 const th=()=>THEMES[cfg.theme]||null;
 // 테마에서만 하늘을 다니는 것
 const fishy=(a,b)=>()=>{const q=ball(.2,a,0,.3,0);q.scale.set(.5,.8,1.35);const t=box(.03,.3,.2,b,0,.16,-.34);for(const s of[-1,1]){ball(.03,0x26262b,s*.085,.35,.16);const f=box(.14,.02,.1,b,s*.12,.26,0);f.rotation.z=-s*.5}box(.02,.12,.18,b,0,.42,-.03)},bat=()=>{ball(.11,0x3a2f4a,0,.3,0);for(const s of[-1,1]){const w=box(.38,.02,.2,0x4a3a5f,s*.25,.32,-.02);w.rotation.z=s*.3;cyl(0,.035,.09,0x3a2f4a,s*.05,.38,.02,4);ball(.018,0xffd84d,s*.04,.32,.1)}};
@@ -2550,7 +2554,6 @@ $('whog').replaceChildren(...[['b','남자'],['g','여자']].map(([k,n])=>{const
 $('whox').onclick=()=>$('whod').close();$('whod').addEventListener('close',keep);
 // 큰 모델은 화면이 뜬 뒤에 불러옵니다
 function modelsReady(){redraw();setTimeout(()=>window.bootEnd&&bootEnd(),120);if($('guide').open)guide(guideAt);if(!$('colbox').hidden)colView();setTimeout(whoAsk,900)}
-if(cfg.lk!==1){if(cfg.theme&&!canT(cfg.theme))cfg.got=[cfg.theme];cfg.lk=1;keep()}
 keepWorn();
 if(cfg.jobs!==1){for(const b of books)b.g0=1;cfg.jobs=1;store();keep()}
 list();draw();stats();tab('마을');requestAnimationFrame(tick);
@@ -2561,6 +2564,7 @@ try{shot(c,()=>{const g=groundColor();cyl(2.3,2.4,.12,g,0,-.12,0,30);mk(0,0,-.75
 const o=canv(300),q=o.getContext('2d'),g=q.createLinearGradient(0,0,0,300);const s=T?num(T.sky):num(BASE.sky);g.addColorStop(0,hex(s));g.addColorStop(1,hex(blend(s,0xffffff,T&&T.dark?.12:.5)));q.fillStyle=g;q.fillRect(0,0,300,300);q.drawImage(c,-22,-6,344,344);TPICS[k]=o;v.getContext('2d').drawImage(o,0,0,v.width,v.height)}
 // 무료 테마와 꾸러미 테마. 결제는 스토어용 앱에서 붙이고, 지금은 시험용으로 엽니다
 const FREET=['한옥','벚꽃','단풍'],PACKT=[...new Set(['빵','고양이','놀이동산','꽃',...Object.keys(THEMES)])].filter(k=>!FREET.includes(k)),canT=k=>!k||FREET.includes(k)||!!cfg.pack||triOn()||(cfg.got||[]).includes(k),LOCK='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+if(cfg.lk!==1){if(cfg.theme&&!canT(cfg.theme))cfg.got=[cfg.theme];cfg.lk=1;keep()}
 function tryBar(){const q=$('trybar');q.hidden=!tryT;if(!tryT)return;const n=el('nav',''),a=el('button','꾸러미 보기','go'),b=el('button','그만 보기');a.onclick=openPack;b.onclick=endTry;n.append(a,b);q.replaceChildren(el('b',`${THEMES[cfg.theme].n} 미리 보는 중`),n)}
 function endTry(){if(!tryT)return;const w=tryT.was;tryT=null;cfg.theme=w;tryBar();reEnv()}
 function setTheme1(k){$('themes').close();if(canT(k)){tryT=null;cfg.theme=k;keep()}else{tryT={was:tryT?tryT.was:cfg.theme||''};cfg.theme=k}tryBar();reEnv();$('stage').scrollIntoView({block:'nearest'})}
