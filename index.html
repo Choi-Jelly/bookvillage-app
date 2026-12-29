@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='3414793996';if(!V)return;
+(()=>{const V='2304454034';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -49,7 +49,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--sub);border-radius:8px;padding:8px 12px}
 button[aria-pressed=true],.go{background:var(--accent);color:var(--card);border-color:var(--accent)}
 canvas{width:100%;height:clamp(320px,52vh,480px);display:block;cursor:grab}#c{touch-action:none}
-#stage{position:relative;overflow:hidden;border-radius:12px}#stick{position:absolute;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.75);pointer-events:none}#stick i{position:absolute;left:24px;top:24px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.9)}
+#stage{position:relative;overflow:hidden;border-radius:12px}
 .book{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:start}.book .cover{font-size:.75rem}#olist{padding:0;margin:8px 0}#olist li{list-style:none;display:flex;align-items:center;gap:6px;margin-bottom:6px}#olist span{flex:1}#olist button{min-width:44px;min-height:44px}.pickers{display:flex;gap:12px}.pickers label{flex:1;font-size:.9rem}.pickers select{margin:4px 0 0}
 #genres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 10px}
 .gt{padding:0;border:0;border-radius:16px;background:var(--card);min-width:0;text-align:center;box-shadow:0 1px 5px rgba(20,50,40,.14);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;-webkit-tap-highlight-color:transparent}.gt[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 3px var(--accent)}
@@ -127,7 +127,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <div id="chk" role="status" hidden><b>스스로 점검하는 중이에요</b><span id="chkn"></span><button id="chkx">그만하기</button></div>
 <p id="visit" hidden><span id="vname"></span> <button id="leave">내 마을로 돌아가기</button></p>
 <section data-t="마을">
-<div id="stage"><canvas id="c" aria-label="3D 마을"></canvas><div id="stick" hidden><i></i></div><button id="wallgo" hidden>기록 벽 보기</button><button id="wxchip"></button><button id="glre" hidden>마을 그림이 꺼졌어요. 눌러서 다시 불러오기</button><div id="zoomb"><button id="in" aria-label="확대">＋</button><button id="out" aria-label="축소">－</button><button id="turn" aria-label="돌리기">⟳</button><button id="home" aria-label="처음 위치">⌂</button><button id="snapb" aria-label="마을 전체 사진 찍기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 8h3.500L9 5.500h6L16.500 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 16.700a3.600 3.600 0 1 0 0-7.200 3.600 3.600 0 0 0 0 7.200z"/></svg></button><button id="sndb"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+<div id="stage"><canvas id="c" aria-label="3D 마을"></canvas><button id="wallgo" hidden>기록 벽 보기</button><button id="wxchip"></button><button id="glre" hidden>마을 그림이 꺼졌어요. 눌러서 다시 불러오기</button><div id="zoomb"><button id="in" aria-label="확대">＋</button><button id="out" aria-label="축소">－</button><button id="turn" aria-label="돌리기">⟳</button><button id="home" aria-label="처음 위치">⌂</button><button id="snapb" aria-label="마을 전체 사진 찍기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 8h3.500L9 5.500h6L16.500 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 16.700a3.600 3.600 0 1 0 0-7.200 3.600 3.600 0 0 0 0 7.200z"/></svg></button><button id="sndb"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
 <div id="trybar" class="hit" hidden></div>
 <nav id="play"><button id="stopb" class="go" hidden>산책 그만하기</button><button id="outb" class="go" hidden>밖으로 나가기</button></nav>
 <div id="card" class="hit" aria-live="polite" hidden></div>
@@ -1886,13 +1886,13 @@ if(fingers.size>1){const [a,b]=[...fingers.values()],d=Math.hypot(a.clientX-b.cl
 if(mode==='deco'&&edMove(e))return;
 const dx=e.clientX-down.px,dy=e.clientY-down.py;down.px=e.clientX;down.py=e.clientY;
 if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)down.moved=true;if(!down.moved)return;
-if(mode==='walk'&&!room){const jx=(e.clientX-down.x)/46,jy=(e.clientY-down.y)/46,l=Math.max(1,Math.hypot(jx,jy));joy=[jx/l,jy/l];stick(down.x,down.y,joy);return}
+if(mode==='walk'&&!room){const jx=(e.clientX-down.x)/46,jy=(e.clientY-down.y)/46,l=Math.max(1,Math.hypot(jx,jy));joy=[jx/l,jy/l];return}
 const k=.0022*reach*zoom,c=Math.cos(angle),n=Math.sin(angle);pan[0]-=(dx*c+dy*n*1.5)*k;pan[1]-=(-dx*n+dy*c*1.5)*k;
 if(room){const X=room.lib?4.6:Math.max(.6,2.5-1.6*zoom),b=room.lib?5:Math.max(.4,2-1.4*zoom),a=room.lib?-1.5:-b;pan=[Math.max(-X,Math.min(X,pan[0])),Math.max(a,Math.min(b,pan[1]))];render();return}
 const lim=span/2+20;pan=pan.map(v=>view==='all'?v:Math.max(-lim,Math.min(lim,v)));render()};
 $('stage').addEventListener('click',feTap);
-$('c').onpointercancel=e=>{if(mode==='deco')edCancel();joy=null;stick();fingers.delete(e.pointerId);if(!fingers.size)down=null};
-$('c').onpointerup=e=>{joy=null;stick();fingers.delete(e.pointerId);const d=down;if(fingers.size){const [f]=fingers.values();if(d){d.px=f.clientX;d.py=f.clientY}return}down=null;if(!d||!R)return;if(mode==='deco'&&edUp(e))return;
+$('c').onpointercancel=e=>{if(mode==='deco')edCancel();joy=null;fingers.delete(e.pointerId);if(!fingers.size)down=null};
+$('c').onpointerup=e=>{joy=null;fingers.delete(e.pointerId);const d=down;if(fingers.size){const [f]=fingers.values();if(d){d.px=f.clientX;d.py=f.clientY}return}down=null;if(!d||!R)return;if(mode==='deco'&&edUp(e))return;
 if(d.moved){if(mode==='walk'||room){if(!room)wilds();render();return}if(Math.hypot(pan[0]-wildAt[0],pan[1]-wildAt[1])>reach*.35)wilds(),render();return}
 const r=$('c').getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
 const ray=new THREE.Raycaster(),h=new THREE.Vector3();ray.setFromCamera(new THREE.Vector2(mx/r.width*2-1,1-my/r.height*2),cam);const hh=houseHit(ray.ray);
@@ -1976,7 +1976,6 @@ function meet(a){sel=a;render();greet(a);const x=a.x;if(a.me1){const b=a.bk;card
 
 // ---------- 인물 고르기와 나누기 ----------
 let castBook=null;
-function stick(x,y,j){const s=$('stick');s.hidden=!j;if(!j)return;const r=$('c').getBoundingClientRect();s.style.left=x-r.left+'px';s.style.top=y-r.top+'px';s.firstElementChild.style.transform=`translate(${j[0]*30}px,${j[1]*30}px)`}
 const own=b=>Array.isArray(b.cast)?b.cast:(nwOf(b)&&(b.who=whoOf(b)),b.cast=allCast({...b,status:'완독'}).map((x,i)=>cleanOne({...x,c:dye(b,i,x)})));
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=(t,tag)=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/\s/g,'').match(new RegExp(tag+'\\.([A-Za-z0-9+/=]+)'))[1]))));
 function drawFigure(v,x,act='Idle',at=0){if(!R)return;CLOSE=true;x={...x,c:x.c||NATURAL[x.k]||DYE[0]};const s=new THREE.Scene(),g=person({...x,z:1},x.c),w=150,cm=new THREE.PerspectiveCamera(30,1,.1,50);
