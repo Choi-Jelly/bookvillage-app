@@ -35,7 +35,7 @@ filmEnv=night?{p:'밤',w:P.months?'눈':'맑음',s:P.months?'겨울':seasonNow()
 try{draw()}finally{houses=H;build=B;inside=I}
 const at=new Map(P.ev.map(e=>[e.b,e])),plots={};
 for(const s of sets){const lw=LOWB,cs=s.q.scale.x,home=[s.q.position.x,s.q.position.z],p={g:s.g,q:s.q,home,houses:new Map(),stages:[],t:Infinity,n0:0};plots[s.g]=p;
-LOWB=s.low;s.bs.forEach((b,i)=>{if(P.late.has(b))return;const o=bake(()=>bookHouse(b)),[x,z]=lotAt(s.g,s.lay[i]);o.position.set(x,0,z);s.q.add(o);p.houses.set(b,o)});LOWB=lw;
+LOWB=s.low;s.bs.forEach((b,i)=>{if(P.late.has(b))return;const o=bake(()=>bookHouse(b)),[x,z]=lotAt(s.g,s.lay[i]);o.position.set(x,0,z);o.rotation.y=lotTurn(s.g,s.lay[i]);s.q.add(o);p.houses.set(b,o)});LOWB=lw;
 // 가운데 장르 건물은 그때까지 완독한 권수에 맞는 모습으로 바뀝니다
 const mine=books.filter(b=>b.genre===s.g&&!isW(b)&&(b.status||'완독')==='완독'&&!P.late.has(b)),base=mine.filter(b=>!at.has(b)).length,evs=P.ev.filter(e=>mine.includes(e.b));p.n0=base;p.all=s.bs.filter(b=>!P.late.has(b)).length;p.fresh=!s.bs.some(b=>P.old.has(b))&&!base;
 let last=-1;for(let n=base;n<=base+evs.length;n++){const l=level(n);if(l===last)continue;last=l;if(l){const o=bake(()=>build(s.g,l));s.q.add(o);p.stages.push({o,t:n===base?-9:evs[n-base-1].t})}}
@@ -65,7 +65,7 @@ for(const p of Object.values(Z.plots)){if(p.t===Infinity)continue;pop(p.q,CS,p.t
 p.stages.forEach((s,i)=>{const nx=p.stages[i+1],on=t>=s.t&&(!nx||t<nx.t);s.o.visible=on;if(on)pop(s.o,1,s.t<0?2:(t-s.t)/.8)});
 if(p.sign){let m=p.all;for(const e of P.ev)if(e.b.genre===p.g&&e.t>t)m--;m=Math.max(m,n);p.sign.visible=p.t<=t;p.sign.rotation.y=C.a;p.sign.scale.setScalar(Math.max(1,C.d/46));p.sign.position.y=3.6+Math.max(0,C.d/46-1)*.6;if(p.num!==m){p.num=m;p.sign.children.slice().forEach(c=>{p.sign.remove(c);c.geometry.dispose();c.material.map.dispose();c.material.dispose()});p.sign.add(textPlane([p.g,`${m}권`],3.4,1.15,{bg:hex(blend(G[p.g],0,.25)),ink:'#ffffff'}))}}}
 if(Z.puffs){const m=filmM(),near=P.ev.filter(e=>t>=e.t&&t<e.t+.8).slice(-12);let i=0;for(const e of near){const k=(t-e.t)/.8;for(let j=0;j<7;j++){const a=j*.8976+e.t,r=(.35+k*.75),s=.17*(1-k)*(.7+(j%3)*.25);m.makeScale(s,s,s);m.setPosition(e.at[0]+Math.sin(a)*r,.1+k*.22,e.at[1]+Math.cos(a)*r);Z.puffs.setMatrixAt(i++,m)}}for(;i<84;i++){m.makeScale(0,0,0);Z.puffs.setMatrixAt(i,m)}Z.puffs.instanceMatrix.needsUpdate=true}
-step(dt);for(const a of actors)a.g.visible=t>=a.film;if(hero)petStep(hero.pet,hero.g.position.x,hero.g.position.z,hero.g.rotation.y,hero.sit,dt,hero.g);rollCars(dt);flyOn(dt);
+liveTick(dt);liveNow();step(dt);for(const a of actors)a.g.visible=t>=a.film;if(hero)petStep(hero.pet,hero.g.position.x,hero.g.position.z,hero.g.rotation.y,hero.sit,dt,hero.g);rollCars(dt);flyOn(dt);
 if(drops){const d=drops,s=C.d/30;d.t+=dt;if(Z.night)d.m.material.opacity=.6;d.m.scale.setScalar(s);d.m.rotation.y=C.a;d.m.position.set(C.x+Math.sin(d.t*.7)*.6*s,-(((d.t*d.v)%d.H+d.H)%d.H)*s,C.z)}
 // 해가 지면서 밤으로 넘어갑니다
 const dusk=Z.night?0:filmEase((t-P.t1+2.4)/2);Z.dusk=dusk;const sky=filmCol(Z.sky,0xf6bfa6,dusk*.8);sun.color.copy(filmCol(Z.sun,0xffbf90,dusk));sun.intensity=Z.night?.34:Z.si;hemi.color.copy(Z.night?new THREE.Color(0xa9b4dc):filmCol(Z.hemi,0xffdfd0,dusk));hemi.intensity=Z.night?.5:Z.hi;
