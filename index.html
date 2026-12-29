@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='1998956923';if(!V)return;
+(()=>{const V='3394576767';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -263,7 +263,8 @@ button,input,select{border-color:color-mix(in srgb,var(--sub) 38%,transparent);b
 <script src="alive.js?v=2604775254"></script>
 <script src="homes.js?v=4006106716"></script>
 <script src="alley.js?v=890831776"></script>
-<script src="halls.js?v=1147808159"></script>
+<script src="halls.js?v=758829769"></script>
+<script src="civic.js?v=1819979967"></script>
 <script src="stories.js?v=1183120897"></script>
 <script src="comics.js?v=759730438"></script>
 <script src="wall.js?v=1571054340"></script>
@@ -1134,9 +1135,9 @@ const fieldFence=(w,d)=>{for(const z of[-d/2,d/2]){for(let i=0;i<=Math.round(w/.
 const FARM=(n,k,h,a=5,b=4)=>({n,big:1.5,job:['farm',.95,1.25,3.5],f(){soil(2.3,1.7,b);rows(k,2.05,1.7,h,a,b)}});
 const LIFEDECO={wheat:FARM('밀밭','wheat',.5,6,5),carrots:FARM('당근밭','carrot',.42),cornf:FARM('옥수수밭','corn',.95,5,4),pumpk:FARM('호박밭','pumpkin',.3,4,3),melonf:FARM('수박밭','melon',.3,4,3),
 pier:{n:'낚시터',big:1.8,job:['fish',0,.42,0,.17],f(){water(1.75,.85);for(let i=0;i<6;i++)box(.62,.05,.2,snowy(0xa8743f),0,.13,-.75+i*.23,'brick');for(const x of[-.26,.26])for(const z of[-.7,0,.5])cyl(.035,.035,.2,0x7a5233,x,0,z,6);thing('bucket',-.2,.18,.1,.17);thing('lily',1.05,.02,.5,.06);thing('lily',-1.1,.02,.65,.05,2);for(const [x,z] of[[.9,.95],[-.7,1.05]]){const f=thing('fish',x,.02,z,.09,x*3);if(f)f.rotation.z=.5}}},
-hotelb:{n:'호텔',big:1.6,f(){thing('hotel',0,0,0,3.1)||box(1.3,2.6,1.3,0xe8dcc0,0,0,0);const s=box(1,.26,.06,0xb4472e,0,1.02,.78);box(.9,.18,.02,0xffe9b0,0,1.06,.815);box(.9,.03,.9,0xc0392b,0,.01,1.05);for(const x of[-.5,.5]){cyl(.1,.08,.14,0xb5654a,x,0,.95,10);ball(.13,0x4e9a45,x,.22,.95)}}},
-cafeb:{n:'카페',big:1.4,job:['cafe',.95,1.05,-.6],f(){thing('cafe',0,0,-.1,1.5)||box(1.3,1.2,1,0xf3d9b8,0,0,0);for(const x of[-.65,.65]){cyl(.02,.02,.62,0xf5f2e8,x,0,1,6);cyl(.02,.36,.14,x<0?0xe8574a:0x3f8a5a,x,.6,1,10);cyl(.15,.15,.02,0xfdfaf0,x,.3,1,14)}}},
-shopb:{n:'백화점',big:1.5,f(){thing('shop',0,0,0,2.3)||box(1.4,2,1.3,0xbfd3e6,0,0,0);for(let i=0;i<5;i++)ball(.07,[0xe85d6a,0xf5c542,0x4fa3d1][i%3],-.5+i*.25,2.45+(i%2)*.1,.4)}},
+hotelb:BLD('호텔','hotelb',1.6),
+cafeb:{n:'카페',big:1.4,job:['cafe',.95,1.05,-.6],f(){CIVIC.cafeb();for(const x of[-.65,.65]){cyl(.02,.02,.62,0xf5f2e8,x,0,1,6);cyl(.02,.36,.14,x<0?0xe8574a:0x3f8a5a,x,.6,1,10);cyl(.15,.15,.02,0xfdfaf0,x,.3,1,14)}}},
+shopb:BLD('백화점','shopb',1.5),
 ranch:{n:'목장',big:1.6,job:['소',0,0,0],f(){fieldFence(2.5,2);box(.5,.22,.32,0xe0b95a,-.85,0,-.65);const w=world,q=new THREE.Group();q.position.set(.85,0,-.6);w.add(q);world=q;box(.6,.42,.5,0xb8432f,0,0,0,'brick');gable(.62,.24,.52,0xf5f0e6,0,.42,0);world=w;thing('bucket',.4,0,.7,.18)}},
 tents:{n:'캠핑장',big:1.4,job:['camp',.5,.75,2.6],f(){thing('tent',-.35,0,-.25,.85,.5)||cyl(0,.6,.8,0xe8874a,-.3,0,-.2,4);thing('camp',.45,0,.35,.1);mesh(new THREE.CylinderGeometry(0,.09,.24,8),0xf6922c,.45,.18,.35,null,{emissive:0xc04a10});if(env.night)disc(1.1,.45,.03,.35,0xff8a30,.2);thing('logs',1,0,-.35,.26,.4)}},
 mill:{n:'풍차',big:1.2,f(){cyl(.32,.52,1.5,snowy(0xf5efe2),0,0,0,12);cyl(0,.42,.42,0xb4472e,0,1.5,0,12);box(.24,.4,.05,0x7a4a2e,0,0,.5);for(let i=0;i<4;i++){const a=i*1.571+.4,b=box(.17,.85,.02,0xfdfaf0,Math.sin(a)*.48,1.4-.425+Math.cos(a)*.48,.52);b.rotation.z=-a;const c=box(.03,.95,.03,0x7a5233,Math.sin(a)*.46,1.4-.475+Math.cos(a)*.46,.5);c.rotation.z=-a}ball(.07,0x7a5233,0,1.4,.52)}},
@@ -1227,10 +1228,11 @@ function flyOn(dt){for(const f of flyers){f.a+=f.v*dt;const s=Math.sign(f.v);f.g
 const SGN={};
 const sign2=(t,x,y,z,w,c)=>{const k=t+c;if(!SGN[k]){const v=document.createElement('canvas');v.width=256;v.height=80;const q=v.getContext('2d');q.fillStyle=c;q.fillRect(0,0,256,80);q.fillStyle='#fff';q.textAlign='center';q.textBaseline='middle';q.font='bold 46px sans-serif';q.fillText(t,128,42,236);SGN[k]=new THREE.CanvasTexture(v)}box(w+.06,w*.3125+.06,.05,0xfdfaf0,x,y-.03,z-.03);mesh(new THREE.PlaneGeometry(w,w*.3125),0xffffff,x,y+w*.156,z,null,{map:SGN[k]})};
 const STALL=(n,food,h,c,t)=>({n,big:1.15,job:['shop',0,-.35,0],f(){box(1.3,.42,.5,0xfdf3e6,0,0,.1);box(1.34,.05,.56,c,0,.42,.1);box(1.3,.1,.02,c,0,.1,.36);for(const x of[-.62,.62])cyl(.025,.025,1.1,0xfdfaf0,x,0,-.1,6);for(let i=0;i<7;i++){const a=box(.2,.03,.72,i%2?0xffffff:c,-.6+i*.2,1.08,.05);a.rotation.x=.25}thing(food,0,1.24,-.05,h,.5);for(let i=0;i<3;i++)thing(food,-.36+i*.36,.47,.12,h*.3,i);sign2(t||n.split(' ')[0],0,.16,.375,.7,hex(blend(c,0,.12)))}});
-const BLD=(n,m,h,c)=>({n,big:1.5,f(){thing(m,0,0,-.05,h);box(1.5,.03,1.5,0xd9d3c4,0,0,0);const z=(TD(m)?.[2]||1)*h/(TD(m)?.[1]||1)/2;sign2(n,0,Math.min(1.05,h*.42),z+.06,.8,hex(c));box(.7,.02,.4,c,0,.02,z+.25);for(const s of[-1,1]){cyl(.1,.08,.14,0xb5654a,s*.55,0,z+.2,10);ball(.12,0x4e9a45,s*.55,.21,z+.2)}}});
+// 관공서와 큰 가게. 모양은 civic.js
+function BLD(n,k,big=1.5){return{n,big,f(){CIVIC[k]()}}}
 const LIFE2={turnf:FARM('순무밭','turnip',.42),leaff:FARM('상추밭','leafs',.36),
 icest:STALL('아이스크림 가게','icecream',.6,0xf48fa8,'아이스크림'),pizzast:STALL('피자 가게','pizza',.14,0xe8574a),burgst:STALL('햄버거 가게','burger',.42,0xe0a526),donutst:STALL('도넛 가게','donut',.2,0xc9588f),sushist:STALL('초밥 가게','sushi',.26,0x2f5f7a),cakest:STALL('케이크 가게','cake',.42,0x8a5cc0),panst:STALL('팬케이크 가게','pancakes',.3,0xc98a4a,'팬케이크'),lollyst:STALL('사탕 가게','lolly',.55,0x2f9d97),honeyst:STALL('꿀 가게','honey',.42,0xd9962a),breadst:STALL('빵집','croissant',.24,0x9a6a3f),
-hosp:BLD('병원','bldE',1.9,0xd6455a),postb:BLD('우체국','bldD',1.7,0xe0572f),bankb:BLD('은행','bldB',1.8,0x2f7d5a),schoolb:BLD('학교','bldI',1.9,0x3f7fc4),cinema:BLD('영화관','bldF',1.9,0x5a3f86),museum:BLD('박물관','bldK',1.9,0x8a5a34),apart:BLD('아파트','skyB',3,0x4f6f9a),tower:BLD('전망 빌딩','skyD',3.4,0x2f5f7a),
+hosp:BLD('병원','hosp'),postb:BLD('우체국','postb'),bankb:BLD('은행','bankb'),schoolb:BLD('학교','schoolb'),cinema:BLD('영화관','cinema'),museum:BLD('박물관','museum'),apart:BLD('아파트','apart'),tower:BLD('전망 빌딩','tower'),
 bambf:{n:'대나무숲',big:1.3,f(){blob(ringPts('소설',.95,24),snowy(0x8a7a4a),.006);for(let i=0;i<13;i++){const a=i*2.4,r=.23*Math.sqrt(i);thing('bamboo',Math.sin(a)*r,0,Math.cos(a)*r,1.5+(i%4)*.18,i)}}},
 cactg:{n:'선인장 정원',big:1.2,f(){blob(ringPts('소설',.95,24),snowy(0xe3c98a),.006);for(const [x,z,h] of[[0,0,1.1],[-.5,.3,.7],[.55,.2,.8],[.1,-.6,.6],[-.45,-.4,.85]])thing('cactust',x,0,z,h,x*5);for(const [x,z] of[[.3,.6],[-.75,-.05]])ball(.13,0xb9a88a,x,.06,z).scale.y=.6}},
 beach:{n:'야자수 해변',big:1.7,f(){water(1.5,.9);blob(ringPts('소설',.8,24).map(p=>[p[0]-.7,p[1]+.5]),0xf0dca4,.018);thing('palm',-1.1,.02,.3,1.5);cyl(.018,.018,.75,0xfdfaf0,-.35,0,.75,6);cyl(.02,.42,.16,0xe8574a,-.35,.7,.75,12);const t=box(.2,.03,.55,0x4fa3d1,-.45,.03,.75);t.rotation.y=.3;ball(.08,0xf5c542,0,.1,.55)}},
@@ -1378,7 +1380,7 @@ RIDE.push(['train','꼬마 기차','길'],['kart2','꼬마 경주차 2호','길'
 // 살림
 const HAY=(n,f,o)=>({n,big:1.3,...o,f});
 const LIFE3={hotst:STALL('핫도그 가게','hotdog',.18,0xd9622b,'핫도그'),sandst:STALL('샌드위치 가게','sandwich',.32,0x6f9a3a,'샌드위치'),strst:STALL('딸기 가게','strawb',.5,0xe8404e),grapest:STALL('포도 가게','grapes',.5,0x7a4fb0),chocst:STALL('초콜릿 가게','choco',.07,0x6a3f24,'초콜릿'),cookst:STALL('쿠키 가게','cookie',.34,0xc98a4a),tacost:STALL('타코 가게','taco',.3,0xf2a34b),popst:STALL('하드 가게','popsic',.6,0x4fc0e0),frapst:STALL('음료 가게','frappe',.55,0x8a5a3a),cheest:STALL('치즈 가게','cheese',.26,0xf0c23c),pinest:STALL('파인애플 가게','pineap',.6,0xe0a526,'파인애플'),cupst:STALL('컵케이크 가게','cupcake',.5,0xf48fb1,'컵케이크'),wafst:STALL('와플 가게','waffle',.08,0xb87333),
-fire:BLD('소방서','bldA',1.7,0xd6353f),polb:BLD('경찰서','bldG',1.9,0x2f5fa0),cityh:BLD('시청','bldL',2.2,0x8a5a34),radiob:BLD('방송국','skyC',3,0x7a4fb0),galler:BLD('미술관','bldM',2.6,0x2f7d6b),music:BLD('음악 학원','skyE',2.7,0xc9588f),
+fire:BLD('소방서','fire'),polb:BLD('경찰서','polb'),cityh:BLD('시청','cityh'),radiob:BLD('방송국','radiob'),galler:BLD('미술관','galler'),music:BLD('음악 학원','music'),
 soccer:HAY('축구장',()=>{box(2,.02,2.9,0x4fa35a,0,0,0);for(let i=0;i<4;i++)box(2,.004,.36,0x5fb56a,0,.02,-1.08+i*.72);const L=(w,d,x,z)=>box(w,.006,d,0xffffff,x,.024,z);L(1.85,.025,0,0);for(const s of[-1,1]){L(1.85,.025,0,s*1.36);L(.025,2.75,s*.92,0);for(const x of[-.35,.35])cyl(.018,.018,.42,0xffffff,x,.02,s*1.36,6);const t=box(.72,.02,.02,0xffffff,0,.43,s*1.36);box(.7,.38,.01,0xf5f5f5,0,.04,s*1.44,null,{transparent:true,opacity:.45})}const c=ring(.28,.012,0xffffff,0,.026,0);c.rotation.x=1.571;ball(.06,0xfafafa,.1,.08,.2)},{big:1.7}),
 obs:HAY('별 관측대',()=>{cyl(.62,.68,.6,0xe4e8ea,0,0,0,24,'stone');dome(.62,0x3f5fa0,0,.6,0);const t=cyl(.07,.1,.75,0x33404d,0,0,0,12);t.rotation.x=.8;t.position.set(0,1.05,.32);box(.24,.36,.05,0x7a4a2e,0,0,.66);for(let i=0;i<4;i++)win(Math.sin(i*1.57+.8)*.1+(i%2?.36:-.36),.22,.55,.13,.17)}),
 sand:HAY('모래성',()=>{blob(ringPts('소설',.95,24),0xf0dca4,.01);const c=0xe3c27a;box(.9,.35,.9,c,0,0,0);for(const x of[-.45,.45])for(const z of[-.45,.45]){cyl(.17,.19,.6,c,x,0,z,14);cyl(0,.19,.25,0xd6ad5e,x,.6,z,14)}cyl(.2,.22,.8,c,0,0,0,16);cyl(0,.23,.3,0xd6ad5e,0,.8,0,16);cyl(.01,.01,.2,0x7a5233,0,1.08,0,5);box(.14,.09,.01,0xe8574a,.07,1.18,0);thing('bucket',.8,0,.75,.2)}),
@@ -2748,7 +2750,7 @@ let sndT=0;setInterval(()=>{if(!AU||AU.C.state!=='running')return;const C=AU.C,o
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&AU)AU.C.suspend().catch(()=>{});else if(AU&&sndOn())AU.C.resume().catch(()=>{})});
 $('sndb').onclick=()=>{cfg.snd=(sndOn()+2)%3;keep();sndIcon();sndStart();$('info').textContent=['소리를 껐어요.','새소리 같은 마을 소리만 나와요.','음악과 마을 소리가 함께 나와요.'][sndOn()]};sndIcon();
 // 떠 있던 부품을 받칩니다
-for(const [k,f] of Object.entries({bench(){for(const q of[-.27,.27])box(.04,.34,.04,0x8a5f34,q,.12,-.13)},moon(){cyl(.03,.045,.2,0x8f97a8,-.02,.08,0,8)},shopb(){for(let i=0;i<5;i++)cyl(.01,.01,.3+(i%2)*.1,0x8a94a0,-.5+i*.25,2.12,.4,5)}})){const o=DECO[k];if(o){const f0=o.f;o.f=(...a)=>{f0(...a);f()}}}
+for(const [k,f] of Object.entries({bench(){for(const q of[-.27,.27])box(.04,.34,.04,0x8a5f34,q,.12,-.13)},moon(){cyl(.03,.045,.2,0x8f97a8,-.02,.08,0,8)}})){const o=DECO[k];if(o){const f0=o.f;o.f=(...a)=>{f0(...a);f()}}}
 {const g0=RDRAW.gama;RDRAW.gama=()=>{g0();for(const x of[-.2,.2])for(const z of[-.22,.22])box(.045,.2,.045,0x26262b,x,.08,z)}}
 
 // ---------- 읽은 책 목록 캡처를 한꺼번에 등록 ----------
