@@ -57,6 +57,8 @@ let far=1;bs.forEach((b,i)=>{if(!out[i]){out[i]=[-w-2+(far%(2*w+3)),w+3+(far/(2*
 out.signs=signs1.filter(s=>s.k>1||signs1.filter(t=>t.n===s.n).length===1);
 const zs=out.map(p=>p[1]),z0=Math.min(-2,...zs),z1=Math.max(1,...zs);out.rests=rows.filter(r=>r.rest&&(zs.includes(r.z)||Math.abs(r.z)===2)).map(r=>r.rest);const zz=[...zs,...out.rests.map(r=>r.z)];
 out.j0=Math.min(-2,...zz);out.j1=Math.max(1,...zz);out.i0=-w-3;out.i1=w+2;
+// 다리는 마을마다 둘입니다. 광장 바로 앞 골목과, 거기서 떨어진 뒤쪽 골목에 놓습니다. 다른 골목은 개울가 길로 이어집니다
+out.br=[1,Math.max(-4,out.j0)];
 out.free=[];rows.forEach((r,i)=>{if(r.z>=out.j0&&r.z<=out.j1)for(const x of free[i])out.free.push([x,r.z])});
 if(LAYC.size>60)LAYC.clear();LAYC.set(key,out);return out}
 // 마을 둘레: 모서리가 둥근 모양을 m만큼 넓혀 그립니다
@@ -77,7 +79,7 @@ if(hasRoad()&&offLine(roadLine(g,L),...warp(g,x,z))<.75+pad*.8)return'찻길';re
 // ---------- 다니는 길 ----------
 // 사람은 칸 모서리(i+.5, j+.5)를 이은 골목길과 개울가 길로만 다닙니다
 function nodeIn(L,i,j){return i>=L.i0&&i<=L.i1&&j>=L.j0&&j<=L.j1&&!((i===-1||i===0)&&(j===-1||j===0))}
-function linkOK(L,a,b){if(!nodeIn(L,...a)||!nodeIn(L,...b))return false;if(a[1]===b[1]){const j=a[1],i=Math.min(a[0],b[0]);return!(i===1&&(j===-1||j===0))}const i=a[0],j=Math.min(a[1],b[1]);return i===L.i0||i===L.i1||i===1||i===2||i===-2&&j>=-2&&j<=0}
+function linkOK(L,a,b){if(!nodeIn(L,...a)||!nodeIn(L,...b))return false;if(a[1]===b[1]){const j=a[1],i=Math.min(a[0],b[0]);return i!==1||L.br.includes(j)}const i=a[0],j=Math.min(a[1],b[1]);return i===L.i0||i===L.i1||i===1||i===2||i===-2&&j>=-2&&j<=0}
 const stepsOf=(L,n)=>[[1,0],[-1,0],[0,1],[0,-1]].map(d=>[n[0]+d[0],n[1]+d[1]]).filter(m=>linkOK(L,n,m));
 // ---------- 그리기 ----------
 // 돌을 깐 길: 가장자리를 두르고 돌무늬를 입힙니다
@@ -88,17 +90,17 @@ strip(P,1.72,snowy(blend(0xd9cba2,groundColor(),.25),.5),.004);strip(P,1.3,blend
 // 물결: 물길을 따라 흘러갑니다
 const seg=far?0:Math.min(150,n);for(let i=2;i<n-3;i++){if(Math.abs(a+(b-a)*i/n)>z1+16||i%2)continue;const p=P[i],q=P[i+3],dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz),o=((i*37%9)-4)*.1,nx=-dz/l,nz=dx/l,m=mesh(new THREE.PlaneGeometry(.035+(i%3)*.012,.34+(i%4)*.1),far?0xffffff:0xd4f1fb,p[0]+nx*o,.022,p[1]+nz*o,null);m.rotation.order='YXZ';m.rotation.x=-1.571;m.rotation.y=Math.atan2(dx,dz);if(!far)live(m,'흐름',{a:[dx/l,0,dz/l],m:1.7,s:.24,h:(i*.618)%1})}
 // 물가의 돌, 갈대, 연잎
-for(let i=1;i<n;i++){const z=a+(b-a)*i/n;if(z>z1+14||z<z0-22)continue;const p=P[i],q=P[i+1]||p,dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,h=hash(g+i),s=h%2?1:-1,X=d=>[p[0]+nx*s*d,p[1]+nz*s*d];const f=((z/S-.5)%1+1)%1;if(Math.min(f,1-f)<.24&&z>z0&&z<z1)continue;
+for(let i=1;i<n;i++){const z=a+(b-a)*i/n;if(z>z1+14||z<z0-22)continue;const p=P[i],q=P[i+1]||p,dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,h=hash(g+i),s=h%2?1:-1,X=d=>[p[0]+nx*s*d,p[1]+nz*s*d];const f=((z/S-.5)%1+1)%1;if(Math.min(f,1-f)<.24&&L.br.includes(Math.round(z/S-.5)))continue;
 if(h%5<2){const [x,y]=X(.72),r=ball(.07+(h>>>4)%4*.02,snowy([0xa9a59a,0x8f8c84,0xc0bbb0][(h>>>6)%3]),x,.03,y);r.scale.y=.6}
 else if(h%5===2&&!far){const [x,y]=X(.66);windy(x,y,.35,()=>{for(let k=0;k<5;k++){const t=cyl(.005,.01,.3+(k%3)*.09,0x6d9a45,x+(k-2)*.035,0,y+(k%2)*.05,4);t.rotation.z=(k-2)*-.08;if(k%2)cyl(.017,.017,.09,0x8a5a34,x+(k-2)*.045,.3,y+(k%2)*.05,6)}})}
 else if(h%5===3&&!far&&(h>>>5)%2){const [x,y]=X(.3),o={p:[x,0,y],a:[0,1,0],m:.012,s:1.4,h:(i*.3)%1};for(const [u,v,r] of[[0,0,.1],[.15,.08,.075]])live(cyl(r,r,.012,0x4f9a4a,x+u,.02,y+v,10),'둥실',o);live(ball(.035,0xf7a8c4,x,.05,y),'둥실',o)}}
 // 오리 가족
 if(!far)for(let k=0;k<3;k++){const z=((L.j0+L.j1)/2+(k%2?-.9:.1))*S+k*.5,[x,y]=warp(g,creekX(g,z),z),o={p:[x,0,y],a:[0,1,0],m:.012,s:2,h:k*.3},c=k?0xf7d44a:0xffffff,r=k?.05:.075;for(const q of[ball(r,c,x,.055,y),ball(r*.62,c,x,.055+r*1.15,y+r*.8),ball(r*.25,0xf08a34,x,.05+r*1.1,y+r*1.42)])live(q,'둥실',o)}}
-// 골목길이 개울을 건너는 나무다리. 찻길에는 돌다리
+// 골목길이 개울을 건너는 나무다리. 찻길 밑으로는 난간 없이 개울이 지나갑니다
 function footbridge(g,j){const z=(j+.5)*S,cx=creekX(g,z),p=warp(g,cx,z),q=warp(g,cx+1,z),wood=snowy(0xa8743f,.4);at3(p[0],0,p[1],()=>{world.rotation.y=-Math.atan2(q[1]-p[1],q[0]-p[0]);const N=view==='all'?5:9,Y=t=>.05+.17*Math.cos(t*1.45);for(let i=0;i<N;i++){const t=(i/(N-1)-.5)*2,b=box(2.02/N-.015,.045,.78,i%2?wood:blend(wood,0xffffff,.1),t*.93,Y(t),0,view==='all'?null:'brick');b.rotation.z=-t*.24}
 for(const s of[-1,1]){for(const t of[-1,-.5,0,.5,1])box(.045,.26,.045,0x7a5233,t*.9,Y(t)+.02,s*.38);for(let i=0;i<4;i++){const a=-1+i*.5,b=box(.47,.035,.035,wood,(a+.25)*.9,(Y(a)+Y(a+.5))/2+.24,s*.38);b.rotation.z=Math.atan2(Y(a+.5)-Y(a),.45)}}
 if(view!=='all')for(const [x,y] of[[-.9,.38],[.9,-.38]])ball(.045,0xffe9a8,x,Y(1)+.32,y).material.emissive.setHex(env.night?0xe0a030:0x5a4514)})}
-function roadbridge(g,L){const P=roadLine(g,L),n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],f=p=>{const u=unwarp(g,...p);return u[0]-creekX(g,u[1])};const A=f(a),B=f(b);if(A*B>0||Math.abs(A-B)>4)continue;const t=A/(A-B),x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l];strip([-1.25,-.6,0,.6,1.25].map(k=>[x+u[0]*k,z+u[1]*k]),1.5,0x9aa0a6,.026);at3(x,0,z,()=>{world.rotation.y=-Math.atan2(u[1],u[0]);for(const s of[-1,1]){box(2.3,.2,.11,snowy(0xb9b2a4),0,.0,s*.78,'stone');for(const k of[-1.1,1.1]){box(.17,.3,.17,snowy(0xcfc8b8),k,0,s*.78,'stone');}}})}}
+function roadbridge(g,L){const P=roadLine(g,L),n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],f=p=>{const u=unwarp(g,...p);return u[0]-creekX(g,u[1])};const A=f(a),B=f(b);if(A*B>0||Math.abs(A-B)>4)continue;const t=A/(A-B),x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l];strip([-1.25,-.6,0,.6,1.25].map(k=>[x+u[0]*k,z+u[1]*k]),1.5,0x9aa0a6,.026);at3(x,0,z,()=>{world.rotation.y=-Math.atan2(u[1],u[0]);for(const s of[-1,1])box(2.3,.05,.1,snowy(0xb9b2a4),0,0,s*.76,'stone')})}}
 // 골목 이름을 적은 나무 팻말
 function alleySigns(g,L){for(const s of L.signs){const u=s.x-.5,[x,z]=warp(g,u*S,(s.z+.36)*S),n=[...s.n].length,w=Math.min(2.6,.45+n*.19),q=new THREE.Group();if(feClear(x,z))continue;q.position.set(x,0,z);q.add(bake(()=>{cyl(.035,.045,1.0,0x6b4a2f,0,0,-.03,8);ball(.05,0xf0c23c,0,1.24,-.03);box(w+.08,.4,.05,0x5a3d28,0,.8,-.005);if(!env.snow)for(let i=0;i<5;i++)HOME.leaf(.05,HOME.green({snow:0},i),Math.sin(i*1.3)*.1,.04,Math.cos(i*1.3)*.09)}));const t=textPlane([s.n],w,.33,{bg:'#7a5233',ink:'#fff3d6'});t.position.set(0,1,.026);q.add(t);world.add(q);signs.push(q)}}
 // ---------- 쉼터 ----------
@@ -143,5 +145,5 @@ function tidy(g){const a=cfg.deco&&cfg.deco[g],bs=inG(g);if(!a||!a.length||!bs.l
 for(const d of a){const D=DECO[d[0]];if(!D||D.flat||roomFor(g,L,a,d,d[1]*Q,d[2]*Q)||!useFor(g,L,D,d[1]*Q,d[2]*Q,(D.big||.3)*.6)&&!inHall(d[1]*Q,d[2]*Q,(D.big||.3)*.5)&&!L.some(p=>Math.abs(d[1]*Q-p[0]*S)*AK<.85+(D.big||.3)*.5&&d[2]*Q-p[1]*S>-.85-(D.big||.3)*.5&&d[2]*Q-p[1]*S<.95+(D.big||.3)*.5))continue;
 let hit=null;for(let r=1;r<64&&!hit;r++)for(let k=0;k<r*8&&!hit;k++){const e=k/(r*8)*6.2832,m=1/Math.max(Math.abs(Math.sin(e)),Math.abs(Math.cos(e))),i=d[1]+Math.round(Math.sin(e)*m*r),j=d[2]+Math.round(Math.cos(e)*m*r);if(Math.abs(i)<79&&Math.abs(j)<79&&roomFor(g,L,a,d,i*Q,j*Q))hit=[i,j]}if(hit){d[1]=hit[0];d[2]=hit[1];ch=true}}
 TIDY[g]=key;if(ch){cfg.deco0=cfg.deco0||{};if(!cfg.deco0[g])cfg.deco0[g]=was;keep()}}
-// 개울에 빠지지 않게: 다리가 있는 곳만 건넙니다
-function dry(g,L,p){const [x,z]=unwarp(g,p[0],p[1]),cx=creekX(g,z),d=(x-cx)*AK;if(Math.abs(d)>.78)return p;const v=z/S-.5,j=Math.round(v);if(j>=L.j0&&j<=L.j1&&j!==-1&&j!==0&&Math.abs(v-j)*S<.42)return p;if(offLine(roadLine(g,L),...p)<.75)return p;return warp(g,cx+(d<0?-.79:.79)/AK,z)}
+// 개울에 빠지지 않게: 다리가 있는 곳만 건넙니다. 직접 놓은 다리로도 건널 수 있습니다
+function dry(g,L,p){const [x,z]=unwarp(g,p[0],p[1]),cx=creekX(g,z),d=(x-cx)*AK;if(Math.abs(d)>.78)return p;const v=z/S-.5,j=Math.round(v);if(L.br.includes(j)&&Math.abs(v-j)*S<.42)return p;if(decoOf(g).some(e=>/^vw?brg?$/.test(e[0])&&Math.abs(e[2]*Q-z)<.42&&Math.abs(e[1]*Q-cx)*AK<.6))return p;if(offLine(roadLine(g,L),...p)<.75)return p;return warp(g,cx+(d<0?-.79:.79)/AK,z)}
