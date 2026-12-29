@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='3871686738';if(!V)return;
+(()=>{const V='770317667';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -913,7 +913,7 @@ function fitView(pts,all,most){if(!R||!pts.length)return;const c=cam.clone(),top
 // 높은 집이 많은 마을은 조금 더 위에서 내려다봅니다
 let tilt=.7;
 function village(g,bs,l){LAY=layout(bs,g);tilt=.7+Math.min(.28,Math.max(0,bs.reduce((n,b)=>n+topOf(b),0)/(bs.length||1)-1.6)*.2);const rg=VR=rgOf(LAY),E=(rg+.5)*S,edge=outline(g,LAY,1,48);mid=midOf(g,LAY);const rad=edge.reduce((m,p)=>Math.max(m,Math.hypot(p[0]-mid[0],p[1]-mid[1])),0);span=rad*2;reach=19;fitView(edge,false,1.62);if(bs.length)hidden={...secretOf(g,E+2),found:!!(cfg.found&&cfg.found[g])};
-world.add(bake(()=>{box(900,.4,900,groundColor(),0,-.45,0);for(let i=1;i*200<count(g);i++){const w=world,q=new THREE.Group();q.position.set((i-1)*6.4,0,-rad-6);w.add(q);world=q;build(g,level(Math.min(200,count(g)-i*200)));world=w}if(hidden)secretMeshes(hidden,hidden.found);
+world.add(bake(()=>{box(900,.4,900,groundColor(),0,-.45,0);if(hidden)secretMeshes(hidden,hidden.found);
 if(hasRoad()&&bs.length){const p=roadLine(g,LAY);strip(p,1.35,0x8f949a,-.004,true);dashes(p,0xf2e3a0,-.001,true);roadbridge(g,LAY)}}));
 inside(g,bs,l,rg,world,LAY);decoVillage();
 const lab=[];bs.forEach((b,i)=>{const [x,z]=lotAt(g,LAY[i]),t=lotTurn(g,LAY[i]);spots.push({b,x,z,rx:LAY[i][0]*S,rz:LAY[i][1]*S,r:S*.4});if(i<150&&!b.anon)lab.push([short(b.title,13),x+Math.sin(t)*.87,.2,z+Math.cos(t)*.87,t])});labels(lab);
@@ -976,7 +976,7 @@ if(hasRoad()&&k)drive(rings.filter((_,i)=>act.includes(all[i])),Math.min(7,act.l
 // 둘러보는 곳을 따라다니며 심는 나무
 const bs0=()=>inG(pick).length;
 function wilds(){const all=view==='all',g=all?6.2:3.4,cx=Math.round((mid[0]+pan[0])/g),cz=Math.round((mid[1]+pan[1])/g);if(wild){scene.remove(wild);drop(wild)}wildAt=[pan[0],pan[1]];
-const n=Math.min(12,Math.ceil(reach*.75/g)+4),dc=all?[]:decoOf(pick).map(d=>warp(pick,d[1]*Q,d[2]*Q)),r0=span/2+(hasRoad()?3.6:1.8),edge=all||!LAY.w?null:outline(pick,LAY,hasRoad()?3.6:1.6,64),wet=(x,z)=>{const u=unwarp(pick,x,z);return Math.abs(u[0]-creekX(pick,u[1]))<1.5},out=(x,z)=>all?!avoid.some(a=>Math.hypot(a[0]-x,a[1]-z)<a[2]+.5):!(edge&&inPoly(edge,x,z))&&!wet(x,z)&&!(z<-span/2&&z>-span/2-7&&count(pick)>200)&&!dc.some(d=>Math.hypot(d[0]-x,d[1]-z)<2.2);
+const n=Math.min(12,Math.ceil(reach*.75/g)+4),dc=all?[]:decoOf(pick).map(d=>warp(pick,d[1]*Q,d[2]*Q)),r0=span/2+(hasRoad()?3.6:1.8),edge=all||!LAY.w?null:outline(pick,LAY,hasRoad()?3.6:1.6,64),wet=(x,z)=>{const u=unwarp(pick,x,z);return Math.abs(u[0]-creekX(pick,u[1]))<1.5},out=(x,z)=>all?!avoid.some(a=>Math.hypot(a[0]-x,a[1]-z)<a[2]+.5):!(edge&&inPoly(edge,x,z))&&!wet(x,z)&&!dc.some(d=>Math.hypot(d[0]-x,d[1]-z)<2.2);
 wild=bake(()=>{LOWB=all||(th()&&bs0()>24?2:false);for(let x=cx-n;x<=cx+n;x++)for(let z=cz-n;z<=cz+n;z++){const q=Math.abs(x*73+z*137+x*z*11)%11,X=x*g+q*.2,Z=z*g-q*.2;if(!out(X,Z))continue;if(hidden&&!all&&Math.hypot(X-hidden.x,Z-hidden.z)<2.4)continue;const hw=Math.abs(x*31+z*17+x*z*7);if(!th()&&q>=5&&(all?q===5&&hw%2:hw%5<2)){wildF(X,Z,hw>>1);continue}if(q<3)tree(X,Z);else if(q<5)leafy(X,Z,q*7+x*3+z);else if(th()){if(q===5||q===6)th().small(X,Z,Math.abs(x*7+z*13))}else if(q===5)flower(X,0,Z,0xffffff);else if(q===6&&thOn()&&!env.snow)thing(['mushg','stump','fyel','fpur'][Math.abs(x+z)%4],X,0,Z,.32,x)}LOWB=false});scene.add(wild)}
 function cat(x,z,i){
 const c=[0xf2a24b,0x3a3a3a,0xf4f1ea,0x9a9aa2,0xc98b5a][i%5],g=new THREE.Group(),old=world;g.position.set(x,0,z);g.rotation.y=i*2.1;old.add(g);world=g;
