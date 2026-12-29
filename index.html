@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='846344007';if(!V)return;
+(()=>{const V='3315823426';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -1873,7 +1873,8 @@ const r=$('c').getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
 const ray=new THREE.Raycaster(),h=new THREE.Vector3();ray.setFromCamera(new THREE.Vector2(mx/r.width*2-1,1-my/r.height*2),cam);const hh=houseHit(ray.ray);
 if(!moving&&mode!=='deco'&&findHit(mx,my,r)){findTap();return}
 if(!moving&&mode!=='deco'){let best=null,far=Math.max(9,Math.min(32,.62*r.height/(reach*zoom)*(view==='all'&&!room?CS:1)));for(const a of actors){const v=new THREE.Vector3(),m=a.g.matrixWorld.elements,s=(view==='all'&&!room?CS:1);v.set(m[12],m[13]+.45*s,m[14]);if(hh&&v.distanceTo(cam.position)>hh.t+.3)continue;v.project(cam);const q=Math.hypot((v.x+1)/2*r.width-mx,(1-v.y)/2*r.height-my);if(v.z<1&&q<far){far=q;best=a}}
-if(best){meet(best);return}}
+if(best&&view==='all'&&!room&&!best.me1&&!best.land){if(mode!=='walk'){const m=best.g.matrixWorld.elements,v=spots.find(s=>Math.hypot(s.x-m[12],s.z-m[14])<s.r+.8);if(v){goVillage(v.v.g);return}if(!best.npc&&best.b){goVillage(best.b.genre);return}meet(best);return}}
+else if(best){meet(best);return}}
 if(!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),h))return;
 if(room&&room.lib){if(h.z<-2.6)libOpen(h.x);return}
 if(room){if(h.z<-3.5)wallTurn(true);return}
@@ -1946,7 +1947,7 @@ if(b.memo){const m=el('p',b.memo,'bmemo');$('card').append(m);if(m.scrollHeight>
 // 집 안에서는 그림 아래에 '밖으로 나가기'가 이미 있습니다
 const main=inn?null:st==='완독'?['들어가기',()=>enterRoom(b)]:st==='읽고 싶음'&&!visit?['읽기 시작',()=>startRead(b)]:null;
 if(main)$('card').append(btn(...main,'go bgo'));if(more.firstChild)$('card').append(more)}
-function meet(a){sel=a;render();greet(a);const x=a.x;if(a.me1){const b=a.bk;card(x.n||'나',[b?`『${b.title}』 읽는 중`:'',visit?'':ptText(points().left)],[...(visit?[]:[['꾸미기',shopOpen,'go']]),['산책하기',()=>setMode('walk')],...(b?[['이 책 보기',()=>showBook(b)]]:[])]);return}if(a.land){card(a.npc,[`『${a.b.title}』${josa(a.b.title,'을','를').slice(a.b.title.length)} 읽고 찾아왔어요. 땅을 넓히면 집을 지을 수 있어요.`],[['땅 넓히기',landOpen,'go']]);return}if(a.npc){card(a.npc,[],[]);return}card(x.n||`${KINDS[x.k]} 주민`,[x.guest?`『${a.b.title}』 집에 놀러 온 손님`:`『${a.b.title}』에 사는 ${KINDS[x.k]}`,!visit&&!x.guest&&a.b.memo?`“${short(a.b.memo.replace(/\s+/g,' '),70)}” 이 말을 아직 기억해요.`:'',a.act?'지금 '+a.act[0]:a.sit||a.read&&a.fix?'지금 책을 읽고 있어요':'',x.f],visit?[['내 책에 데려오기',()=>adopt(x,a.b),'go']]:view==='all'?[['마을로 들어가기',()=>goVillage(a.b.genre,a.b),'go']]:[...(room?[]:[['이 책 보기',()=>showBook(a.b),'go']])])}
+function meet(a){sel=a;render();greet(a);const x=a.x;if(a.me1){const b=a.bk;card(x.n||'나',[b?`『${b.title}』 읽는 중`:'',visit?'':ptText(points().left)],[...(visit?[]:[['꾸미기',shopOpen,'go']]),['산책하기',()=>setMode('walk')],...(b?[['이 책 보기',()=>showBook(b)]]:[])]);return}if(a.land){card(a.npc,[`『${a.b.title}』${josa(a.b.title,'을','를').slice(a.b.title.length)} 읽고 찾아왔어요. 땅을 넓히면 집을 지을 수 있어요.`],[['땅 넓히기',landOpen,'go']]);return}if(a.npc){card(a.npc,[],[]);return}card(x.n||`${KINDS[x.k]} 주민`,[x.guest?`『${a.b.title}』 집에 놀러 온 손님`:`『${a.b.title}』에 사는 ${KINDS[x.k]}`,!visit&&!x.guest&&a.b.memo?`“${short(a.b.memo.replace(/\s+/g,' '),70)}” 이 말을 아직 기억해요.`:'',a.act?'지금 '+a.act[0]:a.sit||a.read&&a.fix?'지금 책을 읽고 있어요':'',x.f],visit?[['내 책에 데려오기',()=>adopt(x,a.b),'go']]:[...(room?[]:[['이 책 보기',()=>showBook(a.b),'go']])])}
 
 // ---------- 인물 고르기와 나누기 ----------
 let castBook=null;
