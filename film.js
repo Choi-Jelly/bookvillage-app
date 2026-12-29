@@ -51,7 +51,7 @@ const puffs=night?null:new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),n
 if(night){const at=[];for(const p of Object.values(plots))if(p.t!==Infinity)for(const [b,o] of p.houses)if((b.status||'완독')==='완독'){o.traverse(m=>{if(m.isMesh&&m.material.emissive.getHex()===0xe0a53c)m.material.emissiveIntensity=1.5});at.push(p.home[0]+o.position.x*CS,.45,p.home[1]+o.position.z*CS+.45)}
 const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,214,130,.95)');q.addColorStop(.3,'rgba(255,178,80,.4)');q.addColorStop(1,'rgba(255,150,50,0)');g.fillStyle=q;g.fillRect(0,0,64,64);
 const G=new THREE.BufferGeometry();G.setAttribute('position',f3(new Float32Array(at)));world.add(Object.assign(new THREE.Points(G,new THREE.PointsMaterial({map:new THREE.CanvasTexture(c),size:5,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})),{frustumCulled:false}))}
-let r=0;for(const v of spots)if(v.v)r=Math.max(r,Math.hypot(v.x-mid[0],v.z-mid[1])+v.r);r=Math.max(r,19);
+let r=0;for(const v of spots)if(v.v)for(const p of v.v.O)r=Math.max(r,Math.hypot(v.x+p[0]-mid[0],v.z+p[1]-mid[1]));r=Math.max(r,19);
 return{P,plots,puffs,r,night,mid:[...mid],sky:env.sky,sun:sun.color.getHex(),si:sun.intensity,hemi:hemi.color.getHex(),hi:hemi.intensity,season:'',cam:new THREE.PerspectiveCamera(46,FILM.W/FILM.H,.5,900)}}
 function filmSeason(Z,s){if(Z.season===s)return;Z.season=s;env.s=s;env.w=s==='겨울'?'눈':'맑음';makeDrops()}
 // 카메라: 처음과 끝은 낮은 하늘에서 마을 전체를, 가운데는 새 집이 서는 곳을 따라갑니다

@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='770317667';if(!V)return;
+(()=>{const V='3147945040';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -275,7 +275,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="genre.js?v=3462253105"></script>
 <script src="festival.js?v=3029948973"></script>
 <script src="decor.js?v=1562643858"></script>
-<script src="film.js?v=1274723226"></script>
+<script src="film.js?v=3761549523"></script>
 <script>
 // 일반 웹 주소(깃허브 페이지)에서 열렸는지. Claude 안이나 스마트폰 앱에서는 false입니다
 const WEB=!window.claude&&!window.BOOKAPP;
@@ -879,9 +879,9 @@ const p=all?plan():null;if(!R)return;
 if(world){scene.remove(world);drop(world)}if(wild){scene.remove(wild);drop(wild);wild=null}
 signs=[];actors=[];spots=[];cars=[];flyers=[];clouds=[];hidden=null;decoG=null;me=hero=null;near=null;world=new THREE.Group();scene.add(world);
 $('lib').hidden=!(room&&room.lib);if(room)room.lib?hallIn():interior(room);else if(all)town(p);else village(pick,bs,l);
-if(mode==='walk'&&!room){all?addMe(mid[0]+(spots[0]?.x??0)-mid[0],(spots[0]?.z??0)+C/2):addMe(...warp(pick,1.5*S,(LAY.j1+.5)*S))}
+if(mode==='walk'&&!room){all?addMe(mid[0]+(spots[0]?.x??0)-mid[0],(spots[0]?spots[0].z+spots[0].v.h[0]:LIBR)+1.4):addMe(...warp(pick,1.5*S,(LAY.j1+.5)*S))}
 if(mode!=='walk'&&!room)addHero();$('mego').hidden=!!visit||!!room||!!mode;if(!$('mego').hidden)meRow();
-scene.fog=new THREE.Fog(env.sky,reach*2.4,reach*7);
+scene.fog=new THREE.Fog(env.sky,reach*2.4,reach*7);cam.near=all&&!room?1.5:.1;cam.updateProjectionMatrix();
 const c=sun.shadow.camera,e=Math.min(60,span*.62+4);Object.assign(c,{left:-e,right:e,top:e,bottom:-e,near:1,far:e*5});c.updateProjectionMatrix();sun.position.set(mid[0]+e*1.1,e*2,mid[1]+e*1.3);sun.target.position.set(mid[0],0,mid[1]);R.shadowMap.needsUpdate=true;
 findShow(p&&p.list);sweep();if(!room)wilds();makeDrops();wallSync();render();
 }
@@ -939,7 +939,25 @@ function rollCars(dt){for(const c of cars){const T=c.len[c.len.length-1];c.at=(c
 let C=10;
 // 도시에서 칸 번호를 어긋나고 조금씩 흔들린 자리로 바꿉니다
 const cityAt=(x,z)=>{const h=hash(x+'칸'+z),o=((z%2)+2)%2*.5;return[(x+o)*C*1.03+((h%100)/100-.5)*C*.1,z*C*.93+((h>>>8)%100/100-.5)*C*.1]};
-const cityCell=(X,Z)=>{const z0=Math.round(Z/(C*.93));let best=null,bd=1e9;for(let z=z0-1;z<=z0+1;z++)for(let x=Math.round(X/C)-2;x<=Math.round(X/C)+2;x++){const p=cityAt(x,z),d=Math.hypot(p[0]-X,p[1]-Z);if(d<bd){bd=d;best=[x,z]}}return best};
+// 마을의 둘레를 48방향의 폭(h)으로 적어 두고, 폭으로 거리를 잽니다
+const DIRS=Array.from({length:48},(_,i)=>[Math.sin(i*.1309),Math.cos(i*.1309)]),widths=P=>DIRS.map(d=>P.reduce((m,p)=>Math.max(m,p[0]*d[0]+p[1]*d[1]),-1e9));
+// 마을 둘레에서 바깥으로 얼마나 떨어졌는지 (안쪽이면 음수), 두 마을 사이의 빈 땅
+const outBy=(v,x,z)=>{let m=-1e9;for(let i=0;i<48;i++){const q=(x-v.p[0])*DIRS[i][0]+(z-v.p[1])*DIRS[i][1]-v.h[i];if(q>m)m=q}return m};
+const apart=(a,b)=>{let m=-1e9;for(let i=0;i<48;i++){const q=(b.p[0]-a.p[0])*DIRS[i][0]+(b.p[1]-a.p[1])*DIRS[i][1]-a.h[i]-b.h[(i+24)%48];if(q>m)m=q}return m};
+const townAt=(x,z,m=.8)=>spots.find(s=>s.v&&s.v.h&&outBy(s.v,x,z)<m);
+// 칸의 방향은 지키면서 마을을 도서관 쪽으로 당겨 모읍니다. 마을마다 크기가 달라도 사이는 GAP만큼만 비고, 마을 밖에 놓은 물건도 이웃 마을에 덮이지 않습니다
+const GAP=4.6;
+function gather(list,pos){const lib={g:'도서관',p:[0,0],h:DIRS.map(()=>LIBR),far:LIBR,out:[],lib:1},put=[lib];
+const fits=(a,b)=>{const d=Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1]);if(d>a.far+b.far+GAP)return true;if(apart(a,b)<GAP)return false;for(const [u,w] of[[a,b],[b,a]])for(const o of u.out){const x=u.p[0]+o[0],z=u.p[1]+o[1];if(outBy(w,x,z)<2)return false;if(u===a)for(const q of w.out)if(Math.hypot(w.p[0]+q[0]-x,w.p[1]+q[1]-z)<1.8)return false}return true};
+const T=list.map(v=>{const a=cityAt(...pos[v.id]),o=cityAt(0,0),x=a[0]-o[0],z=a[1]-o[1];return{...v,a:Math.atan2(x,z),d:Math.hypot(x,z)}}).sort((a,b)=>a.d-b.d||(a.id<b.id?-1:1));
+const free=v=>put.every(b=>b===v||fits(v,b)),pull=v=>{for(const st of[3,1,.3])for(let go=true,n=0;go&&n<90;n++){go=false;const d=Math.hypot(...v.p),a=Math.atan2(...v.p),was=v.p;for(const t of[0,.5,-.5,1,-1,1.3,-1.3]){const p=[was[0]-Math.sin(a+t)*st,was[1]-Math.cos(a+t)*st],e=Math.atan2(...p)-v.a;if(Math.hypot(...p)>d-.05||Math.cos(e)<.86)continue;v.p=p;if(free(v)){go=true;break}v.p=was}}};
+for(const v of T){let d=v.d;do{v.p=[Math.sin(v.a)*d,Math.cos(v.a)*d];d*=1.06}while(!free(v));pull(v);put.push(v)}
+for(const v of T)pull(v);return put}
+// 누른 땅에 가장 가깝게 서는 빈 칸
+const cityCell=(X,Z,id)=>{if(!TOWNS||nearLib(X,Z,LIBR+1))return[0,0];const used=new Set(['0,0',...TOWNS.filter(v=>v.id!==id).map(v=>String(cfg.pos[v.id]))]),n=2+Math.max(1,...TOWNS.map(v=>Math.max(...cfg.pos[v.id].map(Math.abs))));let best=[0,0],bd=1e9;
+const a=Math.atan2(X,Z),o=cityAt(0,0),c=[];for(let x=-n;x<=n;x++)for(let z=-n;z<=n;z++)if(!used.has(x+','+z)){const p=cityAt(x,z);c.push([x,z,1-Math.cos(Math.atan2(p[0]-o[0],p[1]-o[1])-a),Math.hypot(x,z)])}
+for(const [x,z] of c.sort((p,q)=>p[2]*4+p[3]*.05-q[2]*4-q[3]*.05).slice(0,24)){const v=gather(TOWNS,{...cfg.pos,[id]:[x,z]}).find(v=>v.id===id),d=Math.hypot(v.p[0]-X,v.p[1]-Z);if(d<bd){bd=d;best=[x,z]}}return best};
+let TOWNS=null;
 function plan(){
 if(!cfg.pos)cfg.pos={};
 // 책이 없는 장르는 도시에 그리지 않습니다. 순서를 직접 정하지 않았다면 남아 있는 자리도 비워 첫 책이 가까운 곳에 서게 합니다
@@ -951,21 +969,23 @@ keep();return{list}}
 const CS=.6;let cityB=[0,0,0,0],avoid=[],cityHide=null;
 function town({list}){
 // 책이 아무리 많아도 모든 집과 골목을 마을에 들어갔을 때와 똑같은 자리에 그립니다
-for(const v of list){const L=v.L=Object.assign([],layout(v.bs,v.g),{road:null});v.rows=v.bs.map((b,i)=>[b,L[i]]);v.R=wideOf(outline(v.g,L,.7,48))*CS}
-const k=list.length;C=2*Math.max(LIBR+.3,...list.map(v=>v.R))+2.6;for(const v of list)v.p=cityAt(...cfg.pos[v.id]);const all=[...list,{g:'도서관',p:cityAt(0,0),R:LIBR,lib:1}],K=all.length;
-const xs=all.map(v=>v.p[0]),zs=all.map(v=>v.p[1]),L=Math.min(...xs)-C/2,Rt=Math.max(...xs)+C/2,T=Math.min(...zs)-C/2,B=Math.max(...zs)+C/2;const act=all.filter(v=>v.lib||v.bs.length||v.l),ax=act.map(v=>v.p[0]),az=act.map(v=>v.p[1]),aL=Math.min(...ax)-C/2,aR=Math.max(...ax)+C/2,aT=Math.min(...az)-C/2,aB=Math.max(...az)+C/2;mid=[(aL+aR)/2,(aT+aB)/2];span=Math.max(aR-aL,aB-aT);cityB=[L,Rt,T,B];reach=Math.min(66,Math.max(19,span*.78+7));fitView(act.flatMap(v=>[...Array(8)].map((_,i)=>[v.p[0]+Math.sin(i*.7854)*v.R,v.p[1]+Math.cos(i*.7854)*v.R])),true,1.5);avoid=all.map(v=>[...v.p,v.R+1.2]);
+for(const v of list){const L=v.L=Object.assign([],layout(v.bs,v.g),{road:null});v.rows=v.bs.map((b,i)=>[b,L[i]]);const O=v.O=outline(v.g,L,.7,48).map(p=>p.map(q=>q*CS));v.R=v.far=wideOf(O);v.h=widths(O);v.p=[0,0];v.out=decoOf(v.g).map(d=>warp(v.g,d[1]*Q,d[2]*Q).map(q=>q*CS)).filter(p=>{const m=outBy(v,...p);return m>0&&m<9});for(const p of v.out)v.far=Math.max(v.far,Math.hypot(...p)+2)}
+const k=list.length;C=2*Math.max(LIBR+.3,...list.map(v=>v.R))+2.6;TOWNS=list;const at0=gather(list,cfg.pos),lib={...at0[0],R:LIBR};for(const v of at0)if(!v.lib)list.find(o=>o.id===v.id).p=v.p;const all=[...list,lib],K=all.length;
+const act=all,side=(k,m,o)=>Math[m<0?'min':'max'](...all.map(v=>Math[m<0?'min':'max'](v.p[k]+m*v.h[k?(m<0?24:0):(m<0?36:12)],...(o?v.out.map(p=>v.p[k]+p[k]+m):[])))),L=side(0,-1,1)-2.5,Rt=side(0,1,1)+2.5,T=side(1,-1,1)-2.5,B=side(1,1,1)+2.5,aL=side(0,-1)-1.5,aR=side(0,1)+1.5,aT=side(1,-1)-1.5,aB=side(1,1)+1.5;mid=[(aL+aR)/2,(aT+aB)/2];span=Math.max(aR-aL,aB-aT);cityB=[L,Rt,T,B];reach=Math.min(66,Math.max(19,span*.78+7));fitView(act.flatMap(v=>v.lib?[...Array(8)].map((_,i)=>[v.p[0]+Math.sin(i*.7854)*v.R,v.p[1]+Math.cos(i*.7854)*v.R]):v.O.map(p=>[v.p[0]+p[0],v.p[1]+p[1]])),true,1.9);avoid=[];
 // 가까운 마을끼리 굽은 길로 잇습니다
-const edges=[],seen=new Set(),inn=new Set([0]);const dist=(a,b)=>Math.hypot(all[a].p[0]-all[b].p[0],all[a].p[1]-all[b].p[1]),add=(a,b)=>{const q=[Math.min(a,b),Math.max(a,b)].join();if(!seen.has(q)){seen.add(q);edges.push([a,b])}};
+const edges=[],seen=new Set(),inn=new Set([0]);const dist=(a,b)=>apart(all[a],all[b]),add=(a,b)=>{const q=[Math.min(a,b),Math.max(a,b)].join();if(!seen.has(q)){seen.add(q);edges.push([a,b])}};
 while(inn.size<K){let m=null;for(const a of inn)for(let b=0;b<K;b++)if(!inn.has(b)){const d=dist(a,b);if(!m||d<m[0])m=[d,a,b]}add(m[1],m[2]);inn.add(m[2])}
-for(let a=0;a<K;a++)for(let b=a+1;b<K;b++)if(dist(a,b)<C*1.18)add(a,b);
-const roads=edges.map(([a,b])=>{const p=all[a].p,q=all[b].p,h=(hash(all[a].g+all[b].g)%100/100-.5)*C*.3,dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz),m=[(p[0]+q[0])/2-dz/l*h,(p[1]+q[1])/2+dx/l*h];return Array.from({length:25},(_,i)=>{const t=i/24;return[0,1].map(c=>p[c]*(1-t)*(1-t)+2*m[c]*t*(1-t)+q[c]*t*t)})});
+for(let a=0;a<K;a++)for(let b=a+1;b<K;b++)if(dist(a,b)<GAP+2.5)add(a,b);
+// 길은 마을 밖에 놓은 물건을 가장 적게 건드리는 쪽으로 휩니다
+const things=all.flatMap(v=>v.out.map(o=>[v.p[0]+o[0],v.p[1]+o[1]]));
+const roads=edges.map(([a,b])=>{const p=all[a].p,q=all[b].p,h=(hash(all[a].g+all[b].g)%100/100-.5)*.3,dx=q[0]-p[0],dz=q[1]-p[1];let best=null,bn=1e9;for(const w of[h,-h,.3,-.3,.5,-.5,.7,-.7]){const m=[(p[0]+q[0])/2-dz*w,(p[1]+q[1])/2+dx*w],R0=Array.from({length:41},(_,i)=>{const t=i/40;return[0,1].map(c=>p[c]*(1-t)*(1-t)+2*m[c]*t*(1-t)+q[c]*t*t)}),n=things.filter(o=>R0.some(r=>Math.hypot(r[0]-o[0],r[1]-o[1])<1.7)).length+Math.abs(w)*.2;if(n<bn){bn=n;best=R0}}return best});
 roads.forEach(r=>r.forEach((p,i)=>i%3===0&&avoid.push([...p,1.5])));const rings=all.map(v=>v.lib?Array.from({length:60},(_,i)=>[v.p[0]+Math.sin(i*.10472)*(LIBR+.75),v.p[1]+Math.cos(i*.10472)*(LIBR+.75)]):outline(v.g,v.L,.7+.95/CS,72).map(p=>[p[0]*CS+v.p[0],p[1]*CS+v.p[1]]));
-const river=k>=3,rx=Rt+3.5,wave=z=>rx+Math.sin(z*.16)*1.9+Math.sin(z*.05)*2.4;if(river)for(let z=T-30;z<B+30;z+=2)avoid.push([wave(z),z,2.6]);
+const river=k>=3,rx=Rt+6.5,wave=z=>rx+Math.sin(z*.16)*1.9+Math.sin(z*.05)*2.4;if(river)for(let z=T-30;z<B+30;z+=2)avoid.push([wave(z),z,2.6]);
 world.add(bake(()=>{box(900,.4,900,groundColor(),mid[0],-.45,mid[1]);
 roads.forEach(r=>{strip(r,1.45,0x8f949a,-.034);dashes(r,0xf2e3a0,-.03)});rings.forEach(r=>{strip(r,1.15,0x9a9fa5,-.028,true)});
 if(river){const w=[];for(let z=T-70;z<=B+70;z+=1.5)w.push([wave(z),z]);strip(w,4,snowy(0xd9cfae,.4),-.04);strip(w,2.9,env.snow?0xbfdcea:0x4fa8d8,-.036);const bz=mid[1],bx=wave(bz);strip([[Rt-1,bz],[bx+7,bz]],1,0xd8c49a,-.032);for(let i=-7;i<=7;i++)box(.27,.08,1.3,0xa8743f,bx+i*.28,.3-i*i*.0055,bz,'brick');for(const s of[-1,1])box(4.1,.05,.06,0x8a5a34,bx,.55,bz+s*.6);moving2('둥실',{p:[wave(bz+7),0,bz+7],a:[0,1,0],m:.05,s:1.3},()=>thing('fishboat',wave(bz+7),-.15,bz+7,1.5,.3));moving2('둥실',{p:[wave(bz-6),0,bz-6],a:[0,1,0],m:.03,s:1.6},()=>thing('canoe',wave(bz-6),-.03,bz-6,.22,.2))}
 if(k>=5){const f=[L-1.5,B+1.6];cyl(1.2,1.3,.26,0xbfc5c9,f[0],-.05,f[1],28,'stone');cyl(1.05,1.05,.04,0x6cc3e0,f[0],.2,f[1],28);cyl(.1,.16,.8,0xbfc5c9,f[0],.2,f[1]);ball(.22,0x9fdcf0,f[0],1.1,f[1]);avoid.push([...f,2])}}));
-const rp=roads.flat();cityHide=(g,at)=>{const v=list.find(v=>v.g===g);if(!v)return false;const x=v.p[0]+at[0]*CS,z=v.p[1]+at[1]*CS;return rp.some(p=>Math.hypot(p[0]-x,p[1]-z)<1.7)&&Math.hypot(at[0],at[1])*CS>v.R||all.some(o=>o!==v&&Math.hypot(o.p[0]-x,o.p[1]-z)<o.R+2)};
+const rp=roads.flat();cityHide=(g,at)=>{const v=list.find(v=>v.g===g);if(!v)return false;const x=v.p[0]+at[0]*CS,z=v.p[1]+at[1]*CS;return outBy(v,x,z)>0&&rp.some(p=>Math.hypot(p[0]-x,p[1]-z)<1.7)||all.some(o=>o!==v&&outBy(o,x,z)<1.9)};
 libraryAt();waitLine('');if(visit&&visit.ride){const l=visit.ride,g=bake(()=>l[2]==='물'?(water(1.5,.9),at3(0,0,0,()=>{if(RDRAW[l[0]])rideRaw(l[0]);else{const d=TD(l[0])||[1,1,1];thing(l[0],0,0,0,d[1]/Math.max(d[0],d[2])*2)}})):rideRaw(l[0]));g.position.set(LIBP[0]+2.6,0,LIBP[1]+4.3);g.scale.setScalar(1.35);g.rotation.y=.7;world.add(g)}for(const v of list){const [X,Z]=v.p,q=new THREE.Group();q.position.set(X,0,Z);q.scale.setScalar(CS);world.add(q);const show=v.rows.map(r=>r[0]),at=v.rows.map(r=>r[1]);inside(v.g,show,v.l,v.rg,q,Object.assign(at,{...v.L,length:at.length}));rgN=v.L;
 const per=list.reduce((n,v)=>n+v.rows.filter(r=>castOf(r[0]).length).length,0)<=44?44:Math.max(2,Math.floor(44/Math.max(1,act.length-1)));let c=0;for(let i=show.length-1;i>=0&&c<per;i--){const w=castOf(show[i]).length;if(w){const m=actors.length;spawn(show[i],i,at[i],q);c+=actors.length-m}}
 for(const a of actors)if(a.g.parent===q)a.g.scale.setScalar((a.x.z||1)*1.25);
@@ -976,7 +996,7 @@ if(hasRoad()&&k)drive(rings.filter((_,i)=>act.includes(all[i])),Math.min(7,act.l
 // 둘러보는 곳을 따라다니며 심는 나무
 const bs0=()=>inG(pick).length;
 function wilds(){const all=view==='all',g=all?6.2:3.4,cx=Math.round((mid[0]+pan[0])/g),cz=Math.round((mid[1]+pan[1])/g);if(wild){scene.remove(wild);drop(wild)}wildAt=[pan[0],pan[1]];
-const n=Math.min(12,Math.ceil(reach*.75/g)+4),dc=all?[]:decoOf(pick).map(d=>warp(pick,d[1]*Q,d[2]*Q)),r0=span/2+(hasRoad()?3.6:1.8),edge=all||!LAY.w?null:outline(pick,LAY,hasRoad()?3.6:1.6,64),wet=(x,z)=>{const u=unwarp(pick,x,z);return Math.abs(u[0]-creekX(pick,u[1]))<1.5},out=(x,z)=>all?!avoid.some(a=>Math.hypot(a[0]-x,a[1]-z)<a[2]+.5):!(edge&&inPoly(edge,x,z))&&!wet(x,z)&&!dc.some(d=>Math.hypot(d[0]-x,d[1]-z)<2.2);
+const n=Math.min(12,Math.ceil(reach*.75/g)+4),dc=all?[]:decoOf(pick).map(d=>warp(pick,d[1]*Q,d[2]*Q)),r0=span/2+(hasRoad()?3.6:1.8),edge=all||!LAY.w?null:outline(pick,LAY,hasRoad()?3.6:1.6,64),wet=(x,z)=>{const u=unwarp(pick,x,z);return Math.abs(u[0]-creekX(pick,u[1]))<1.5},out=(x,z)=>all?!(TOWNS&&(nearLib(x,z,LIBR+1.9)||TOWNS.some(v=>outBy(v,x,z)<1.9||v.out.some(p=>Math.hypot(v.p[0]+p[0]-x,v.p[1]+p[1]-z)<1.3))))&&!avoid.some(a=>Math.hypot(a[0]-x,a[1]-z)<a[2]+.5):!(edge&&inPoly(edge,x,z))&&!wet(x,z)&&!dc.some(d=>Math.hypot(d[0]-x,d[1]-z)<2.2);
 wild=bake(()=>{LOWB=all||(th()&&bs0()>24?2:false);for(let x=cx-n;x<=cx+n;x++)for(let z=cz-n;z<=cz+n;z++){const q=Math.abs(x*73+z*137+x*z*11)%11,X=x*g+q*.2,Z=z*g-q*.2;if(!out(X,Z))continue;if(hidden&&!all&&Math.hypot(X-hidden.x,Z-hidden.z)<2.4)continue;const hw=Math.abs(x*31+z*17+x*z*7);if(!th()&&q>=5&&(all?q===5&&hw%2:hw%5<2)){wildF(X,Z,hw>>1);continue}if(q<3)tree(X,Z);else if(q<5)leafy(X,Z,q*7+x*3+z);else if(th()){if(q===5||q===6)th().small(X,Z,Math.abs(x*7+z*13))}else if(q===5)flower(X,0,Z,0xffffff);else if(q===6&&thOn()&&!env.snow)thing(['mushg','stump','fyel','fpur'][Math.abs(x+z)%4],X,0,Z,.32,x)}LOWB=false});scene.add(wild)}
 function cat(x,z,i){
 const c=[0xf2a24b,0x3a3a3a,0xf4f1ea,0x9a9aa2,0xc98b5a][i%5],g=new THREE.Group(),old=world;g.position.set(x,0,z);g.rotation.y=i*2.1;old.add(g);world=g;
@@ -1754,7 +1774,7 @@ function setMode(m){if(room){const w=m==='walk';back.walking=false;leaveRoom();i
 if(mode==='walk'){zoom=view==='all'?.42:.5;draw()}else{if(was){zoom=1;pan=[0,0]}draw();if(mode==='deco'){zoom=.85;render()}}}
 const push=(p,x,z,hx,hz)=>{const dx=p[0]-x,dz=p[1]-z,ox=hx-Math.abs(dx),oz=hz-Math.abs(dz);if(ox>0&&oz>0){if(ox<oz)p[0]+=dx<0?-ox:ox;else p[1]+=dz<0?-oz:oz}};
 function collide(x,z){const p=[x,z];if(room&&room.lib){p[0]=Math.max(-6,Math.min(6,p[0]));p[1]=Math.max(-3,Math.min(5.2,p[1]));push(p,0,-1.9,1.4,1.4);for(const s of[-1,1])push(p,s*3.9,1.3,1.2,1);return p}if(room){p[0]=Math.max(-2.4,Math.min(2.4,p[0]));p[1]=Math.max(-2.9,Math.min(.3,p[1]));for(const q of roomHit)push(p,...q);return p}
-if(view==='all'){for(const s of [...spots,{x:LIBP[0],z:LIBP[1],r:LIBR-.4}]){const d=Math.hypot(p[0]-s.x,p[1]-s.z),q=s.r+.5;if(d<q&&d>.01){p[0]=s.x+(p[0]-s.x)*q/d;p[1]=s.z+(p[1]-s.z)*q/d}}return[Math.max(cityB[0]-10,Math.min(cityB[1]+10,p[0])),Math.max(cityB[2]-10,Math.min(cityB[3]+10,p[1]))]}
+if(view==='all'){for(const s of spots)for(let n=0;n<2;n++){const v=s.v;let m=-1e9,k=0;DIRS.forEach((d,i)=>{const q=(p[0]-v.p[0])*d[0]+(p[1]-v.p[1])*d[1]-v.h[i];if(q>m){m=q;k=i}});if(m<.5){p[0]+=DIRS[k][0]*(.5-m);p[1]+=DIRS[k][1]*(.5-m)}}for(const s of [{x:LIBP[0],z:LIBP[1],r:LIBR-.4}]){const d=Math.hypot(p[0]-s.x,p[1]-s.z),q=s.r+.5;if(d<q&&d>.01){p[0]=s.x+(p[0]-s.x)*q/d;p[1]=s.z+(p[1]-s.z)*q/d}}return[Math.max(cityB[0]-10,Math.min(cityB[1]+10,p[0])),Math.max(cityB[2]-10,Math.min(cityB[3]+10,p[1]))]}
 for(const s of spots)push(p,s.x,s.z,.98,.93);[p[0],p[1]]=dry(pick,LAY,p);push(p,0,-.6,2.75,2.9);const l=span/2+11;return p.map(v=>Math.max(-l,Math.min(l,v)))}
 function walkTo(x,z){[x,z]=collide(x,z);me.stuck=0;if(room||view==='all'||Math.hypot(x-me.x,z-me.z)<1.7){me.path=[[x,z]];return}
 const nodeNear=(a,b)=>{let best=null,bd=1e9;for(let i=LAY.i0;i<=LAY.i1;i++)for(let j=LAY.j0;j<=LAY.j1;j++)if(nodeIn(LAY,i,j)){const d=Math.hypot(((i+.5)*S-a)*AK,(j+.5)*S-b)+(((i+.5)*S-creekX(pick,b))*(a-creekX(pick,b))<0?4:0);if(d<bd){bd=d;best=[i,j]}}return best};
@@ -1768,7 +1788,7 @@ const sp=view==='all'&&!room?5.4:2.7,go=Math.hypot(vx,vz),inn=me.g.userData.inne
 if(go>.05){const [x,z]=collide(me.x+vx*sp*dt,me.z+vz*sp*dt),moved=Math.hypot(x-me.x,z-me.z);me.stuck=me.path.length&&moved<sp*dt*.25?me.stuck+dt:0;if(me.stuck>.6)me.path=[];me.x=x;me.z=z;let d=(Math.atan2(vx,vz)-me.face)%6.283;if(d>3.1416)d-=6.283;if(d<-3.1416)d+=6.283;me.face+=d*Math.min(1,dt*12);me.ph+=dt*13;const man=me.g.userData.kay;pose(me.g,man?'Walking_A':'walk',me.ph/6.283*.9);inn.position.y=man?0:Math.abs(Math.sin(me.ph))*.07;inn.rotation.z=man?0:Math.sin(me.ph)*.07}else{const man=me.g.userData.kay;if(man)me.ph+=dt*.45;pose(me.g,'Idle',man?me.ph:0);inn.position.y=0;inn.rotation.z=0}
 putMe();petStep(me.pet,me.x,me.z,me.face,0,dt,me.g);if((nearAt-=dt)<0){nearAt=.2;lookAround()}}
 function lookAround(){if(room||findNear())return;
-if(view==='all'){let s=nearLib(me.x,me.z,LIBR+1.3)&&!visit?LIB:null;if(!s)for(const o of spots)if(Math.hypot(o.x-me.x,o.z-me.z)<o.r+1.3)s=o;if(s!==near){near=s;if(s===LIB)card('책마을 도서관',['읽은 책을 모아 보고 새 책을 구경해요.'],[['들어가기',()=>enterLib(),'go']]);else if(s)card(`${s.v.g} 마을 입구`,[`책 건물 ${s.v.bs.length}채가 있어요.`],[['들어가기',()=>goVillage(s.v.g),'go']]);else $('card').hidden=true}return}
+if(view==='all'){let s=nearLib(me.x,me.z,LIBR+1.3)&&!visit?LIB:null;if(!s)s=townAt(me.x,me.z,1.3)||null;if(s!==near){near=s;if(s===LIB)card('책마을 도서관',['읽은 책을 모아 보고 새 책을 구경해요.'],[['들어가기',()=>enterLib(),'go']]);else if(s)card(`${s.v.g} 마을 입구`,[`책 건물 ${s.v.bs.length}채가 있어요.`],[['들어가기',()=>goVillage(s.v.g),'go']]);else $('card').hidden=true}return}
 let s=null;for(const o of spots)if(Math.hypot(o.x-me.x,o.z+1.1-me.z)<.62)s=o;
 if(!s&&hidden){const d=Math.hypot(hidden.x-me.x,hidden.z-me.z);if(d<1.35)s=hidden;else if(d<5.5&&!hidden.found&&!hidden.hint){hidden.hint=true;$('info').textContent='어디선가 반짝이는 빛이 보여요. 가까이 가 보세요.'}}
 if(s===near)return;near=s;if(!s){$('card').hidden=true;return}if(s===hidden){if(!hidden.found&&!visit){(cfg.found=cfg.found||{})[pick]=1;keep();const at=[me.x,me.z,me.face];draw();me.x=at[0];me.z=at[1];me.face=at[2];putMe();near=hidden;render();const t=SECRET[hidden.k];card(`숨은 장소 발견: ${t[0]}`,[t[1],`꾸미기 물건에 '${DECO[t[2]].n}'이 새로 생겼어요.`,`지금까지 찾은 숨은 장소 ${Object.keys(cfg.found).length}곳`],[])}else{const t=SECRET[hidden.k];card(t[0],[t[1]],[])}return}
@@ -1874,14 +1894,14 @@ const r=$('c').getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
 const ray=new THREE.Raycaster(),h=new THREE.Vector3();ray.setFromCamera(new THREE.Vector2(mx/r.width*2-1,1-my/r.height*2),cam);const hh=houseHit(ray.ray);
 if(!moving&&mode!=='deco'&&findHit(mx,my,r)){findTap();return}
 if(!moving&&mode!=='deco'){let best=null,far=Math.max(9,Math.min(32,.62*r.height/(reach*zoom)*(view==='all'&&!room?CS:1)));for(const a of actors){const v=new THREE.Vector3(),m=a.g.matrixWorld.elements,s=(view==='all'&&!room?CS:1);v.set(m[12],m[13]+.45*s,m[14]);if(hh&&v.distanceTo(cam.position)>hh.t+.3)continue;v.project(cam);const q=Math.hypot((v.x+1)/2*r.width-mx,(1-v.y)/2*r.height-my);if(v.z<1&&q<far){far=q;best=a}}
-if(best&&view==='all'&&!room&&!best.me1&&!best.land){if(mode!=='walk'){const m=best.g.matrixWorld.elements,v=spots.find(s=>Math.hypot(s.x-m[12],s.z-m[14])<s.r+.8);if(v){goVillage(v.v.g);return}if(!best.npc&&best.b){goVillage(best.b.genre);return}meet(best);return}}
+if(best&&view==='all'&&!room&&!best.me1&&!best.land){if(mode!=='walk'){const m=best.g.matrixWorld.elements,v=townAt(m[12],m[14]);if(v){goVillage(v.v.g);return}if(!best.npc&&best.b){goVillage(best.b.genre);return}meet(best);return}}
 else if(best){meet(best);return}}
 if(!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),h))return;
 if(room&&room.lib){if(h.z<-2.6)libOpen(h.x);return}
 if(room){if(h.z<-3.5)wallTurn(true);return}
 const on=hh&&hh.t<h.distanceTo(cam.position)?hh.s:null;if(mode==='deco')return;
 if(view==='all'&&!moving&&nearLib(h.x,h.z+1.2,5.6)&&!visit){mode==='walk'?walkTo(LIBP[0],LIBP[1]+6.4):enterLib();return}
-if(view==='all'){const here=spots.find(s=>Math.hypot(s.x-h.x,s.z-h.z)<s.r+.8),cell=here?here.cell:cityCell(h.x,h.z);
+if(view==='all'){const here=townAt(h.x,h.z),cell=here?here.cell:moving&&first?cityCell(h.x,h.z,first):null;
 if(moving&&!visit){if(first&&String(cell)==='0,0'){$('info').textContent='거기는 도서관 자리예요. 다른 땅을 눌러 주세요.';return}if(first){const from=cfg.pos[first];if(here)cfg.pos[here.v.id]=from;cfg.pos[first]=cell;first=null;moving=false;keep();const b=mid.slice();draw();pan[0]+=b[0]-mid[0];pan[1]+=b[1]-mid[1];render()}
 else if(here){first=here.v.id;$('info').textContent=`${first} 마을을 옮겨요. 놓을 땅을 누르세요.`}}
 else if(mode==='walk')walkTo(h.x,h.z);else if(here)goVillage(here.v.g)}
@@ -2367,7 +2387,7 @@ cyl(1.75,1.85,.3,st2,0,2.9,-1.1,30);cyl(1.55,1.55,.85,st,0,3.2,-1.1,30);for(let 
 dome(1.6,rf,0,4.15,-1.1);for(let i=0;i<8;i++){const r=mesh(new THREE.TorusGeometry(1.61,.03,6,20),gd,0,4.15,-1.1);r.scale.y=1;r.rotation.y=i*.3927}cyl(.28,.32,.5,0xffffff,0,5.68,-1.1,14);cyl(0,.34,.35,gd,0,6.16,-1.1,14);ball(.09,gd,0,6.56,-1.1);
 for(const s of[-1,1]){const w=world,q=new THREE.Group();q.position.set(s*3.4,0,2.6);w.add(q);world=q;DECO.fount.f();world=w;cyl(.3,.34,.5,st2,s*2.65,0,3.1,12);const L=ball(.22,gd,s*2.65,.72,3.1);L.scale.set(.8,.9,1.2);ball(.17,gd,s*2.65,.98,3.28);ring(.17,.06,gd,s*2.65,.98,3.22);cyl(.03,.03,2.2,0x3a3f48,s*2.3,0,1.9,6);box(.42,1.1,.02,s<0?0xb4472e:0x2f5f8a,s*2.3+s*.22,1,1.9);for(const z of[1.2,4.1])lampAt(s*4.6,z);leafy(s*4.9,-2.6,3);leafy(s*3.9,-4,5);leafy(s*1.6,-4.7,7)}
 for(let i=0;i<9;i++)for(const s of[-1,1])flower(s*(1.35+(i%3)*.26),0,3.5+Math.floor(i/3)*.3,[0xf48fb1,0xf5c542,0xffffff][i%3],i%2);strip([[0,3],[0,5.7]],1.5,0xc0392b,.006)}
-function libraryAt(){LIBP=cityAt(0,0);const g=new THREE.Group();g.position.set(LIBP[0],0,LIBP[1]);g.add(bake(libraryHouse));const t=textPlane(['책마을 도서관'],2.7,.32,{bg:'#5b3a22',ink:'#ffe9b0'});t.position.set(0,2.86,1.285);g.add(t);world.add(g)}
+function libraryAt(){LIBP=[0,0];const g=new THREE.Group();g.position.set(LIBP[0],0,LIBP[1]);g.add(bake(libraryHouse));const t=textPlane(['책마을 도서관'],2.7,.32,{bg:'#5b3a22',ink:'#ffe9b0'});t.position.set(0,2.86,1.285);g.add(t);world.add(g)}
 const libOpen=x=>{libNow=x<-2.6?'읽은 책':'책 구경하기';libAll=x>2.6?'이번 주 베스트셀러':x<-2.6?'':'나를 위한 추천';libFind='';libView();$('lib').scrollIntoView({block:'nearest'})},nearLib=(x,z,r=LIBR)=>Math.hypot(x-LIBP[0],z-LIBP[1])<r;
 function enterLib(t){back={angle,x:LIBP[0],z:LIBP[1]+7.6,walking:mode==='walk'};mode='walk';room=LIB;joy=null;angle=0;zoom=1;pan=[0,0];near=null;libNow=t||libNow;$('card').hidden=true;draw();libView()}
 function hallIn(){mid=[0,0];span=14;reach=12.4;const done=books.filter(b=>(b.status||'완독')==='완독'),st=0xf3ead6,wd=0x8a5a34,recs=recommend(3),best=bestNow().slice(0,3);
@@ -2601,7 +2621,7 @@ const SNAP=3000,SNAPT=1000;let snapF=null,snapU='',snapBusy=false;
 // 집, 나무, 인물이 사진에서 차지하는 자리(카메라 앞 1만큼 떨어진 면에서의 좌우와 위아래)
 function snapBox(){const v=new THREE.Vector3(),B=[9,-9,9,-9],all=view==='all',r=span/2+2;cam.updateMatrixWorld(true);scene.updateMatrixWorld(true);
 const put=(x,y,z)=>{v.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);if(v.z>-.1)return;const a=v.x/-v.z,b=v.y/-v.z;B[0]=Math.min(B[0],a);B[1]=Math.max(B[1],a);B[2]=Math.min(B[2],b);B[3]=Math.max(B[3],b)};
-const L=all?spots.filter(s=>s.v&&(s.v.bs.length||s.v.l)):[];for(const s of L)put(s.x,4.4,s.z);if(all)L.push({x:LIBP[0],z:LIBP[1],r:LIBR});for(const s of L)for(let i=0;i<12;i++)put(s.x+Math.sin(i*.5236)*(s.r+1.6),0,s.z+Math.cos(i*.5236)*(s.r+1.6));
+const L=all?spots.filter(s=>s.v&&(s.v.bs.length||s.v.l)):[];for(const s of L)put(s.x,4.4,s.z);if(all)L.push({x:LIBP[0],z:LIBP[1],r:LIBR});for(const s of L)if(s.v)for(const p of s.v.O)put(s.x+p[0]*1.05,0,s.z+p[1]*1.05);else for(let i=0;i<12;i++)put(s.x+Math.sin(i*.5236)*(s.r+1.6),0,s.z+Math.cos(i*.5236)*(s.r+1.6));
 if(!all)for(let i=0;i<16;i++)put(mid[0]+Math.sin(i*.3927)*(r+.6),0,mid[1]+Math.cos(i*.3927)*(r+.6));
 const w=new THREE.Vector3();world.traverseVisible(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.geometry.attributes.position)return;const p=o.geometry.attributes.position,n=p.count,st=n>3000?3:1;for(let i=0;i<n;i+=st){w.set(p.getX(i),p.getY(i),p.getZ(i)).applyMatrix4(o.matrixWorld);if(w.y>.4&&(all?avoid.some(a=>a[2]>2.7&&Math.hypot(a[0]-w.x,a[1]-w.z)<a[2]):Math.hypot(w.x-mid[0],w.z-mid[1])<r))put(w.x,w.y,w.z)}});return B}
 function snapDraw(size){const all=view==='all',t0=all?.78:tilt,fog=scene.fog;let d=reach,B;pan=[0,0];zoom=1;if(findG)findG.g.visible=false;wilds();render();
