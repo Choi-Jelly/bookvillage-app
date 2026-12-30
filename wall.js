@@ -16,6 +16,7 @@ const WALLW=3.5; // 벽에서 화면 너비에 담기는 길이
 #rwall .top{display:flex;gap:14px;padding:6px 2px 0;flex:none;align-items:stretch}
 #rwall .frame{position:relative;flex:none;width:116px;padding:4px;align-self:flex-start;background:#26272a;box-shadow:0 10px 18px -6px rgba(20,18,16,.45),0 1px 3px rgba(20,18,16,.3)}
 #rwall .frame>div{display:block;border:9px solid #fcfbf8;box-shadow:none;border-radius:0;aspect-ratio:2/3;padding:0;overflow:hidden}#rwall .frame canvas,#rwall .frame img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0}
+#rwall .frame:has(.ymark){margin-bottom:12px}#rwall .frame .ymark{position:absolute;left:0;top:100%;padding:3px 0;font-size:11px;color:var(--soft);white-space:nowrap}#rwall.night .frame .ymark{color:#d9d3c6}
 #rwall .tick{position:relative;flex:1;min-width:0;display:flex;background:var(--paper);box-shadow:0 8px 16px -6px rgba(20,18,16,.38),0 1px 2px rgba(20,18,16,.2)!important}
 #rwall .tick>div{flex:1;min-width:0;padding:11px 12px 10px 14px;border-top:4px solid var(--g);display:flex;flex-direction:column}
 #rwall .tick .stub{margin-bottom:6px;font-size:.8rem;font-weight:700;color:var(--g)}
@@ -77,7 +78,7 @@ if(!on){s.classList.remove('noted');if(w)wallShut(true),w.remove();wallBook=null
 if(w&&wallBook===room&&(wallOpen||!force)){w.classList.toggle('night',!!env.night);return}
 if(w)w.remove();wallBook=room;wallOpen='';wallHang(room)}
 function wallHang(b){const G0=hex(blend(G[b.genre]||0x888888,0x2a2018,.22)),w=el('div','');w.id='rwall';w.style.setProperty('--g',G0);w.classList.toggle('night',!!env.night);
-const top=el('div','','top'),fr=el('div','','frame');fr.append(coverEl(b));top.append(fr,wallTicket(b));
+const top=el('div','','top'),fr=el('div','','frame');fr.append(coverEl(b));if(yOn(b))fr.append(yMark(b));top.append(fr,wallTicket(b));
 const slipQ=wallQs(b),page=wallPage(b),shelf=el('div','','shelf');w.append(top,page);
 if(slipQ.length||!visit){const q=slipQ[slipQ.length-1],s=el('button','',q?'slip':'slip none');if(q){s.append(el('p',`“${q.text}”`),el('small',[q.p?`${q.p}쪽`:'',slipQ.length>1?`문장 ${slipQ.length}개 모두 보기`:''].filter(Boolean).join(', ')))}else{const p=el('p','마음에 남은 문장');p.append(wallPen());s.append(p)}s.onclick=()=>wallBig('문장',!q);w.append(s)}
 w.append(shelf);$('stage').append(w);wallNotes();wallSee?.disconnect();if(window.ResizeObserver){wallSee=new ResizeObserver(wallFit);wallSee.observe(w)}document.fonts?.load('24px "책마을 손글씨"','가').then(wallFit).catch(()=>{})}
