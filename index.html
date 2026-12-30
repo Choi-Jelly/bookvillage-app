@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='2732213684';if(!V)return;
+(()=>{const V='1415562188';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -29,7 +29,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)touched=fal
 addEventListener('pageshow',back);addEventListener('focus',back);look()})();
 </script>
 <script src="i18n.js?v=4186691787"></script>
-<script>{const f={en:'lang/en.js?v=2276851654',ja:'lang/ja.js?v=1095519034',zh:'lang/zh.js?v=219229557'}[LANG];if(f)document.write('<script src="'+f+'"><\/script>')}</script>
+<script>{const f={en:'lang/en.js?v=2551379932',ja:'lang/ja.js?v=1795001704',zh:'lang/zh.js?v=1424839708'}[LANG];if(f)document.write('<script src="'+f+'"><\/script>')}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -270,7 +270,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="marks.js?v=2755911398"></script>
 <script src="places.js?v=3272790540"></script>
 <script src="about.js?v=819753004"></script>
-<script src="comics.js?v=759730438"></script>
+<script src="comics.js?v=1756109757"></script>
 <script src="wall.js?v=1543790076"></script>
 <script src="finds.js?v=1548016238"></script>
 <script src="genre.js?v=3462253105"></script>
@@ -283,6 +283,8 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script>
 // 일반 웹 주소(깃허브 페이지)에서 열렸는지. Claude 안이나 스마트폰 앱에서는 false입니다
 const WEB=!window.claude&&!window.BOOKAPP;
+// 문의 이메일. publish.sh가 public/contact.txt의 주소로 채웁니다. 비어 있으면 문의와 개인정보 처리방침이 화면에 나오지 않습니다
+const HELPMAIL='',PRIVACY='https://choi-jelly.github.io/bookvillage-app/privacy.html'+(LANG==='ko'?'':'#en');
 // 새 버전으로 바꿔 열어도 잃을 것이 없는 때인지 (맨 위의 새 버전 확인이 씁니다). 쓰던 글, 고른 사진, 열린 창이 있으면 기다립니다
 function calm(){return !visit&&!FE&&!room&&!mode&&!TR&&!editing&&!finding&&!tryT&&!cover&&!bkBusy&&!document.querySelector('dialog[open]')&&!['title','memo','capv','bin','qt','qm','code','wallt','clem','clpw','cldp'].some(id=>$(id)?.value.trim())&&![...document.querySelectorAll('.shp input')].some(x=>x.value)}
 const G={'소설':0x3f6fb5,'추리':0x6b4a86,'과학':0x2f8f83,'에세이':0xd07b52,'자기계발':0xd14b3d,'전문서적':0x3d5a73,'인문·역사':0x2f6f5e,'시':0x8a6fc0,'건강':0x2faa6a,'종교':0x8a7a4f,'외국어':0x2a8fbd,'여행':0xe0733a,'어린이':0xf06292,'청소년':0x4a6fd0,'경제/경영':0x1f7a8c,'취미/실용/스포츠':0xd9a21b,'만화/애니':0x9c4dcc,'예술':0xc2185b,'사회·정치':0x546e7a,'요리':0xbf5b2c},names=Object.keys(G);
@@ -3097,6 +3099,7 @@ $('syx').onclick=()=>$('story').close();$('syp').onclick=()=>{$('story').close()
 window.PLUS_ON=1;$('pap').textContent=won(PLUS.all);$('plp1').textContent=won(PLUS.land);$('plp2').textContent=won(PLUS.themes);$('pas').textContent=`따로 사면 ${won(PLUS.land+PLUS.themes)}. 책 100권이면 한 권에 ${won(PLUS.all/100)}꼴이에요`;triTick();
 // ---------- 진짜 앱에서만: 날씨, 구매 복원, 저절로 저장, 알림. 그리고 만든 이와 출처 ----------
 $('credb').onclick=()=>{$('guide').close();$('credd').showModal()};$('credx').onclick=()=>$('credd').close();
+if(HELPMAIL){const p=el('p',''),a=(t,h)=>{const e=el('a',t);e.href=h;e.target='_blank';e.rel='noopener';return e};p.id='credm';p.append(a('문의와 신고','mailto:'+HELPMAIL),' / ',a('개인정보 처리방침',PRIVACY));$('credd').append(p)}
 async function appWx(){if(!APP.wxApi||!navigator.onLine){wxNote='지금은 날씨를 가져올 수 없어요. 인터넷에 연결되면 다시 확인할게요.';return}const city=cfg.city,p=regionAt(city);if(!p)return;const r=await fetch(`${APP.wxApi}?lat=${p[0]}&lon=${p[1]}`);if(!r.ok)throw Error('날씨 '+r.status);const d=await r.json();if(cfg.city!==city)return;if(!SKIES.includes(d.sky)){wxNote='날씨 자료를 찾지 못했어요. 조금 뒤 다시 눌러 주세요.';return}const t=Math.round(parseFloat(d.temp));cfg.wxr={c:city,w:d.sky,t:Number.isFinite(t)?t:'',at:Date.now()};keep()}
 // 산 것을 다시 열어 줍니다. 땅 30채는 쓴 만큼 이미 저장돼 있어 복원 대상이 아닙니다
 function applyOwned(ids){const a=new Set(ids),th=a.has('all')||a.has('themes'),ld=a.has('all')||a.has('landall');let ch=false;if(th&&!cfg.pack){cfg.pack=1;tryT=null;keep();ch=true}if(ld&&cfg.land.cap<1e8){cfg.land.cap=1e9;landFix();landRedo();ch=true}homeRows();return ch}
@@ -3159,5 +3162,5 @@ setInterval(()=>{if(!document.hidden)askWx()},60000);document.addEventListener('
 </script>
 <script src="pets.js?v=2624700437"></script>
 <script src="things.js?v=61042018"></script>
-<script src="cloud.js?v=537302205"></script>
+<script src="cloud.js?v=3633258419"></script>
 <script>modelsReady();bkAfter()</script></body></html>
