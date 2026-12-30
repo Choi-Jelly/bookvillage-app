@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='2091965571';if(!V)return;
+(()=>{const V='1027393390';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -93,7 +93,7 @@ h1{display:flex;gap:8px;align-items:end}h1 input{min-width:0}#helpb{flex:none;fo
 .meter,.track{height:10px;border-radius:5px;background:color-mix(in srgb,var(--sub) 22%,transparent);overflow:hidden;margin:8px 0}.meter i,.track i{display:block;height:100%;background:var(--accent);border-radius:0 5px 5px 0}
 .stars{gap:0;margin:0 0 8px}.stars button,.stars button[aria-pressed=true]{border:0;background:none;color:var(--accent);font-size:1.6rem;padding:0 6px;min-width:44px;min-height:44px}.st{display:block;color:var(--accent)}
 #tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}#tiles .hit{margin:0}#tiles b{font-size:1.25rem}
-.pager{align-items:center;justify-content:center}.pager b{min-width:120px;text-align:center}.pager button{min-width:44px}
+.pager{align-items:center;justify-content:center}.pager select{width:auto;flex:none;margin:0;padding:8px;font-weight:700}#cm{min-width:3em;text-align:center}.pager button:disabled{opacity:.35}.pager button{min-width:44px}
 .bar{display:grid;grid-template-columns:5.6em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:.95rem}.bar .track{margin:5px 0;background:none}.bar b{font-weight:400;text-align:right}
 #cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.day{position:relative;padding:0;aspect-ratio:1;border-color:transparent;background:none;font-size:.9rem}.day.read{background:color-mix(in srgb,var(--accent) 24%,var(--card))}.day.today{border-color:var(--ink)}.day i{position:absolute;right:4px;bottom:4px;width:9px;height:12px;border-radius:1px 2px 2px 1px;box-shadow:0 0 0 1.5px var(--card)}
 #guide{max-width:420px;width:calc(100% - 32px);border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px}#guide::backdrop{background:rgba(10,20,18,.6)}#gview{width:130px;height:130px;margin:0 auto;cursor:default}#gt{margin:4px 0 8px;font-size:1.3rem;text-align:center;outline:0}#gl{padding-left:20px;min-height:9.5em}#gn{text-align:center;color:var(--sub);margin:0}#guide nav{justify-content:space-between}
@@ -186,14 +186,14 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <p id="total"></p><ul id="shelf"></ul>
 </div>
 <div id="stat" hidden>
-<nav class="pager"><button id="yprev" aria-label="이전 해">‹</button><b id="sy"></b><button id="ynext" aria-label="다음 해">›</button></nav>
+<nav class="pager"><button id="yprev" aria-label="이전 해">‹</button><select id="sy" aria-label="통계를 볼 해"></select><button id="ynext" aria-label="다음 해">›</button></nav>
 <div class="pn"><h2>독서 목표</h2><p id="goalmsg"></p><div class="meter" id="goalbar"><i></i></div>
 <div class="find"><input id="goal" type="number" min="0" max="999" inputmode="numeric" aria-label="한 해 목표 권수" placeholder="한 해 목표 권수"><button id="goalsave">목표 저장</button></div></div>
 <div id="tiles"></div><nav id="yearn"><button id="filmb" class="go">영화로 돌아보기</button><button id="yearb">그림으로 돌아보기</button></nav>
 <div class="pn"><h2>달마다 지은 집</h2><div id="bym"></div><p id="mmsg" aria-live="polite"></p>
 <details id="undat" hidden><summary id="undn"></summary><p><small>날짜를 넣으면 위의 집과 달력에 함께 나와요.</small></p><div id="undl"></div></details></div>
 <div class="pn"><h2>장르별 권수</h2><div id="byg"></div><p id="nog"><small>책을 다 읽으면 장르마다 색 막대가 자라요.</small></p></div>
-<div class="pn"><h2>독서 달력</h2><nav class="pager"><button id="cprev" aria-label="이전 달">‹</button><b id="cm"></b><button id="cnext" aria-label="다음 달">›</button></nav>
+<div class="pn"><h2>독서 달력</h2><nav class="pager"><button id="cprev" aria-label="이전 달">‹</button><select id="cy" aria-label="달력을 볼 해"></select><b id="cm"></b><button id="cnext" aria-label="다음 달">›</button></nav>
 <div id="cal"></div><p><small>색칠된 날은 읽은 날, 작은 책은 완독한 날이에요. 날짜를 누르면 내용이 보여요.</small></p><p id="daymsg" aria-live="polite"></p></div>
 </div>
 <h2 id="toolh">기록 관리</h2><div id="tools">
@@ -2235,17 +2235,22 @@ $('bym').replaceChildren(s);const q=$('mmsg');if(!fin.length){q.replaceChildren(
 function genreBars(by,tot){const mx=Math.max(1,...by.map(r=>r[1]));$('byg').replaceChildren(...by.map(([k,n])=>{const r=el('div','','gr'),t=el('span','','gb'),i=el('i','');i.style.width=Math.max(6,n/mx*100)+'%';i.style.background=G[k]!==undefined?vivid(G[k]):'var(--sub)';t.append(i);r.append(el('span',k,'gk'),t,el('b',`${n}권`));r.setAttribute('aria-label',`${k} ${n}권`);return r}))}
 // 끝낸 날이 없어 통계에서 빠진 책은 여기서 바로 날짜를 넣습니다
 function undated(){const a=books.filter(b=>(b.status||'완독')==='완독'&&!endB(b)),q=$('undat');q.hidden=!a.length;if(!a.length)return;if(!q.dataset.s){q.dataset.s=1;q.open=!books.some(b=>endB(b).startsWith(String(statY)))}$('undn').textContent=`끝낸 날이 없는 책 ${a.length}권`;$('undl').replaceChildren(...a.slice(0,30).map(b=>{const l=el('label',''),i=el('input','');i.type='date';i.max=today();i.setAttribute('aria-label',`${b.title} 끝낸 날`);i.onchange=()=>{if(!i.value){if(i.dataset.d){b.end='';store();delete i.dataset.d}return}if(!/^\d{4}-\d\d-\d\d$/.test(i.value)||i.value>today())return;b.end=i.value;store();i.dataset.d=1};i.onblur=()=>{if(!i.dataset.d)return;statY=+b.end.slice(0,4);pickM=+b.end.slice(5,7);setTimeout(()=>{list();stats()},0)};l.append(el('span',b.title),i);return l}))}
-function stats(){const y=String(statY),fin=books.filter(b=>endOf(b).startsWith(y)),lg=logs.filter(l=>l.d.startsWith(y)),st=fin.filter(b=>b.star),ys=[...books.map(b=>+endOf(b).slice(0,4)),...logs.map(l=>+l.d.slice(0,4)),+today().slice(0,4)].filter(Boolean);
-$('sy').textContent=`${statY}년`;$('yprev').disabled=statY<=Math.min(...ys);$('ynext').disabled=statY>=Math.max(...ys);
-const g=+cfg.goal||0;$('goalmsg').textContent=g?`목표 ${g}권 중 ${fin.length}권`+(fin.length>=g?', 목표를 이뤘어요!':`, ${g-fin.length}권 남았어요.`):'올해 몇 권 읽고 싶은지 정해 보세요.';$('goalbar').hidden=!g;$('goalbar').firstElementChild.style.width=g?Math.min(100,fin.length/g*100)+'%':0;if(document.activeElement!==$('goal'))$('goal').value=g||'';
+// 기록이 없는 해도 볼 수 있게 30년 전부터 올해까지, 기록이 더 멀리 있으면 거기까지 고릅니다
+function yearSpan(){const t=+today().slice(0,4);let lo=t-30,hi=t;for(const d of[...books.map(endOf),...logs.map(l=>l.d)]){const y=+d.slice(0,4);if(y>=1900&&y<=2100){lo=Math.min(lo,y);hi=Math.max(hi,y)}}return[lo,hi]}
+function yearPick(s,y){let [lo,hi]=yearSpan();lo=Math.min(lo,y);hi=Math.max(hi,y);const k=`${lo}-${hi}`;if(s.dataset.k!==k){s.dataset.k=k;s.replaceChildren(...Array.from({length:hi-lo+1},(_,i)=>new Option(`${hi-i}년`,hi-i)))}s.value=y}
+// 통계의 해를 바꾸면 아래 달력도 같은 해로 갑니다. 아직 오지 않은 달이 되면 이번 달을 보여 줍니다
+function goYear(y){statY=y;const c=y+calM.slice(4),t=today().slice(0,7);calM=y===+t.slice(0,4)&&c>t?t:c;$('daymsg').textContent='';stats()}
+function stats(){const y=String(statY),fin=books.filter(b=>endOf(b).startsWith(y)),lg=logs.filter(l=>l.d.startsWith(y)),st=fin.filter(b=>b.star),[lo,hi]=yearSpan();
+yearPick($('sy'),statY);$('yprev').disabled=statY<=lo;$('ynext').disabled=statY>=hi;
+const g=+cfg.goal||0;$('goalmsg').textContent=g?`목표 ${g}권 중 ${fin.length}권`+(fin.length>=g?', 목표를 이뤘어요!':statY<+today().slice(0,4)?'을 읽었어요.':`, ${g-fin.length}권 남았어요.`):'올해 몇 권 읽고 싶은지 정해 보세요.';$('goalbar').hidden=!g;$('goalbar').firstElementChild.style.width=g?Math.min(100,fin.length/g*100)+'%':0;if(document.activeElement!==$('goal'))$('goal').value=g||'';
 const n=streak();$('tiles').replaceChildren(...[['완독',`${fin.length}권`],['완독한 책 쪽수',`${fin.reduce((a,b)=>a+(+b.pages||0),0).toLocaleString('ko')}쪽`],['타이머로 잰 시간',hm(lg.reduce((a,l)=>a+l.m,0))],['평균 별점',st.length?(st.reduce((a,b)=>a+b.star,0)/st.length).toFixed(1):'없음'],['연속으로 읽은 날',`${n}일`],['읽은 날',`${new Set(lg.map(l=>l.d)).size}일`]].map(([k,v])=>{const d=el('div','','hit');d.append(el('b',v),el('small',k));return d}));
 street(fin);undated();
 const by=names.map(k=>[k,fin.filter(b=>b.genre===k).length]).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]),rest=by.slice(7).reduce((a,r)=>a+r[1],0);genreBars(rest?by.slice(0,7).concat([['그 밖',rest]]):by,fin.length);$('nog').hidden=!!by.length;calendar()}
-function calendar(){const [y,m]=calM.split('-').map(Number),first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate(),c=[];$('cm').textContent=`${y}년 ${m}월`;for(const d of'일월화수목금토')c.push(el('small',d));for(let i=0;i<first;i++)c.push(el('span',''));
+function calendar(){const [y,m]=calM.split('-').map(Number),first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate(),c=[];yearPick($('cy'),y);$('cm').textContent=`${m}월`;for(const d of'일월화수목금토')c.push(el('small',d));for(let i=0;i<first;i++)c.push(el('span',''));
 for(let i=1;i<=days;i++){const d=`${calM}-${String(i).padStart(2,'0')}`,l=logs.filter(x=>x.d===d),f=books.filter(b=>endOf(b)===d),b=el('button','','day');b.append(el('span',String(i)));if(l.length||f.length)b.classList.add('read');if(d===today())b.classList.add('today');if(f.length){const q=el('i','');q.style.background=hex(G[f[0].genre]||0x666666);b.append(q)}
 b.setAttribute('aria-label',`${m}월 ${i}일${f.length?`, 완독 ${f.length}권`:''}${l.length?', 읽은 기록 있음':''}`);b.onclick=()=>{const t=[...f.map(x=>`『${x.title}』 완독`),...l.map(x=>[`『${x.t}』`,x.p?`${x.p}쪽`:'',x.m?hm(x.m):''].filter(Boolean).join(' '))];$('daymsg').textContent=`${m}월 ${i}일: ${t.length?t.join(', '):'기록이 없어요.'}`};c.push(b)}$('cal').replaceChildren(...c)}
 const moveCal=n=>{const [y,m]=calM.split('-').map(Number),d=new Date(y,m-1+n,1);calM=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;$('daymsg').textContent='';calendar()};
-$('cprev').onclick=()=>moveCal(-1);$('cnext').onclick=()=>moveCal(1);$('yprev').onclick=()=>{statY--;stats()};$('ynext').onclick=()=>{statY++;stats()};
+$('cprev').onclick=()=>moveCal(-1);$('cnext').onclick=()=>moveCal(1);$('yprev').onclick=()=>goYear(statY-1);$('ynext').onclick=()=>goYear(statY+1);$('sy').onchange=e=>goYear(+e.target.value);$('cy').onchange=e=>moveCal((+e.target.value-+calM.slice(0,4))*12);
 $('goalsave').onclick=()=>{const n=Math.floor(+$('goal').value);cfg.goal=n>0?Math.min(999,n):0;keep();$('goal').blur();stats()};
 // ---------- 처음 도움말 ----------
 const GUIDE=[
