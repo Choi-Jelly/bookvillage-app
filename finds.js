@@ -508,10 +508,10 @@ function findShow(list){findG=null;findFly=null;findD=null;if(room||visit||mode=
 if(view==='all'){const v=list&&list.find(v=>v.g===b.genre);if(!v)return;const r=v.rows.find(r=>r[0]===b),p=r?findSpot(b,r[1],v.L):[0,1.5*S];findPut([v.p[0]+p[0]*CS,v.p[1]+p[1]*CS,CS])}
 else if(b.genre===pick){const i=inG(pick).indexOf(b);if(LAY[i])findPut([...findSpot(b,LAY[i],LAY),1])}}
 // 집 앞 길모퉁이. 문과 이름표를 가리지 않게 옆으로 비켜 놓습니다
-// 집 앞 모서리의 두 자리 가운데 골목 팻말, 가로등, 꾸민 물건이 없는 쪽에 놓습니다
+// 집 앞 모서리의 두 자리 가운데 가로등, 꾸민 물건이 없는 쪽에 놓습니다
 const findSpot=(b,p,L)=>{const g=b.genre,[x,z]=lotAt(g,p),t=lotTurn(g,p),c=Math.cos(t),n=Math.sin(t),at=s=>[x+s*1.02*c+1.08*n,z-s*1.02*n+1.08*c],
-// 겹치면 안 되는 정도: 꾸민 물건, 팻말, 가로등 순서
-busy=s=>(decoOf(g).some(d=>{const D=DECO[d[0]];if(!D||D.flat)return false;const q=warp(g,d[1]*Q,d[2]*Q),w=at(s);return Math.hypot(q[0]-w[0],q[1]-w[1])<.3+(D.big||.3)*.7})?4:0)+((L&&L.signs||[]).some(q=>q.z===p[1]&&q.x-.5===p[0]+s*.5)?2:0)+([-2.5,3.5].includes(p[0]+s*.5)?1:0),h=hash(b.title+'자리')%2?1:-1;return at(busy(h)>busy(-h)?-h:h)};
+// 겹치면 안 되는 정도: 꾸민 물건, 가로등 순서
+busy=s=>(decoOf(g).some(d=>{const D=DECO[d[0]];if(!D||D.flat)return false;const q=warp(g,d[1]*Q,d[2]*Q),w=at(s);return Math.hypot(q[0]-w[0],q[1]-w[1])<.3+(D.big||.3)*.7})?4:0)+([-2.5,3.5].includes(p[0]+s*.5)?1:0),h=hash(b.title+'자리')%2?1:-1;return at(busy(h)>busy(-h)?-h:h)};
 function findMove(dt){const f=findG;if(!f)return;findT+=dt;const b=still.matches?0:Math.sin(findT*2.2),w=still.matches?1:.82+.18*Math.sin(findT*3.1);f.o.position.y=.09+b*.035;f.o.rotation.y=.5+(still.matches?0:findT*.7);f.s.position.y=.66+b*.035;const q=(view==='all'?.085:.066)*w;f.s.scale.set(q/f.k,q/f.k,1);f.s.material.rotation=b*.12;
 if(findFly){findFly.t+=dt;const t=Math.min(1,findFly.t/.7);f.o.position.y=.09+t*.9;f.o.rotation.y=.5+t*7;f.o.scale.setScalar(1.25*(t<.35?1+t:1.35*(1-(t-.35)/.65)+.001));f.s.material.opacity=1-t;if(t>=1){const g=f.g;findG=findFly=null;world.remove(g);drop(g)}}}
 // 누른 곳(화면 좌표)에 물건이 있는지

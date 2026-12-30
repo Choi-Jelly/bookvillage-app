@@ -19,22 +19,21 @@ const RESTK=['공터','놀이터','낚시터','분수터','나무 그늘','텃�
 function rowsOf(g,w){const h=bendOf(g).s,R=[],xs=[];for(let x=-w-2;x<=w+2;x++)if(x!==AX)xs.push(x);const full=(z,i)=>{// 광장 바로 뒤에는 늘 낚시터를, 바로 앞에는 큰 건물이 보이도록 가운데를 비워 다른 쉼터를 둡니다
 const K1=RESTK.filter(q=>q!=='낚시터'),k=z===-2||i&&i%6===5?'낚시터':K1[(h+i*(1+h%2*2))%5],near=[AX-1,AX+1][(h>>>i)&1],inner=z===2?0:[-1,0,-2][(h>>>(i+3))%3],rx=k==='낚시터'?near:inner;R.push({z,xs:xs.filter(x=>x!==rx),rest:{k,x:rx,z,s:k==='낚시터'?(rx<AX?1:-1):0}})},side=z=>{R.push({z,xs:xs.filter(x=>x<-1),side:1},{z,xs:xs.filter(x=>x>AX),side:1})};
 full(2,1);side(1);side(0);full(-2,0);side(-1);for(let i=3;i<=Math.max(w+2,3);i++){full(-i,i*2-4);full(i,i*2-3)}return R}
-// ---------- 골목 이름: 같은 시리즈, 같은 작가, 비슷한 이야기, 만난 계절, 두께 순서로 묶습니다 ----------
+// ---------- 골목 묶기: 같은 시리즈, 같은 작가, 비슷한 이야기, 만난 계절, 두께 순서로 묶습니다. 이름은 화면에 적지 않습니다 ----------
 const ALLEYH={마법학교:'마법',우물집:'마법',감옥:'마법',깃발경기장:'마법',모임회관:'마법',마법약공방:'마법',떠돌이천막:'마법',마법탑:'마법',등대:'바다',바닷가오두막:'바다',배집:'바다',천문대:'별빛',우주기지:'별빛',온실:'숲속',풍차:'숲속',농장:'숲속',산장:'숲속',풀지붕집:'숲속',12:'숲속',탐정사무소:'수수께끼',대저택:'수수께끼',흉가:'으스스한',편의점:'동네 가게',서점:'책방',빵집:'맛있는',식당:'맛있는',학교:'학교',11:'옛이야기',초가집:'옛이야기',신전:'옛이야기',13:'왕국',요새:'왕국',기차역:'기차',호텔:'불빛',회사:'일하는 사람들'};
 const SEASON=['겨울','겨울','봄','봄','봄','여름','여름','여름','가을','가을','가을','겨울'];
 const auOf=b=>String(b.author||'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').split(/[,;·/|&]|\s외\s?\d*|\s(지음|글|저|옮김|그림)\b/)[0].replace(/\s*(지은이|지음|글쓴이|글|저|외)\s*:?\s*$/,'').replace(/^(지은이|글|저)\s*:\s*/,'').trim();
 const headOf=t=>String(t||'').replace(/[(\[（【].*$/,'').split(/\s*[:：]\s*|\s+[-–—]\s*/)[0].trim(),baseOf=t=>headOf(t).replace(/\s*(제?\s*\d{1,3}\s*(권|부|편)?|상|중|하)$/,'').trim();
-function sameHead(a){const p=a.map(b=>headOf(b.title));let k=0;while(p.every(s=>s[k]&&s[k]===p[0][k]))k++;return p[0].slice(0,k).replace(/\s*(와|과|의|시리즈|제?\d*권?)?[\s,.:·~!?-]*$/,'').trim()}
-function alleyGroups(bs,idx){const out=[],left=new Set(idx),by=(f,min,name)=>{const m=new Map();for(const i of left){const k=f(bs[i]);if(!k)continue;m.has(k)?m.get(k).push(i):m.set(k,[i])}for(const [k,a] of m)if(a.length>=min){a.forEach(i=>left.delete(i));out.push({n:name(k,a.map(i=>bs[i])),a})}};
+function alleyGroups(bs,idx){const out=[],left=new Set(idx),by=(f,min)=>{const m=new Map();for(const i of left){const k=f(bs[i]);if(!k)continue;m.has(k)?m.get(k).push(i):m.set(k,[i])}for(const a of m.values())if(a.length>=min){a.forEach(i=>left.delete(i));out.push({a})}};
 const real=b=>!b.anon&&b.title;
-by(b=>real(b)&&/\d|상$|하$/.test(headOf(b.title).slice(-3))&&norm(baseOf(b.title)).length>1&&norm(baseOf(b.title)),2,(k,a)=>baseOf(a[0].title));
-by(b=>real(b)&&norm(auOf(b)),2,(k,a)=>{const s=sameHead(a);return s.length>2?s:auOf(a[0])});
-const tie=b=>{if(!real(b))return'';return ALLEYH[storyOf(b).a??'']||''};by(tie,2,k=>k);
+by(b=>real(b)&&/\d|상$|하$/.test(headOf(b.title).slice(-3))&&norm(baseOf(b.title)).length>1&&norm(baseOf(b.title)),2);
+by(b=>real(b)&&norm(auOf(b)),2);
+const tie=b=>{if(!real(b))return'';return ALLEYH[storyOf(b).a??'']||''};by(tie,2);
 const day=b=>{const m=String(b.start||b.end||b.date||'').match(/^(\d{4})-(\d\d)/);return m?[+m[1],+m[2]]:null},thick=b=>{const n=pagesOf(b);return!n?'이웃':n<=200?'얇은 책':n<=350?'도톰한 책':'두꺼운 책'};
 const rest=[...left].filter(i=>real(bs[i])),days=new Set(rest.map(i=>{const d=day(bs[i]);return d?d.join():''}));
 // 만난 날이 여러 달에 걸쳐 있을 때만 계절로 묶습니다. 한꺼번에 등록한 책은 날짜가 뜻이 없어 두께로 묶습니다
-if(days.size>2)by(b=>{const d=real(b)&&day(b);return d?`${d[1]===12?d[0]+1:d[0]}${SEASON[d[1]-1]}`:''},2,(k,a)=>{const d=day(a[0]);return`${d[0]}년 ${SEASON[d[1]-1]}`});
-by(b=>real(b)&&thick(b),2,k=>k);if(left.size)out.push({n:left.size>1&&real(bs[[...left][0]])?'이웃':'',a:[...left]});
+if(days.size>2)by(b=>{const d=real(b)&&day(b);return d?`${d[1]===12?d[0]+1:d[0]}${SEASON[d[1]-1]}`:''},2);
+by(b=>real(b)&&thick(b),2);if(left.size)out.push({a:[...left]});
 return out}
 // ---------- 배치 ----------
 const alleyLot=(L,p)=>Array.isArray(p)&&L.cells.has(p[0]+','+p[1]);
@@ -47,22 +46,20 @@ const out=[],cells=new Map(),// 골목마다 네 자리에 하나쯤은 정원�
 free=rows.map(r=>[-1,1].flatMap(s=>{const a=r.xs.filter(x=>(x-AX)*s>0&&!yard.has(x+','+r.z));return a.slice(0,a.length-(a.length>>2))}));let spare=true;rows.forEach((r,i)=>r.xs.forEach(x=>cells.set(x+','+r.z,i)));out.cells=cells;out.w=w;out.g=g;
 const at=(i,p)=>{out[i]=p;const r=cells.get(p[0]+','+p[1]);free[r]=free[r].filter(x=>x!==p[0])};
 bs.forEach((b,i)=>{const p=visit?b.lot:b.al;if(alleyLot(out,p)&&!out.some(q=>String(q)===String(p)))at(i,p.slice())});
-const signs1=[],groups=alleyGroups(bs,bs.map((_,i)=>i)),runs=l=>l.reduce((a,x)=>{const r=a[a.length-1];r&&x-r[r.length-1]<=2?r.push(x):a.push([x]);return a},[]);
-const cap=2*w+1;for(const G of groups){const name=G.n&&G.n+(/ 골목$/.test(G.n)?'':' 골목'),todo=G.a.filter(i=>!out[i]);let part=0;const pin=G.a.find(i=>out[i]);
+const groups=alleyGroups(bs,bs.map((_,i)=>i)),runs=l=>l.reduce((a,x)=>{const r=a[a.length-1];r&&x-r[r.length-1]<=2?r.push(x):a.push([x]);return a},[]);
+const cap=2*w+1;for(const G of groups){const todo=G.a.filter(i=>!out[i]);let part=0;const pin=G.a.find(i=>out[i]);
 while(todo.length){let best=null;const need=Math.min(cap,todo.length);
 // 이미 자리를 정한 이웃의 골목을 먼저, 다음은 한 번에 들어가는 첫 골목(빈 골목은 모자라도 건너뛰지 않습니다), 없으면 가장 긴 빈자리
 if(pin!==undefined&&!part){const r=cells.get(String(out[pin]));if(free[r].length)best=[r,free[r]]}
 if(!best)for(let r=0;r<rows.length&&!best;r++){if(rows[r].side&&need<rows[r].xs.length&&w<3&&r>4)continue;const f=runs(free[r]).find(a=>a.length>=need)||!rows[r].side&&!out.some(p=>p&&p[1]===rows[r].z)&&runs(free[r]).sort((a,b)=>b.length-a.length)[0];if(f)best=[r,f]}
 if(!best){let m=0;for(let r=0;r<rows.length;r++)for(const f of runs(free[r]))if(f.length>m){m=f.length;best=[r,f]}}
 if(!best&&spare){spare=false;rows.forEach((r,j)=>free[j]=r.xs.filter(x=>!out.some(p=>p&&p[0]===x&&p[1]===r.z)));continue}
-if(!best)break;const got=best[1].slice(0,Math.min(need,best[1].length)),z=rows[best[0]].z,m0=todo[0];part++;got.forEach(x=>at(todo.shift(),[x,z]));if(name)signs1.push({n:name,x:got[0],z,k:got.length,m0})}}
+if(!best)break;const got=best[1].slice(0,Math.min(need,best[1].length)),z=rows[best[0]].z;part++;got.forEach(x=>at(todo.shift(),[x,z]))}}
 // 남는 자리를 골목 안에 고르게 나눕니다. 순서는 그대로여서 같은 골목의 책은 계속 나란히 섭니다. 직접 옮긴 집은 움직이지 않습니다
 const set1=new Set();bs.forEach((b,i)=>{const p=visit?b.lot:b.al;if(out[i]&&Array.isArray(p)&&String(p)===String(out[i]))set1.add(i)});
 rows.forEach((r,j)=>{for(const s of[-1,1]){const side=x=>(x-AX)*s>0,own=[],held=new Set();out.forEach((p,i)=>{if(p&&p[1]===r.z&&side(p[0])&&cells.get(String(p))===j)set1.has(i)?held.add(p[0]):own.push(i)});let xs=r.xs.filter(x=>side(x)&&!held.has(x)&&!yard.has(x+','+r.z));if(xs.length<own.length)xs=r.xs.filter(x=>side(x)&&!held.has(x));own.sort((a,b)=>out[a][0]-out[b][0]);own.forEach((i,k)=>out[i]=[xs[Math.floor((k+.5)*xs.length/own.length)],r.z])}free[j]=r.xs.filter(x=>!out.some(p=>p&&p[0]===x&&p[1]===r.z))});
-for(const s of signs1)s.x=out[s.m0][0];
 // 자리가 모자라면(있을 수 없지만) 바깥 줄에 놓습니다
 let far=1;bs.forEach((b,i)=>{if(!out[i]){out[i]=[-w-2+(far%(2*w+3)),w+3+(far/(2*w+3)|0)];far++}});
-out.signs=signs1.filter(s=>s.k>1||signs1.filter(t=>t.n===s.n).length===1);
 const zs=out.map(p=>p[1]),z0=Math.min(-2,...zs),z1=Math.max(1,...zs);out.rests=rows.filter(r=>r.rest&&(zs.includes(r.z)||Math.abs(r.z)===2)).map(r=>r.rest);const zz=[...zs,...out.rests.map(r=>r.z)];
 out.j0=Math.min(-2,...zz);out.j1=Math.max(1,...zz);out.i0=-w-3;out.i1=w+2;
 // 다리는 마을마다 둘입니다. 광장 바로 앞 골목과, 거기서 떨어진 뒤쪽 골목에 놓습니다. 다른 골목은 개울가 길로 이어집니다
@@ -109,8 +106,6 @@ function footbridge(g,j){const z=(j+.5)*S,cx=creekX(g,z),p=warp(g,cx,z),q=warp(g
 for(const s of[-1,1]){for(const t of[-1,-.5,0,.5,1])box(.045,.26,.045,0x7a5233,t*.9,Y(t)+.02,s*.38);for(let i=0;i<4;i++){const a=-1+i*.5,b=box(.47,.035,.035,wood,(a+.25)*.9,(Y(a)+Y(a+.5))/2+.24,s*.38);b.rotation.z=Math.atan2(Y(a+.5)-Y(a),.45)}}
 if(view!=='all')for(const [x,y] of[[-.9,.38],[.9,-.38]])ball(.045,0xffe9a8,x,Y(1)+.32,y).material.emissive.setHex(env.night?0xe0a030:0x5a4514)})}
 function roadbridge(g,L){const P=roadLine(g,L),n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],f=p=>{const u=unwarp(g,...p);return u[0]-creekX(g,u[1])};const A=f(a),B=f(b);if(A*B>0||Math.abs(A-B)>4)continue;const t=A/(A-B),x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l];strip([-1.25,-.6,0,.6,1.25].map(k=>[x+u[0]*k,z+u[1]*k]),1.5,0x9aa0a6,.026);at3(x,0,z,()=>{world.rotation.y=-Math.atan2(u[1],u[0]);for(const s of[-1,1])box(2.3,.05,.1,snowy(0xb9b2a4),0,0,s*.76,'stone')})}}
-// 골목 이름을 적은 나무 팻말
-function alleySigns(g,L){for(const s of L.signs){const u=s.x-.5,[x,z]=warp(g,u*S,(s.z+.36)*S),n=[...s.n].length,w=Math.min(2.6,.45+n*.19),q=new THREE.Group();if(feClear(x,z))continue;q.position.set(x,0,z);q.add(bake(()=>{cyl(.035,.045,1.0,0x6b4a2f,0,0,-.03,8);ball(.05,0xf0c23c,0,1.24,-.03);box(w+.08,.4,.05,0x5a3d28,0,.8,-.005);if(!env.snow)for(let i=0;i<5;i++)HOME.leaf(.05,HOME.green({snow:0},i),Math.sin(i*1.3)*.1,.04,Math.cos(i*1.3)*.09)}));const t=textPlane([s.n],w,.33,{bg:'#7a5233',ink:'#fff3d6'});t.position.set(0,1,.026);q.add(t);world.add(q);signs.push(q)}}
 // ---------- 쉼터 ----------
 const REST={
 공터(h){const p=Array.from({length:22},(_,i)=>{const a=i*.2856,q=1+.06*Math.sin(a*3+h);return[Math.sin(a)*.98*q,Math.cos(a)*.82*q]});blob(p,snowy(0xcdb98a,.5),.008);const pipe=(x,y,z)=>{const c=snowy(0xb8b6ae,.3);for(const [r,k] of[[.21,1],[.155,-1]]){const g1=new THREE.CylinderGeometry(r,r,.86,18,1,true),m=mesh(g1,k>0?c:blend(c,0,.35),x,y,z);m.rotation.x=1.571;m.material.side=k>0?0:1}for(const s of[-1,1]){const r=mesh(new THREE.RingGeometry(.155,.21,18),c,x,y,z+s*.43);if(s<0)r.rotation.y=3.1416}};pipe(-.5,.22,-.3);pipe(-.07,.22,-.3);pipe(-.285,.58,-.3);

@@ -50,7 +50,7 @@ function feSet(q){
   const [X,Z,ry=0]=q.at,root=q.root=new THREE.Group();root.position.set(X,0,Z);root.rotation.y=ry;world.add(root);
   if(q.front.length){q.hide=bake(()=>q.front.forEach(([b,p])=>at3(p[0],0,p[1],()=>{world.rotation.y=p[2]||0;bookHouse(b)})));q.hide.traverse(o=>{if(o.isMesh)seeThrough(o.material)});world.add(q.hide)}
   fePieces(q);feScaffold(q);feCrowd(q);
-  // 지을 집 앞을 가리는 골목 팻말도 잠시 감춥니다
+  // 지을 집 앞을 가리는 팻말도 잠시 감춥니다
   for(const g of signs)if(Math.hypot(g.position.x-X,g.position.z-Z)<2.4)g.visible=false;
   // 하늘을 나는 탈것이 카메라 앞을 막지 않게 잠시 쉽니다
   for(const f of flyers)f.g.visible=false;flyers=[];
