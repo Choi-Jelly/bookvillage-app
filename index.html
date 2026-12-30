@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='1840195498';if(!V)return;
+(()=>{const V='2091965571';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -287,7 +287,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 // 일반 웹 주소(깃허브 페이지)에서 열렸는지. Claude 안이나 스마트폰 앱에서는 false입니다
 const WEB=!window.claude&&!window.BOOKAPP;
 // 새 버전으로 바꿔 열어도 잃을 것이 없는 때인지 (맨 위의 새 버전 확인이 씁니다). 쓰던 글, 고른 사진, 열린 창이 있으면 기다립니다
-function calm(){return !visit&&!FE&&!room&&!mode&&!TR&&!editing&&!finding&&!tryT&&!cover&&!bkBusy&&!document.querySelector('dialog[open]')&&!['title','memo','capv','bin','cin','qt','qm','code','wallt'].some(id=>$(id)?.value.trim())&&![...document.querySelectorAll('.shp input')].some(x=>x.value)}
+function calm(){return !visit&&!FE&&!room&&!mode&&!TR&&!editing&&!finding&&!tryT&&!cover&&!bkBusy&&!document.querySelector('dialog[open]')&&!['title','memo','capv','bin','cin','qt','qm','code','wallt','clem','clpw','cldp'].some(id=>$(id)?.value.trim())&&![...document.querySelectorAll('.shp input')].some(x=>x.value)}
 const G={'소설':0x3f6fb5,'추리':0x6b4a86,'과학':0x2f8f83,'에세이':0xd07b52,'자기계발':0xd14b3d,'전문서적':0x3d5a73,'인문·역사':0x2f6f5e,'시':0x8a6fc0,'건강':0x2faa6a,'종교':0x8a7a4f,'외국어':0x2a8fbd,'여행':0xe0733a,'어린이':0xf06292,'청소년':0x4a6fd0,'경제/경영':0x1f7a8c,'취미/실용/스포츠':0xd9a21b,'만화/애니':0x9c4dcc,'예술':0xc2185b,'사회·정치':0x546e7a,'요리':0xbf5b2c},names=Object.keys(G);
 const $=id=>document.getElementById(id);
 let bkBusy=false;
@@ -2391,7 +2391,7 @@ function bkSafe(v){return Promise.race([new Promise(r=>setTimeout(r,3000)),new P
 // 마지막 백업 뒤로 바뀐 것이 있는지. 창이나 알림은 띄우지 않고 서재 안에 점 하나만 찍습니다
 const bkSig=n=>hash(JSON.stringify([n.books.map(b=>[...F,'star','re'].map(k=>String(b[k]||'')).concat(b.cover?b.cover.length:0,(b.cast||[]).length,...(b.it?[b.it]:[]))),n.cfg.quotes||[],n.cfg.own||{},n.cfg.me||0,n.cfg.deco||{},...(Object.keys(n.cfg.way||{}).length?[n.cfg.way]:[]),Object.keys(n.covers).sort().map(k=>[k,n.covers[k].length]),n.friends.map(f=>f.name)]));
 function bkDone(n=bkNow(),at=today()){try{localStorage.setItem('bk',JSON.stringify({at,n:n.books.length,h:bkSig(n)}))}catch(e){}}
-function bkMark(){let k=null;try{k=JSON.parse(localStorage.getItem('bk'))}catch(e){}const ch=!k||k.h!==bkSig(bkNow()),due=books.length>2&&ch&&(!k||-DAY(k.at)>=14||Math.abs(books.length-k.n)>=5);
+function bkMark(){let k=null;try{k=JSON.parse(localStorage.getItem('bk'))}catch(e){}const ch=!k||k.h!==bkSig(bkNow()),due=books.length>2&&ch&&!window.cloudOK&&(!k||-DAY(k.at)>=14||Math.abs(books.length-k.n)>=5);
 $('bkst').textContent=k?`마지막 백업 ${bkMD(k.at)}${ch?', 그 뒤로 바뀐 기록이 있어요':''}`:due?'아직 백업하지 않았어요':'파일로 저장해 보관하기';
 for(const e of document.querySelectorAll('.dot'))e.hidden=!due;$('vtool').setAttribute('aria-label','백업·옮기기'+(due?', 백업할 때가 됐어요':''))}
 // 아이폰은 공유 창의 '파일에 저장', 다른 기기는 내려받기. 아이폰 홈 화면 앱에서 내려받기를 쓰면 돌아올 수 없는 화면이 뜹니다
@@ -3175,4 +3175,5 @@ setInterval(()=>{if(!document.hidden)askWx()},60000);document.addEventListener('
 </script>
 <script src="pets.js?v=2624700437"></script>
 <script src="things.js?v=61042018"></script>
+<script src="cloud.js?v=4110192471"></script>
 <script>modelsReady();bkAfter()</script></body></html>
