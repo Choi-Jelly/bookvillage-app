@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='163311193';if(!V)return;
+(()=>{const V='3514173541';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -272,7 +272,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="wall.js?v=1543790076"></script>
 <script src="finds.js?v=1548016238"></script>
 <script src="genre.js?v=3462253105"></script>
-<script src="cover.js?v=2917223020"></script>
+<script src="cover.js?v=340718327"></script>
 <script src="foreign.js?v=3377581899"></script>
 <script src="festival.js?v=3817698741"></script>
 <script src="decor.js?v=1562643858"></script>
@@ -2008,7 +2008,7 @@ $('total').textContent=q?`내 서재 ${mine.length}권, 아직 안 읽은 책 ${
 yFoot($('shelf'),mine);if(artEye)artEye.disconnect();$('shelf').replaceChildren(...mine.map(b=>[b,true]).concat(other.map(b=>[b,false])).map(([b,read])=>{
 const li=el('li',''),t=el('button','','bk'),st=b.status||'완독',d=b.end||b.date||b.start||'',cv=coverEl(b,true);if(!read)cv.classList.add('unread');t.append(cv);t.setAttribute('aria-label',`${b.title} ${read?'기록 보기와 수정':'등록하기'}`);t.onclick=()=>read?edit(b):(tab('기록하기'),fill(b));
 li.append(t,el('b',b.title,'bt'),...(read&&b.star?[el('small',starText(b.star),'st')]:[]),el('small',read?st==='읽는 중'&&b.pages?`읽는 중 ${Math.min(100,Math.round((+b.page||0)/b.pages*100))}%`:[st,+b.re>1?`${b.re}번 읽음`:'',d&&d.slice(2).replace(/-/g,'.')].filter(Boolean).join(' '):'안 읽음'));
-return li}))}
+if(read)li.bk=b;return li}))}
 $('q').oninput=list;
 // 웹 책 검색: 페이지가 외부 사이트에 직접 접속할 수 없어 Claude의 웹 검색을 씁니다
 const asking=window.claude?.use?window.claude.use('sample').catch(()=>null):Promise.resolve(null);
@@ -2513,7 +2513,7 @@ const THUMB={};
 function thumb(v,k){const id=(Array.isArray(k)?k[0]:k)+petOn()+thOn()+(Array.isArray(k)&&(goldR(String(k[0]).slice(1))||goldL(k[0]))?'금':'');const t=v.getContext('2d');if(THUMB[id]){t.drawImage(THUMB[id],0,0);return}if(Array.isArray(k)&&k[0][0]==='w'&&Array.isArray(k[1]))wearPic(v,k[1]);else if(Array.isArray(k)&&Array.isArray(k[1]))ridePic(v,k[1]);else if(Array.isArray(k))lifePic(v,k);else drawFigure(v,{k,p:'없음',z:1,c:NATURAL[k]||DYE[hash(k)%8]});if(petOn()&&thOn()){const c=canv(150);c.getContext('2d').drawImage(v,0,0);THUMB[id]=c}}
 // ---------- 책장 ----------
 let caseBy='전체',casePick=null;
-function spine(b,on,fn){const h=hash(b.title+(b.author||'')),e=el('button','','spine'),pg=+b.pages||250,eh=100+h%5*7;const n1=Math.floor((eh-14)/15),two=emOf(b.title)>n1,w=Math.max(two?38:28,Math.min(48,20+pg/22));e.style.width=w+'px';e.style.height=eh+'px';e.style.marginTop=134-eh+'px';if(coverOf(b)){e.classList.add('face');e.style.width='78px';if(yOn(b)){const i=el('img','');i.loading='lazy';i.alt='';i.onerror=()=>e.replaceWith(spine({...b,yg:0},on,fn));i.src=yPic(b);e.append(i)}else e.style.backgroundImage=`url("${coverOf(b)}")`}else{e.style.background=hex(blend(blend(G[b.genre]||0x666666,num(DYE[(h>>>4)%8]),.3+(h%3)*.12),0,.12));e.append(el('span',short(b.title,two?n1*2-1:n1)))}e.setAttribute('aria-label',b.title);e.setAttribute('aria-pressed',on);e.onclick=fn;return e}
+function spine(b,on,fn){const h=hash(b.title+(b.author||'')),e=el('button','','spine'),pg=+b.pages||250,eh=100+h%5*7;const n1=Math.floor((eh-14)/15),two=emOf(b.title)>n1,w=Math.max(two?38:28,Math.min(48,20+pg/22));e.style.width=w+'px';e.style.height=eh+'px';e.style.marginTop=134-eh+'px';if(coverOf(b)){e.classList.add('face');e.style.width='78px';if(yOn(b)){const i=el('img','');i.loading='lazy';i.alt='';i.onerror=()=>e.replaceWith(spine({...b,yg:0},on,fn));i.src=yPic(b);e.append(i)}else e.style.backgroundImage=`url("${coverOf(b)}")`}else{e.style.background=hex(blend(blend(G[b.genre]||0x666666,num(DYE[(h>>>4)%8]),.3+(h%3)*.12),0,.12));e.append(el('span',short(b.title,two?n1*2-1:n1)))}e.bk=b;e.setAttribute('aria-label',b.title);e.setAttribute('aria-pressed',on);e.onclick=fn;return e}
 function bookcase(){const done=books.filter(b=>(b.status||'완독')==='완독'),gs=order().filter(g=>done.some(b=>b.genre===g));if(caseBy!=='전체'&&!gs.includes(caseBy))caseBy='전체';
 $('casenav').replaceChildren(...['전체',...gs].map(g=>{const b=el('button',`${g} ${g==='전체'?done.length:done.filter(x=>x.genre===g).length}`);b.setAttribute('aria-pressed',caseBy===g);b.onclick=()=>{caseBy=g;casePick=null;bookcase()};return b}));
 const cq=norm($('cq').value),a=cq?order().flatMap(g=>books.filter(b=>b.genre===g&&hit(b,cq))):caseBy==='전체'?gs.flatMap(g=>done.filter(b=>b.genre===g)):done.filter(b=>b.genre===caseBy);$('casenav').hidden=!!cq||!done.length;$('cq').hidden=!books.length;$('casemsg').textContent=cq?a.length?`${a.length}권을 찾았어요. 책을 누르면 기록이 보여요.`:'찾는 책이 없어요.':a.length?`다 읽은 책 ${a.length}권, ${a.reduce((s,b)=>s+(+b.pages||0),0).toLocaleString(LOCALE)}쪽`:'다 읽은 책이 여기에 꽂혀요. 첫 책을 완독해 보세요.';
