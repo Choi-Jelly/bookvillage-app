@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='3899039197';if(!V)return;
+(()=>{const V='632754295';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -272,7 +272,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="wall.js?v=1543790076"></script>
 <script src="finds.js?v=1548016238"></script>
 <script src="genre.js?v=3462253105"></script>
-<script src="cover.js?v=2209403293"></script>
+<script src="cover.js?v=1662321147"></script>
 <script src="foreign.js?v=3377581899"></script>
 <script src="festival.js?v=3817698741"></script>
 <script src="decor.js?v=1562643858"></script>
@@ -1960,7 +1960,7 @@ function coverEl(b,lazy){const c=el('div','','cover photo'),src=coverOf(b);if(sr
 function shrink(f,ok,bad){const im=new Image(),u=URL.createObjectURL(f);im.onerror=()=>{URL.revokeObjectURL(u);bad()};im.onload=()=>{const c=document.createElement('canvas');c.width=200;c.height=300;const k=Math.max(200/im.width,300/im.height),t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,200,300);t.drawImage(im,(200-im.width*k)/2,(300-im.height*k)/2,im.width*k,im.height*k);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))};im.src=u}
 function setCover(b,src){const k=norm(b.title),old=covers[k];if(src)covers[k]=src;else delete covers[k];try{localStorage.setItem('covers',JSON.stringify(covers))}catch(e){if(old)covers[k]=old;else delete covers[k];return false}for(const o of books)if(norm(o.title)===k)o.cover='';store();return true}
 // 진짜 표지 넣기와 서점에서 보기
-function coverTools(b,redo){const n=el('nav',''),l=el('label',coverOf(b)?'표지 바꾸기':'진짜 표지 넣기','pickf'),i=document.createElement('input'),m=el('small',''),y=yOn(b),a=y?yMark(b):el('a','교보문고에서 표지 보기');i.type='file';i.accept='image/*';i.setAttribute('aria-label','표지 사진 고르기');i.onchange=()=>{const f=i.files[0];if(f)shrink(f,s=>{if(setCover(b,s)){list();redraw();redo()}else m.textContent='저장 공간이 모자라 표지를 넣지 못했어요.'},()=>m.textContent='사진을 읽지 못했어요. 다른 사진을 골라 주세요.')};l.append(i);if(!y){a.href='https://search.kyobobook.co.kr/search?keyword='+encodeURIComponent(b.title);a.target='_blank';a.rel='noopener noreferrer';if(LANG!=='ko')a.hidden=true}n.append(l);if(coverOf(b)){const x=el('button','그림 표지로');x.onclick=()=>{setCover(b,'');for(const o of books)if(norm(o.title)===norm(b.title)){o.cover='';if(COVERAPI)o.yg=-1;delete o.cv}store();list();redraw();redo()};n.append(x)}else if(COVERAPI&&b.yg===-1){const x=el('button','진짜 표지 찾기');x.onclick=()=>{for(const o of books)if(norm(o.title)===norm(b.title))delete o.yg;try{localStorage.removeItem('cvtry')}catch(e){}store();redo()};n.append(x)}const w=el('div','','ctools');w.append(n,a,m);return w}
+function coverTools(b,redo){const n=el('nav',''),l=el('label',coverOf(b)?'표지 바꾸기':'진짜 표지 넣기','pickf'),i=document.createElement('input'),m=el('small',''),y=yOn(b),a=y?yMark(b):el('a','교보문고에서 표지 보기');i.type='file';i.accept='image/*';i.setAttribute('aria-label','표지 사진 고르기');i.onchange=()=>{const f=i.files[0];if(f)shrink(f,s=>{if(setCover(b,s)){list();redraw();redo()}else m.textContent='저장 공간이 모자라 표지를 넣지 못했어요.'},()=>m.textContent='사진을 읽지 못했어요. 다른 사진을 골라 주세요.')};l.append(i);if(!y){a.href='https://search.kyobobook.co.kr/search?keyword='+encodeURIComponent(b.title);a.target='_blank';a.rel='noopener noreferrer';if(LANG!=='ko')a.hidden=true}n.append(l);if(coverOf(b)){const x=el('button','그림 표지로');x.onclick=()=>{setCover(b,'');for(const o of books)if(norm(o.title)===norm(b.title)){o.cover='';if(COVERAPI)o.yg=-1;delete o.cv}store();list();redraw();redo()};n.append(x)}else if(COVERAPI&&b.yg===-1){const x=el('button','진짜 표지 찾기');x.onclick=()=>{for(const o of books)if(norm(o.title)===norm(b.title))delete o.yg;try{localStorage.removeItem('cvtry2')}catch(e){}store();redo()};n.append(x)}const w=el('div','','ctools');w.append(n,a,m);return w}
 // 책 카드에 적는 날짜: 비어 있는 쪽은 빼고, 올해가 아닐 때만 해를 적습니다
 function readWhen(b){const a=b.start||'',z=b.end||b.date||'',f=(d,y)=>DATE.test(d)?(y?+d.slice(0,4)+'년\u00a0':'')+`${+d.slice(5,7)}월\u00a0${+d.slice(8)}일`:d,y=d=>d.slice(0,4)!==today().slice(0,4);return a&&z&&a!==z?`${f(a,y(a)||y(z))} ~ ${f(z,a.slice(0,4)!==z.slice(0,4))}`:z?f(z,y(z)):a?f(a,y(a))+'부터':''}
 // 건물을 누르면 뜨는 책 카드: 책 정보, 감상, 큰 단추 하나, 나머지는 글자 단추. 비어 있는 정보는 칸도 만들지 않습니다
