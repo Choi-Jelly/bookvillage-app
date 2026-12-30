@@ -1,8 +1,8 @@
-// ---------- 집 안의 기록 벽: 다 읽은 책의 집에 들어가면 먼저 보이는 화면입니다 ----------
-// 벽과 선반은 3D(wallScene)로 그리고, 표지 액자·독서표·감상장·문장 띠는 그 위에 글자로 걸어 작은 화면에서도 또렷합니다.
+// ---------- 집 안의 기록 벽: 다 읽은 책의 집에 들어가면 보이는 화면입니다 ----------
+// 벽과 선반은 3D(index.html의 interior)로 그리고, 표지 액자·독서표·감상장·문장 띠는 그 위에 글자로 걸어 작은 화면에서도 또렷합니다.
 // 새로 저장하는 값은 없습니다. 감상은 책의 memo, 별점은 star, 문장은 cfg.quotes에 그대로 넣습니다.
 // 이 파일은 index.html보다 먼저 읽히고, index.html의 함수는 불릴 때 찾아 씁니다.
-let wallUp=false,wallBook=null,wallOpen='',wallT=0,wallSee=null;
+let wallBook=null,wallOpen='',wallT=0,wallSee=null;
 const WALLW=3.5; // 벽에서 화면 너비에 담기는 길이
 {const s=document.createElement('style');s.textContent=`
 @font-face{font-family:"책마을 손글씨";src:url(fonts/pen-latin.woff2) format("woff2");font-display:swap;unicode-range:U+0-FF,U+2013-2014,U+2018-201D,U+2026}
@@ -35,8 +35,11 @@ html:lang(en) #rwall .stamp{font-size:.58rem}#rwall .foot{flex:none;height:12px}
 #rwall .slip{flex:none;position:relative;display:block;margin:0;padding:9px 16px 9px 20px!important;background:var(--paper)!important;border-left:4px solid var(--g)!important;box-shadow:0 8px 14px -7px rgba(20,18,16,.4),0 1px 2px rgba(20,18,16,.2);width:100%}
 #rwall .slip p{margin:0;font:1.36rem/1.18 var(--pen);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}#rwall .slip small{display:block;color:var(--soft);font-size:.8rem;line-height:1.3}
 #rwall .slip.none p{color:var(--soft)}
-#rwall .shelf{flex:0 0 58px;display:flex;align-items:flex-end;justify-content:flex-end;padding-bottom:12px}
-#rwall .shelf button{min-height:44px;padding:0 16px;border-radius:99px;background:rgba(24,20,18,.62);color:#fff;font-size:.92rem}
+#rwall .shelf{flex:0 0 58px;pointer-events:none}
+#stage.wallon.noted #c{height:clamp(640px,calc(100svh - 212px),740px)}#stage.noted #rwall>.slip p{-webkit-line-clamp:1}
+#rwall .notes{flex:none;display:flex;gap:10px;align-items:stretch;width:100%}#rwall .notes>span{position:relative;flex:1 1 0;min-width:0;max-width:62%;padding:9px 12px 7px;background:#f8e9a8;box-shadow:0 7px 12px -6px rgba(20,18,16,.42),0 1px 2px rgba(20,18,16,.18);transform:rotate(-.7deg)}#rwall .notes>span+span{background:#dbe8d3;transform:rotate(.6deg)}#rwall.night .notes>span{filter:brightness(.95)}
+#rwall .notes p{margin:0;font:1.26rem/1.15 var(--pen);color:#2b2a26;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;word-break:keep-all}#rwall .notes small{display:block;margin-top:2px;font-size:.78rem;line-height:1.3;color:#5f5a48;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rwall .notes>em{flex:none;align-self:center;font-style:normal;font-size:.82rem;line-height:1.35;max-width:5.6em;padding:6px 8px;border-radius:8px;background:rgba(24,20,18,.62);color:#fff;word-break:keep-all}#rwall .notes svg{width:18px;height:18px;margin-left:6px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
 #rwall .big{position:absolute;inset:12px 10px;z-index:5;flex:none;animation:lift .28s ease-out both}@keyframes lift{from{transform:translateY(26px) scale(.95);opacity:.2}}@media(prefers-reduced-motion:reduce){#rwall .big{animation:none}}
 #rwall .big header{min-height:74px}
 #rwall.open::after{content:"";position:absolute;inset:0;background:rgba(24,16,10,.42);z-index:4}
@@ -44,7 +47,6 @@ html:lang(en) #rwall .stamp{font-size:.58rem}#rwall .foot{flex:none;height:12px}
 #rwall textarea.txt{border:0;border-radius:0;resize:none;outline:0;-webkit-appearance:none}#rwall textarea.txt:focus-visible{outline:0}#rwall textarea::placeholder{color:#9a917d;opacity:1}
 #rwall .acts{flex:none;display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:10px 14px 12px 20px}#rwall .acts small{flex:1;color:var(--soft);font-size:.82rem}#rwall .acts button{min-height:44px;padding:0 18px;border-radius:99px;border:1.500px solid rgba(60,60,55,.35);white-space:nowrap}#rwall .acts button.go{background:var(--red);border-color:var(--red);color:#fff}
 #rwall .ql{list-style:none;margin:0;padding:0}#rwall .ql li{margin:0;padding:0}#rwall .ql li+li{margin-top:32px}#rwall .ql em{font-style:normal;color:var(--soft)}
-#wallgo{position:absolute;right:12px;bottom:12px;min-height:44px;border:0;border-radius:99px;padding:0 16px;background:rgba(24,20,18,.62);color:#fff;font-size:.92rem}
 `;document.head.append(s)}
 const wallDay=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?`${m[1]}. ${+m[2]}. ${+m[3]}.`:''};
 const wallPen=()=>{const v=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS('http://www.w3.org/2000/svg','path');v.setAttribute('viewBox','0 0 24 24');v.setAttribute('aria-hidden','true');p.setAttribute('d','M4 20l1.200-4.600L16.400 4.200a1.800 1.800 0 0 1 2.600 0l.8.8a1.800 1.800 0 0 1 0 2.600L8.600 18.800zM14.500 6.100l3.400 3.400');v.append(p);return v};
@@ -70,32 +72,48 @@ else{const S=[176,346,150,190,84,22];stem(S,4,'#6f6a38');for(let i=0;i<19;i++){c
 return c}
 
 // 화면 상태를 맞춥니다. 마을을 다시 그릴 때마다 불려도, 쓰는 중이면 건드리지 않습니다
-function wallSync(force){const on=!!room&&!room.lib&&wallUp&&!!R&&!TR,s=$('stage'),w=$('rwall');if(s.classList.contains('wallon')!==on){s.classList.toggle('wallon',on);resize()}
-$('wallgo').hidden=!room||!!room.lib||wallUp||!!TR;
-if(!on){if(w)wallShut(true),w.remove();wallBook=null;wallOpen='';return}
+function wallSync(force){const on=!!room&&!room.lib&&!!R&&!TR,s=$('stage'),w=$('rwall');if(s.classList.contains('wallon')!==on){s.classList.toggle('wallon',on);resize()}
+if(!on){s.classList.remove('noted');if(w)wallShut(true),w.remove();wallBook=null;wallOpen='';return}
 if(w&&wallBook===room&&(wallOpen||!force)){w.classList.toggle('night',!!env.night);return}
 if(w)w.remove();wallBook=room;wallOpen='';wallHang(room)}
 function wallHang(b){const G0=hex(blend(G[b.genre]||0x888888,0x2a2018,.22)),w=el('div','');w.id='rwall';w.style.setProperty('--g',G0);w.classList.toggle('night',!!env.night);
 const top=el('div','','top'),fr=el('div','','frame');fr.append(coverEl(b));top.append(fr,wallTicket(b));
-const slipQ=wallQs(b),page=wallPage(b),shelf=el('div','','shelf'),look=el('button','방 둘러보기');look.onclick=()=>wallTurn(false);shelf.append(look);w.append(top,page);
+const slipQ=wallQs(b),page=wallPage(b),shelf=el('div','','shelf');w.append(top,page);
 if(slipQ.length||!visit){const q=slipQ[slipQ.length-1],s=el('button','',q?'slip':'slip none');if(q){s.append(el('p',`“${q.text}”`),el('small',[q.p?`${q.p}쪽`:'',slipQ.length>1?`문장 ${slipQ.length}개 모두 보기`:''].filter(Boolean).join(', ')))}else{const p=el('p','마음에 남은 문장');p.append(wallPen());s.append(p)}s.onclick=()=>wallBig('문장',!q);w.append(s)}
-w.append(shelf);$('stage').append(w);wallFit();wallSee?.disconnect();if(window.ResizeObserver){wallSee=new ResizeObserver(wallFit);wallSee.observe(w)}document.fonts?.load('24px "책마을 손글씨"','가').then(wallFit).catch(()=>{})}
+w.append(shelf);$('stage').append(w);wallNotes();wallSee?.disconnect();if(window.ResizeObserver){wallSee=new ResizeObserver(wallFit);wallSee.observe(w)}document.fonts?.load('24px "책마을 손글씨"','가').then(wallFit).catch(()=>{})}
 function wallTicket(b){const f=wallDay(b.start),e=wallDay(b.end||b.date),d=/^\d{4}/.test(b.start||'')&&(b.end||b.date)?Math.round((Date.parse(b.end||b.date)-Date.parse(b.start))/864e5)+1:0,o=el(visit?'div':'button','','tick'),i=el('div',''),st=el('div','','stub');st.append(el('span',b.genre));i.append(st,el('b',b.title),el('small',b.author||''));
 const when=f&&e&&f!==e?[f,`~ ${e}`]:[e||f];const D=el('span','','days');for(const x of when.filter(Boolean))D.append(el('div',x));if(!when[0]&&!visit)D.append('읽은 날 적기',wallPen()),D.querySelector('svg').setAttribute('style','width:17px;height:17px;margin-left:5px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8');
 i.append(D);const n=[d>0&&!(+b.re>1)?`${d}일 동안`:'',b.pages?`${b.pages}쪽`:''].filter(Boolean).join(', ');if(n)i.append(el('small',n));i.append(el('span',+b.re>1?`${b.re}번`:'완독','stamp'));o.append(i);if(!visit){o.setAttribute('aria-label',`독서표, ${b.title}. 기록 수정`);o.onclick=()=>edit(b)}return o}
 function wallHead(b,name){const h=el('header','');if(name)h.append(el('span',name));else{if(visit){if(b.star)h.append(el('span',starText(b.star)))}else h.append(starRow(b.star||0,v=>{b.star=v||'';store();list()}))}return h}
-function wallPage(b){const p=el('div','','page'),t=el('div','','txt');p.append(el('i','','tape'),pressed(b),wallHead(b));if(b.memo)t.textContent=b.memo;else if(!visit){t.classList.add('hint');t.append('감상 쓰기',wallPen())}if(b.memo||!visit){t.tabIndex=0;t.setAttribute('role','button');t.onclick=()=>wallBig('감상',!b.memo);t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t.onclick()}}}p.append(t,el('div','','foot'));return p}
+function wallPage(b){const p=el('div','','page'),t=el('div','','txt');p.append(el('i','','tape'),pressed(b),wallHead(b));if(b.memo)t.textContent=b.memo;else if(!visit){t.classList.add('hint');t.append('감상 쓰기',wallPen())}if(b.memo||!visit){t.tabIndex=0;t.setAttribute('role','button');t.onclick=()=>wallBig('감상',!b.memo);t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t.onclick()}}}if(guestPage(b)){const n=guestHas(b)[0];t.replaceChildren();t.classList.toggle('hint',!n);if(n){t.textContent=n.text;t.setAttribute('translate','no')}else t.append('메모 남기기',wallPen());t.tabIndex=0;t.setAttribute('role','button');t.onclick=()=>guestOpen(b);t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t.onclick()}}}
+p.append(t,el('div','','foot'));return p}
+// ---------- 친구가 남긴 메모 ----------
+// 메모를 받고 보내는 일은 cloud.js의 guestNotes(책), guestOpen(책), guestCan(책)이 맡고, 여기서는 벽에 붙이기만 합니다. 그 함수가 없으면 아무것도 보이지 않습니다
+const guestHas=b=>typeof guestNotes==='function'&&guestNotes(b)||[],guestOk=b=>!!visit&&typeof guestCan==='function'&&!!guestCan(b),
+// 구경하는 집에 보이는 감상이 없으면 큰 종이가 메모 자리가 됩니다
+guestPage=b=>guestOk(b)&&!b.memo;
+function wallRow(b){const l=guestPage(b)?[]:guestHas(b),ask=!l.length&&guestOk(b)&&!guestPage(b);if(!l.length&&!ask)return null;const r=el('button','','notes');r.type='button';
+for(const n of l.slice(0,2)){const c=el('span',''),p=el('p',n.text),w=el('small',n.name||'');p.setAttribute('translate','no');w.setAttribute('translate','no');c.append(p);if(n.name)c.append(w);r.append(c)}
+if(ask){const c=el('span',''),p=el('p','메모 남기기');p.append(wallPen());c.append(p);r.append(c)}if(l.length>2)r.append(el('em',`메모 ${l.length}장 모두 보기`));r.onclick=()=>guestOpen(b);return r}
+// 메모가 바뀌면 그 자리만 다시 그립니다
+function wallNotes(){const w=$('rwall'),b=wallBook;if(!w||!b)return;w.querySelector(':scope>.notes')?.remove();const r=wallRow(b);if(r)w.querySelector(':scope>.shelf').before(r);if(guestPage(b))w.querySelector(':scope>.page:not(.big)').replaceWith(wallPage(b));const s=$('stage');if(s.classList.contains('noted')!==!!r){s.classList.toggle('noted',!!r);resize()}wallFit()}
+// 종이 한 장을 크게 엽니다. 열려 있으면 내용만 바꿉니다. 단추를 눌러도 저절로 닫지 않으니 닫을 때는 wallShut()을 부릅니다. 돌려주는 종이의 say(글)로 아래에 알림을 적습니다
+function wallSheet(what,body,acts=[]){const w=$('rwall'),b=wallBook;if(!w||!b)return null;const old=w.querySelector('.big');if(old){clearTimeout(wallT);if(old.save&&!old.save())return null;old.remove()}wallOpen=what||'종이';w.classList.add('open');const p=el('div','','page big'),A=el('div','','acts'),m=el('small','');m.setAttribute('role','status');p.setAttribute('role','dialog');p.setAttribute('aria-label',what);
+A.append(m);for(const [t,f,c] of acts){const x=el('button',t,c);x.type='button';x.onclick=f;A.append(x)}p.say=t=>{m.textContent=t||''};p.append(el('i','','tape'),wallHead(b,what),body,A);w.append(p);const a=p.querySelector('textarea');if(a){$('stage').scrollIntoView({block:'start'});a.focus({preventScroll:true})}wallKeys();return p}
 // 감상이 종이보다 길면 마지막 줄에 '더 읽기'를 답니다. 줄이 반만 보이지 않게 높이를 줄에 맞춥니다
 function wallFit(){const t=document.querySelector('#rwall>.page:not(.big) .txt');if(!t)return;t.style.flex='';t.style.height='';t.querySelector('.more')?.remove();const h=Math.floor(t.clientHeight/32)*32;if(h<32)return;const over=t.scrollHeight>t.clientHeight+4;t.style.flex='none';t.style.height=h+'px';if(over)t.append(el('span','더 읽기','more'))}
+// 자물쇠 단추(lockBtn)는 index.html이 만듭니다. pb가 1인 글만 친구에게 보입니다. 새로 쓰는 글은 열린 채로 시작하고, 자물쇠가 없는 동안에는 pb를 적지 않습니다
+const wallLocks=()=>!visit&&typeof lockBtn==='function';
 // 종이를 떼어 가까이 봅니다. 쓰는 동안 저절로 저장합니다
 function wallBig(what,write){const w=$('rwall'),b=wallBook;if(!w||!b)return;w.querySelector('.big')?.remove();wallOpen=what;w.classList.add('open');const p=el('div','','page big'),A=el('div','','acts'),m=el('small','');m.setAttribute('role','status');p.setAttribute('role','dialog');p.setAttribute('aria-label',what);
-const btn=(t,f,c)=>{const x=el('button',t,c);x.onclick=f;A.append(x);return x};A.append(m);p.append(el('i','','tape'),wallHead(b,what==='문장'?'마음에 남은 문장':''));if(what!=='문장')p.insertBefore(pressed(b),p.lastChild);
-if(write){const a=document.createElement('textarea');a.className='txt';a.id='wallt';a.setAttribute('aria-label',what);a.maxLength=what==='문장'?500:5000;if(what==='감상'){a.value=b.memo||'';const save=()=>{clearTimeout(wallT);wallT=0;if(a.value.trim()===(b.memo||''))return true;const was=b.memo;b.memo=a.value.trim().slice(0,5000);if(store())return true;b.memo=was;m.textContent='저장 공간이 모자라 저장하지 못했어요.';return false};a.oninput=()=>{clearTimeout(wallT);wallT=setTimeout(save,500)};a.onchange=save;p.save=save}
-else p.save=()=>{const text=a.value.trim().slice(0,500);if(!text)return true;(cfg.quotes=cfg.quotes||[]).push({text,book:b.title.slice(0,60)});a.value='';keep();quotes();return true};
+const btn=(t,f,c)=>{const x=el('button',t,c);x.onclick=f;A.append(x);return x};A.append(m);if(wallLocks()&&what==='감상')A.append(lockBtn(b,store));p.append(el('i','','tape'),wallHead(b,what==='문장'?'마음에 남은 문장':''));if(what!=='문장')p.insertBefore(pressed(b),p.lastChild);
+if(write){const a=document.createElement('textarea');a.className='txt';a.id='wallt';a.setAttribute('aria-label',what);a.maxLength=what==='문장'?500:5000;if(what==='감상'){a.value=b.memo||'';let tapped=false,had=b.pb;
+// 쓰는 중에 직접 누른 자물쇠는 그대로 둡니다
+const relock=()=>{if(b.pb===had||!wallLocks())return;had=b.pb;const o=A.querySelector('.lock');if(o){const n=lockBtn(b,store);n.classList.add('lock');n.addEventListener('click',()=>{tapped=true;had=b.pb});o.replaceWith(n)}},L=m.nextSibling;if(L){L.classList.add('lock');L.addEventListener('click',()=>{tapped=true;had=b.pb})}const save=()=>{clearTimeout(wallT);wallT=0;if(a.value.trim()===(b.memo||''))return true;const was=b.memo,pb=b.pb;b.memo=a.value.trim().slice(0,5000);if(wallLocks()&&!was&&b.memo&&!tapped&&pb===undefined)b.pb=1;if(!b.memo)delete b.pb;if(store()){relock();return true}b.memo=was;if(pb===undefined)delete b.pb;else b.pb=pb;m.textContent='저장 공간이 모자라 저장하지 못했어요.';return false};a.oninput=()=>{clearTimeout(wallT);wallT=setTimeout(save,500)};a.onchange=save;p.save=save}
+else p.save=()=>{const text=a.value.trim().slice(0,500);if(!text)return true;(cfg.quotes=cfg.quotes||[]).push({text,book:b.title.slice(0,60),...(wallLocks()?{pb:1}:{})});a.value='';keep();quotes();return true};
 p.append(a);btn('다 썼어요',()=>wallShut(),'go');p.append(A);w.append(p);$('stage').scrollIntoView({block:'start'});a.focus({preventScroll:true});a.setSelectionRange(a.value.length,a.value.length)}
-else{const t=el('div','','txt');t.tabIndex=0;if(what==='문장'){const u=el('ul','','ql');for(const q of wallQs(b).reverse()){const li=el('li','“'+q.text+'”');if(q.p)li.append(el('em',`  ${q.p}쪽`));if(q.my)li.append('\n',el('em',q.my));u.append(li)}t.append(u);t.classList.add('no')}else t.textContent=b.memo||'';p.append(t);if(!visit)btn(what==='문장'?'문장 더 적기':'이어 쓰기',()=>wallBig(what,true));btn('닫기',()=>wallShut(),'go');p.append(A);w.append(p)}}
-function wallShut(quiet){const p=document.querySelector('#rwall .big');clearTimeout(wallT);if(p&&p.save&&!p.save()&&!quiet)return;wallOpen='';if(!p)return;p.remove();if(p.save)list();if(!quiet)wallSync(true)}
-function wallTurn(on){wallShut(true);wallUp=on;pan=[0,0];zoom=1;angle=0;draw();if(room)showBook(room);$('stage').scrollIntoView({block:'nearest'})}
+else{const t=el('div','','txt');t.tabIndex=0;if(what==='문장'){const u=el('ul','','ql');for(const q of wallQs(b).reverse()){const li=el('li','“'+q.text+'”');if(q.p)li.append(el('em',`  ${q.p}쪽`));if(q.my)li.append('\n',el('em',q.my));if(wallLocks())li.append(lockBtn(q,keep));u.append(li)}t.append(u);t.classList.add('no')}else t.textContent=b.memo||'';p.append(t);if(!visit)btn(what==='문장'?'문장 더 적기':'이어 쓰기',()=>wallBig(what,true));btn('닫기',()=>wallShut(),'go');p.append(A);w.append(p)}}
+function wallShut(quiet){const p=document.querySelector('#rwall .big');clearTimeout(wallT);if(p&&p.save&&!p.save()&&!quiet)return;wallOpen='';if(!p)return;p.remove();$('rwall')?.classList.remove('open');if(p.save)list();if(!quiet)wallSync(true)}
 addEventListener('pagehide',()=>document.querySelector('#rwall .big')?.save?.());document.addEventListener('visibilitychange',()=>{if(document.hidden&&wallOpen==='감상')document.querySelector('#rwall .big')?.save?.()});
 addEventListener('resize',()=>{if($('rwall')&&!wallOpen)resize()});
 // 자판이 올라오면 쓰는 종이를 남은 화면에 맞춰 '다 썼어요'가 가려지지 않게 합니다
@@ -103,10 +121,3 @@ const wallKeys=()=>{const v=window.visualViewport,p=document.querySelector('#rwa
 window.visualViewport?.addEventListener('resize',wallKeys);window.visualViewport?.addEventListener('scroll',wallKeys);
 // 벽을 똑바로 마주 봅니다. 화면 비율이 달라도 벽의 너비가 같게 거리를 셉니다
 function wallCam(){const d=WALLW/(cam.aspect*2*Math.tan(cam.fov*Math.PI/360)),y=.3+WALLW/cam.aspect/2;cam.position.set(0,y,-3.6+d);cam.lookAt(0,y,-3.6)}
-// 방 전체를 볼 때 벽에 걸린 종이. 글자는 가까이서 읽고 여기서는 모습만 보입니다
-function wallPaper(b,kind,w,h){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const t=c.getContext('2d'),H=c.height,g=hex(blend(G[b.genre]||0x888888,0x2a2018,.22)),x=new THREE.CanvasTexture(c),F='"책마을 손글씨","Apple SD Gothic Neo",sans-serif';
-const draw1=()=>{t.setTransform(1,0,0,1,0,0);t.clearRect(0,0,512,H);t.fillStyle='#fdfcf8';t.fillRect(0,0,512,H);t.fillStyle='#2c3148';const put=(text,X,y,size,W,max,gap)=>{t.font=`${size}px ${F}`;for(const l of lineUp(t,LT(text),W).slice(0,max)){t.fillText(l,X,y);y+=gap}return y};
-if(kind==='표'){t.fillStyle=g;t.fillRect(0,0,512,22);put(b.genre,36,92,54,440,1,60);t.fillStyle='#2c3148';let y=put(b.title,36,180,66,440,2,70);t.fillStyle='#7d7362';y=put(b.author||'',36,y,50,440,1,64);t.fillStyle='#2c3148';for(const d of[wallDay(b.start),wallDay(b.end||b.date)])if(d)y=put(d,36,y+4,54,440,1,58);t.strokeStyle=t.fillStyle='#b4402c';t.lineWidth=5;t.beginPath();t.arc(410,H-96,58,0,7);t.stroke();t.textAlign='center';t.font=`56px ${F}`;t.fillText('완독',410,H-78);t.textAlign='left'}
-else{t.strokeStyle='rgba(92,120,160,.3)';t.lineWidth=2;for(let y=190;y<H-20;y+=62){t.beginPath();t.moveTo(0,y+14);t.lineTo(512,y+14);t.stroke()}t.fillStyle='#d69420';t.font='46px sans-serif';if(b.star)t.fillText('★'.repeat(b.star),40,96);t.fillStyle='#2c3148';put(b.memo||'',40,190,56,436,Math.floor((H-200)/62),62);t.drawImage(pressed(b),372,-8,132,190)}x.needsUpdate=true};
-draw1();const at=room;document.fonts?.load(`40px ${F}`,'가').then(()=>{if(room===at&&!wallUp){draw1();render()}}).catch(()=>{});
-const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:x,fog:false}));m.userData.own=true;return m}
