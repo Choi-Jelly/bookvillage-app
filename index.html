@@ -6,7 +6,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='651362977';if(!V)return;
+(()=>{const V='4080000734';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -28,6 +28,8 @@ for(const k of ['pointerdown','keydown'])addEventListener(k,()=>{touched=true},t
 document.addEventListener('visibilitychange',()=>{if(document.hidden)touched=false;else back()});
 addEventListener('pageshow',back);addEventListener('focus',back);look()})();
 </script>
+<script src="i18n.js?v=4186691787"></script>
+<script>{const f={en:'lang/en.js?v=1682226700',ja:'lang/ja.js?v=2280311373',zh:'lang/zh.js?v=751938679'}[LANG];if(f)document.write('<script src="'+f+'"><\/script>')}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -109,7 +111,7 @@ button,input,select{border-color:color-mix(in srgb,var(--sub) 38%,transparent);b
 #info{margin:10px 2px 4px;font-size:.98rem;word-break:keep-all}p,small,li{word-break:keep-all;overflow-wrap:anywhere}.hit,.rowh{border-radius:16px}#play:not(:has(button:not([hidden]))){display:none}
 #shelf{gap:18px 12px;grid-template-columns:repeat(3,minmax(0,1fr))}#casenav,#filters,#libnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#casenav button,#filters button{flex:none;border-radius:99px;padding:6px 14px;min-height:40px}
 #colgo,#themego{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:12px 0 0;border:0;border-radius:16px;padding:10px 16px;box-shadow:0 1px 5px rgba(20,50,40,.14)}#colgo span,#themego span{color:var(--sub);font-size:.9rem}
-.gifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0}.gifts>div{background:var(--card);border-radius:14px;padding:6px 4px 9px}.gifts canvas{width:100%;height:auto;aspect-ratio:1;margin:0;cursor:default}.gifts small,.gifts b{display:block;line-height:1.3}.gifts b{font-size:.92rem;word-break:keep-all}.gt0{margin:12px 0 2px;font-weight:700}#colnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#colnav.five{grid-template-columns:repeat(5,minmax(0,1fr))}#colnav.five button{font-size:.8rem}#colnav button{padding:6px 2px;line-height:1.3;white-space:pre-line}.cell.off b{color:var(--sub)}.cell.off:disabled{cursor:default}
+.gifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0}.gifts>div{background:var(--card);border-radius:14px;padding:6px 4px 9px}.gifts canvas{width:100%;height:auto;aspect-ratio:1;margin:0;cursor:default}.gifts small,.gifts b{display:block;line-height:1.3}.gifts b{font-size:.92rem;word-break:keep-all}.gt0{margin:12px 0 2px;font-weight:700}html:not(:lang(ko)) .cg button{padding-inline:4px;font-size:.88rem}#colgo b,#themego b,.lrow b{flex:none}html:lang(en) #colnav button{font-size:.8rem;padding-inline:2px}#colnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#colnav.five{grid-template-columns:repeat(5,minmax(0,1fr))}#colnav.five button{font-size:.8rem}#colnav button{padding:6px 2px;line-height:1.3;white-space:pre-line}.cell.off b{color:var(--sub)}.cell.off:disabled{cursor:default}
 #themego{margin-top:8px}
 #themes,#trip{width:min(560px,calc(100% - 20px));max-height:86vh;border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:16px;overflow:auto}#themes::backdrop,#trip::backdrop{background:rgba(10,20,18,.6)}.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-16px;background:var(--bg);padding:4px 0 8px;z-index:2}.dh h2{margin:0}
 #tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tt{padding:0 0 10px;border:0;border-radius:18px;background:var(--card);overflow:hidden;text-align:center;min-width:0}.tt canvas{width:100%;height:auto;aspect-ratio:1;border-radius:0;margin:0;cursor:pointer}.tt b,.tt small{display:block;padding:0 8px;line-height:1.35}.tt b{margin-top:8px}.tt[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 4px var(--accent)}
@@ -150,6 +152,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <p><small>낮과 밤은 그 지역의 해 뜨고 지는 시각을 따라가요. 날씨는 Claude가 웹에서 찾아오며, 내 Claude 사용량을 조금 써요.</small></p>
 <div class="pickers"><label>시간<select id="time"></select></label><label>날씨<select id="wx"></select></label></div></details>
 <details id="setbox"><summary>마을 설정</summary>
+<div class="pickers"><label>언어<select id="langs" translate="no"></select></label></div>
 <nav><button id="landset">땅 넓히기</button><button id="sortb">장르 순서 바꾸기</button><button id="move" aria-pressed="false">마을 옮기기</button><button id="walk" aria-pressed="false">산책하기</button><button id="meb">나 꾸미기</button></nav>
 <p id="arrange" hidden><small>끌어서 둘러보고 두 손가락으로 확대해요. 마을 자리를 바꾸려면 마을 옮기기를 누르고 마을, 놓을 땅을 차례로 누르세요.</small></p>
 <p><label>하늘<input type="color" id="sky"></label><label>땅<input type="color" id="ground"></label><span id="paint"><label>지붕<input type="color" id="roof"></label><label>벽<input type="color" id="wall"></label></span><button id="reset">색 초기화</button></p><p><button id="chkgo">이 휴대폰에서 스스로 점검하기</button> <small id="chkm" aria-live="polite">화면을 차례로 열어 오류를 찾고 결과를 Claude에게 남겨요. 책 기록은 보내지 않아요.</small></p></details>
@@ -238,7 +241,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <dialog id="story" class="bd" aria-labelledby="syh"><h2 id="syh" tabindex="-1"></h2><p>지금까지의 마을을 잠깐 돌아볼까요?</p><dl id="syl"></dl><button id="syx" class="go">계속 읽기</button><button id="syp" class="qt">책마을 플러스 보기</button></dialog>
 <dialog id="whod" class="bd" aria-labelledby="whoh"><div class="dh"><h2 id="whoh" tabindex="-1">나는 누구인가요?</h2><button id="whox">나중에</button></div><div id="whog"></div></dialog>
 <dialog id="shopd" class="bd" aria-labelledby="shoph"><div class="shtop"><div class="dh"><h2 id="shoph" tabindex="-1">나</h2><button id="shopx">닫기</button></div><div class="shme"><canvas id="shopv" width="300" height="300" aria-label="나의 모습"></canvas><div><b id="shopn"></b><div id="shopa" aria-live="polite"></div></div></div></div><nav id="shopt"></nav><div id="shopc" hidden></div><div id="shopg" class="shg"></div><details id="shopp" hidden><summary></summary><div id="shopl"></div></details></dialog>
-<dialog id="credd" class="bd" aria-labelledby="credh"><div class="dh"><h2 id="credh">만든 이와 출처</h2><button id="credx">닫기</button></div><p>책마을의 건물, 한복, 식물과 많은 소품은 직접 만들었어요. 아래 3D 모델은 누구나 쓸 수 있게 공개된 작품(CC0)이에요. 만든 분들께 고마움을 전해요.</p><ul class="pf"><li>Kenney: 나무, 동물, 자동차, 가구, 음식</li><li>Kay Lousberg (KayKit): 사람 인물과 동작</li><li>Quaternius: 선인장</li><li>Tomás Laulhé, Don McCurdy: 로봇</li><li>three.js: 3D를 그리는 도구 (MIT)</li><li>네이버 나눔손글씨 펜: 기록 벽의 손글씨 (SIL OFL 1.1)</li><li>PaddleOCR, RapidOCR: 사진 속 한글을 읽는 모델 (Apache 2.0)</li><li>ONNX Runtime: 그 모델을 휴대폰 안에서 돌리는 도구 (MIT)</li><li>국립중앙도서관 국가서지: 책 제목, 작가, 쪽수 (공공누리 제1유형, CC0)</li></ul></dialog>
+<dialog id="credd" class="bd" aria-labelledby="credh"><div class="dh"><h2 id="credh">만든 이와 출처</h2><button id="credx">닫기</button></div><p>책마을의 건물, 한복, 식물과 많은 소품은 직접 만들었어요. 아래 3D 모델은 누구나 쓸 수 있게 공개된 작품(CC0)이에요. 만든 분들께 고마움을 전해요.</p><ul class="pf"><li>Kenney: 나무, 동물, 자동차, 가구, 음식</li><li>Kay Lousberg (KayKit): 사람 인물과 동작</li><li>Quaternius: 선인장</li><li>Tomás Laulhé, Don McCurdy: 로봇</li><li>three.js: 3D를 그리는 도구 (MIT)</li><li>네이버 나눔손글씨 펜: 기록 벽의 손글씨 (SIL OFL 1.1)</li><li>PaddleOCR, RapidOCR: 사진 속 한글을 읽는 모델 (Apache 2.0)</li><li>ONNX Runtime: 그 모델을 휴대폰 안에서 돌리는 도구 (MIT)</li><li>국립중앙도서관 국가서지: 책 제목, 작가, 쪽수 (공공누리 제1유형, CC0)</li><li>Open Library, openBD: 외국 책 정보. 외국 책을 찾을 때 쓴 제목이나 책 번호가 그곳에 전해져요.</li><li>ZXing: 책 바코드를 읽는 도구 (Apache 2.0, MIT)</li></ul></dialog>
 <dialog id="bkd" class="bd" aria-labelledby="bkh"><div class="dh"><h2 id="bkh" tabindex="-1">이렇게 바뀌어요</h2><button id="bkx">취소</button></div><p id="bkp"></p><nav id="bkm"></nav><div id="bkl" aria-live="polite"></div><button id="bkgo" class="go"></button><p id="bke" aria-live="polite"></p></dialog>
 <dialog id="landd" aria-labelledby="landh"><div class="dh"><h2 id="landh" tabindex="-1">땅 넓히기</h2><button id="landx">닫기</button></div><p id="landp" aria-live="polite"></p><div id="landw"></div><button id="landb" class="lb"><span><b>땅 넓히기</b><small>집을 30채 더 지을 수 있어요</small></span><i>1,000원</i></button><button id="landf" class="lb"><span><b>평생 무제한</b><small>읽는 만큼 끝없이 자라요</small></span><i>4,900원</i></button><button id="landa" class="lb"><span><b>광고 보고 집 한 채</b><small></small></span><i>무료</i></button><p><small>한번 지은 집은 없어지지 않아요. 책 기록은 권수에 상관없이 언제나 무료예요. 지금은 시험용이라 눌러도 돈이 나가지 않아요.</small></p><button id="landt"></button></dialog>
 <dialog id="add" aria-labelledby="adh"><h2 id="adh">광고가 나올 자리</h2><div id="adv">시험용 화면이에요.<br>스토어용 앱에서는 여기에 광고 영상이 나와요.</div><p id="adn" aria-live="polite"></p><button id="adk" class="go"></button><button id="adx">그만 보기</button></dialog>
@@ -266,13 +269,14 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="places.js?v=3272790540"></script>
 <script src="about.js?v=819753004"></script>
 <script src="comics.js?v=759730438"></script>
-<script src="wall.js?v=1571054340"></script>
+<script src="wall.js?v=1859343057"></script>
 <script src="finds.js?v=1023979041"></script>
 <script src="genre.js?v=3462253105"></script>
+<script src="foreign.js?v=3377581899"></script>
 <script src="festival.js?v=3817698741"></script>
 <script src="decor.js?v=1562643858"></script>
 <script src="premium.js?v=2649468219"></script>
-<script src="film.js?v=3761549523"></script>
+<script src="film.js?v=3533292530"></script>
 <script>
 // 일반 웹 주소(깃허브 페이지)에서 열렸는지. Claude 안이나 스마트폰 앱에서는 false입니다
 const WEB=!window.claude&&!window.BOOKAPP;
@@ -288,7 +292,9 @@ const NORM=new Map(),norm=s=>{s=String(s||'');let r=NORM.get(s);if(r===undefined
 const words=s=>String(s||'').split(/\s+/).map(norm).filter(Boolean);
 const index=a=>a.map(c=>{c.t=norm(c.title);c.k=c.t+' '+norm(c.author);return c});
 let BYKEY=new Map(),BYT1=null,STORY_M=new Map();const keyed=()=>{BYKEY=new Map();BYT1=null;STORY_M=new Map();for(const c of CAT){const a=BYKEY.get(c.t);a?a.push(c):BYKEY.set(c.t,[c])}};
-CAT=index(CAT);keyed();
+// 다른 언어에서는 그 언어의 책을 앞세웁니다(lang/). 한국어 책 목록은 이미 등록한 한국어 책의 집과 인물을 찾는 데 계속 씁니다
+const LBOOKS=(window.LANG_B||[]).map(([title,author,genre])=>({title,author,genre,publisher:'',pages:0,l:1})),shelfOK=c=>LANG==='ko'||!!c.l;
+CAT=index(CAT.concat(LBOOKS));keyed();
 // 제목이 검색어로 시작하는 책, 제목에 든 책, 나머지 순서
 function lookup(text,max){const all=norm(text),w=words(text),tier=[[],[],[]];if(!all)return[];
 for(const c of CAT){if(!c.k.includes(all)&&!w.every(x=>c.k.includes(x)))continue;const n=c.t.startsWith(all)?0:c.t.includes(all)?1:2;if(tier[n].length<max)tier[n].push(c)}
@@ -312,8 +318,9 @@ let d=Array.from({length:y.length+1},(_,i)=>i);for(let i=1;i<=x.length;i++){let 
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 let pick='소설';
 const count=g=>visit?visit.n[g]||0:books.filter(b=>b.genre===g&&(b.status||'완독')==='완독'&&!isW(b)).length;
-const BASE={name:'책마을',sky:'#cfe8f5',ground:'#86b862',roof:{},wall:{},order:['소설','추리','과학','에세이','','자기계발','전문서적','인문·역사','시']};
+const BASE={name:LT('책마을'),sky:'#cfe8f5',ground:'#86b862',roof:{},wall:{},order:['소설','추리','과학','에세이','','자기계발','전문서적','인문·역사','시']};
 let cfg=JSON.parse(JSON.stringify(BASE));try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg'))||{})}catch(e){}
+if(cfg.name==='책마을')cfg.name=BASE.name;
 let visit=null,mine=null,signs=[];
 let tryT=null;const keep=()=>{if(visit)return;try{localStorage.setItem('cfg',JSON.stringify(tryT?{...cfg,theme:tryT.was}:cfg))}catch(e){}};
 const STATUS=['읽는 중','완독','읽고 싶음','중단'];
@@ -812,7 +819,8 @@ function textPlane(lines,w,h,o){const c=document.createElement('canvas');c.width
 t.fillStyle=o.bg;t.beginPath();t.moveTo(r,0);t.arcTo(512,0,512,c.height,r);t.arcTo(512,c.height,0,c.height,r);t.arcTo(0,c.height,0,0,r);t.arcTo(0,0,512,0,r);t.fill();
 t.fillStyle=o.ink;t.textAlign='center';t.textBaseline='middle';const s=c.height/(lines.length+.7);lines.forEach((l,i)=>{t.font=`${i?'':'bold '}${s*(i?.72:.86)}px sans-serif`;t.fillText(l,256,c.height*(i+.5+.2*(lines.length>1))/(lines.length+(lines.length>1?.4:0)),480)});
 const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,side:THREE.DoubleSide,fog:false}));m.userData.own=true;return m}
-const short=(s,n)=>[...s].length>n?[...s].slice(0,n-1).join('')+'…':s;
+// 글 너비를 한글 글자 수로 셉니다. 알파벳과 숫자는 폭이 절반쯤입니다
+const emOf=s=>[...s].reduce((a,c)=>a+(c<'\u0250'?.58:1),0),short=(s,n)=>{if(emOf(s)<=n)return s;let w=1,o='';for(const c of s){w+=c<'\u0250'?.58:1;if(w>n)break;o+=c}return o.trimEnd()+'…'};
 
 let actors=[],spots=[],wild=null,wildAt=null,sel=null,moving=false,reach=20;
 function addActor(b,x,j,opt,parent){const g=person(x,dye(b,j,x)),a={g,b,x,i:j,home:[0,0],at:[0,0],to:[0,0],t:1,pause:9,lane:0,speed:.5,ph:Math.random()*6,face:0,fix:opt.fix,read:true};g.userData.book.visible=canRead(x);parent.add(g);place(a);actors.push(a);return a}
@@ -1051,7 +1059,7 @@ const SIDO={서울:[37.57,126.98,'강남구 강동구 강북구 강서구 관악
 대구:[35.87,128.6,'군위군 남구 달서구 달성군 동구 북구 서구 수성구 중구'],울산:[35.54,129.31,'남구 동구 북구 울주군 중구'],
 경북:[36.4,128.9,'경산시 경주시 고령군 구미시 김천시 문경시 봉화군 상주시 성주군 안동시 영덕군 영양군 영주시 영천시 예천군 울릉군 울진군 의성군 청도군 청송군 칠곡군 포항시'],
 경남:[35.3,128.3,'거제시 거창군 고성군 김해시 남해군 밀양시 사천시 산청군 양산시 의령군 진주시 창녕군 창원시 통영시 하동군 함안군 함양군 합천군'],
-제주:[33.5,126.53,'서귀포시 제주시']},BIGC=['서울','인천','세종','대전','광주','부산','대구','울산'],AREA=[['수도권',['서울','경기','인천']],['강원, 제주',['강원','제주']],['충청',['대전','세종','충북','충남']],['전라',['광주','전북','전남']],['경상',['부산','대구','울산','경북','경남']]];
+제주:[33.5,126.53,'서귀포시 제주시']},BIGC=['서울','인천','세종','대전','광주','부산','대구','울산'],WORLD={},AREA=[['수도권',['서울','경기','인천']],['강원, 제주',['강원','제주']],['충청',['대전','세종','충북','충남']],['전라',['광주','전북','전남']],['경상',['부산','대구','울산','경북','경남']]];
 const sggOf=s=>SIDO[s][2]?SIDO[s][2].split(' '):[];
 // 시·군의 자리(위도,경도). 여기 없는 구는 시 가운데 자리를 씁니다. 날씨 서비스에 보내는 값이라 소수점 둘째 자리(1km쯤)까지만 적습니다
 const SPOT={인천:'강화군 37.75,126.49 옹진군 37.25,126.10 영종구 37.49,126.53',
@@ -1069,8 +1077,15 @@ const SPOT={인천:'강화군 37.75,126.49 옹진군 37.25,126.10 영종구 37.4
 제주:'서귀포시 33.25,126.56 제주시 33.50,126.53'};
 const spotOf=(s,g)=>{const a=(SPOT[s]||'').split(' '),i=a.indexOf(g);return i<0?SIDO[s]:a[i+1].split(',').map(Number)};
 // 저장값은 '서울'이나 '경기 수원시' 모양입니다. 해 높이와 날씨는 그 시·군의 자리로 셈합니다
-function regionAt(k){if(typeof k!=='string'||!k)return null;const [s,g]=k.split(' ');if(!Object.hasOwn(SIDO,s))return null;if(!g)return BIGC.includes(s)?SIDO[s]:null;return sggOf(s).includes(g)?spotOf(s,g):null}
-const cityShort=k=>{const [s,g]=String(k).split(' ');return !g||BIGC.includes(s)||g==='고성군'?k:g};
+// 다른 언어에서 고를 수 있는 세계의 도시: [영어 이름, 위도, 경도, 일본어, 중국어]. 저장은 영어 이름으로 합니다
+for(const [n,l] of[['미국',[['New York',40.71,-74.01,'ニューヨーク','纽约'],['Los Angeles',34.05,-118.24,'ロサンゼルス','洛杉矶'],['Chicago',41.88,-87.63,'シカゴ','芝加哥'],['Houston',29.76,-95.37,'ヒューストン','休斯敦'],['Seattle',47.61,-122.33,'シアトル','西雅图'],['San Francisco',37.77,-122.42,'サンフランシスコ','旧金山'],['Boston',42.36,-71.06,'ボストン','波士顿'],['Miami',25.76,-80.19,'マイアミ','迈阿密'],['Denver',39.74,-104.99,'デンバー','丹佛'],['Atlanta',33.75,-84.39,'アトランタ','亚特兰大']]],
+['영국, 캐나다, 오세아니아',[['London',51.51,-.13,'ロンドン','伦敦'],['Manchester',53.48,-2.24,'マンチェスター','曼彻斯特'],['Edinburgh',55.95,-3.19,'エディンバラ','爱丁堡'],['Dublin',53.35,-6.26,'ダブリン','都柏林'],['Toronto',43.65,-79.38,'トロント','多伦多'],['Vancouver',49.28,-123.12,'バンクーバー','温哥华'],['Sydney',-33.87,151.21,'シドニー','悉尼'],['Melbourne',-37.81,144.96,'メルボルン','墨尔本'],['Auckland',-36.85,174.76,'オークランド','奥克兰']]],
+['일본',[['Tokyo',35.68,139.69,'東京','东京'],['Osaka',34.69,135.5,'大阪','大阪'],['Kyoto',35.01,135.77,'京都','京都'],['Yokohama',35.44,139.64,'横浜','横滨'],['Nagoya',35.18,136.91,'名古屋','名古屋'],['Sapporo',43.06,141.35,'札幌','札幌'],['Sendai',38.27,140.87,'仙台','仙台'],['Hiroshima',34.39,132.46,'広島','广岛'],['Fukuoka',33.59,130.4,'福岡','福冈'],['Naha',26.21,127.68,'那覇','那霸']]],
+['중국어권',[['Beijing',39.9,116.41,'北京','北京'],['Shanghai',31.23,121.47,'上海','上海'],['Guangzhou',23.13,113.26,'広州','广州'],['Shenzhen',22.54,114.06,'深圳','深圳'],['Chengdu',30.57,104.07,'成都','成都'],['Chongqing',29.56,106.55,'重慶','重庆'],['Wuhan',30.59,114.31,'武漢','武汉'],["Xi'an",34.34,108.94,'西安','西安'],['Hangzhou',30.27,120.16,'杭州','杭州'],['Harbin',45.8,126.53,'ハルビン','哈尔滨'],['Hong Kong',22.32,114.17,'香港','香港'],['Taipei',25.03,121.57,'台北','台北'],['Singapore',1.35,103.82,'シンガポール','新加坡']]]]){for(const c of l)WORLD[c[0]]=c;if(LANG!=='ko')AREA.push([n,l.map(c=>c[0])])}
+if(LANG!=='ko'){AREA.splice(0,5);AREA.push(['한국',[...BIGC,'제주 제주시']]);const f=LANG==='ja'?1:LANG==='zh'?2:0;if(f)AREA.unshift(...AREA.splice(1+f,1))}
+const worldName=k=>WORLD[k]?LANG==='ja'?WORLD[k][3]:LANG==='zh'?WORLD[k][4]:k:k;
+function regionAt(k){if(typeof k!=='string'||!k)return null;if(Object.hasOwn(WORLD,k))return[WORLD[k][1],WORLD[k][2]];const [s,g]=k.split(' ');if(!Object.hasOwn(SIDO,s))return null;if(!g)return BIGC.includes(s)?SIDO[s]:null;return sggOf(s).includes(g)?spotOf(s,g):null}
+const cityShort=k=>{if(WORLD[k])return worldName(k);const [s,g]=String(k).split(' ');return !g||BIGC.includes(s)||g==='고성군'?k:g};
 {const OLD={수원:'경기 수원시',의정부:'경기 의정부시',춘천:'강원 춘천시',강릉:'강원 강릉시',청주:'충북 청주시',천안:'충남 천안시',전주:'전북 전주시',목포:'전남 목포시',여수:'전남 여수시',안동:'경북 안동시',포항:'경북 포항시',창원:'경남 창원시',제주:'제주 제주시'},n=OLD[cfg.city];if(n){if(cfg.wxr&&cfg.wxr.c===cfg.city)cfg.wxr.c=n;cfg.city=n;keep()}}
 // 해의 높이(도). 지금 시각과 지역의 위도·경도로 셈합니다
 function sunAlt([la,lo],t=Date.now()){const r=Math.PI/180,d=t/864e5-10957.5,g=(357.529+.98560028*d)*r,l=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r,ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),dec=Math.asin(Math.sin(e)*Math.sin(l)),h=(280.46062+360.98564737*d+lo)*r-ra;return Math.asin(Math.sin(la*r)*Math.sin(dec)+Math.cos(la*r)*Math.cos(dec)*Math.cos(h))/r}
@@ -1079,7 +1094,7 @@ const wxFresh=()=>cfg.wxr&&cfg.wxr.c===cfg.city&&Date.now()-cfg.wxr.at<6*36e5&&S
 const skyNow=()=>filmEnv?filmEnv.w:SKIES.includes(cfg.wx)?cfg.wx:cfg.city&&wxFresh()?cfg.wxr.w:'맑음';
 let wxBusy=false,wxTry=0,wxNote='';
 function wxLine(){const p=phaseNow(),w=skyNow(),b=$('wxchip'),r=cfg.wxr,man=SKIES.includes(cfg.wx)||PHASES.includes(cfg.time);b.hidden=!!room||!!visit;b.textContent=wxBusy?'날씨 확인 중':!cfg.city?'내 지역 날씨 켜기':wxFresh()&&!man?`${cityShort(cfg.city)} ${r.w}${r.t!==''&&r.t!=null?` ${r.t}°`:''}, ${p}`:`${man?'직접 고름: ':cityShort(cfg.city)+' '}${man||wxFresh()?w+', ':''}${p}`;
-const t=r&&wxFresh()?new Date(r.at).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):'';$('wxmsg').textContent=wxBusy?'지금 날씨를 찾고 있어요.':wxNote||(!cfg.city?'지역을 고르면 그곳의 실제 날씨가 마을에 내려요.':t?`${t}에 확인한 날씨예요. 앱을 열 때 두 시간이 지났으면 다시 확인해요.`:'아직 날씨를 확인하지 못했어요.')}
+const t=r&&wxFresh()?new Date(r.at).toLocaleTimeString(LOCALE,{hour:'numeric',minute:'2-digit'}):'';$('wxmsg').textContent=wxBusy?'지금 날씨를 찾고 있어요.':wxNote||(!cfg.city?'지역을 고르면 그곳의 실제 날씨가 마을에 내려요.':t?`${t}에 확인한 날씨예요. 앱을 열 때 두 시간이 지났으면 다시 확인해요.`:'아직 날씨를 확인하지 못했어요.')}
 async function askWx(force){if(wxBusy||visit||!cfg.city||SKIES.includes(cfg.wx)&&!force)return;const now=Date.now();if(!force&&(cfg.wxr&&cfg.wxr.c===cfg.city&&now-cfg.wxr.at<72e5||now-wxTry<18e5||cfg.wxno))return;wxTry=now;wxBusy=true;wxNote='';wxLine();const city=cfg.city;
 try{if(window.BOOKAPP){await appWx();return}if(WEB){await webWx();return}const s=await asking,lim=s&&await s.limits().catch(()=>null);if(!lim?.webSearch){wxNote='여기서는 날씨를 가져올 수 없어요. 로그인한 Claude에서 열어 주세요.';return}
 const d=await s.json(`대한민국 ${city}의 지금 실제 날씨를 웹에서 검색해 주세요. 지금은 한국 시각 ${new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}입니다. 기상청이나 날씨 사이트의 가장 최근 관측이나 이 시각 예보를 근거로 하세요. 오늘 자료를 찾지 못했으면 짐작하지 말고 sky를 빈 문자열로 두세요.
@@ -1393,7 +1408,7 @@ function keepWorn(){const m=cleanOne(cfg.me);if(!m)return;const m1=premStrip(m);
 const ptPages=b=>{const n=Math.floor(+b.pages)||0;if(n>0)return n;const c=(BYKEY.get(norm(b.title))||[]).find(x=>same(x,b));return Math.max(0,Math.floor(+c?.pages)||0)},ptOf=b=>Math.min(PTMAX,ptPages(b));
 function points(){const by=new Map();let got=0;for(const b of books){if((b.status||'완독')!=='완독')continue;const p=ptOf(b),k=T1(b.title).c||b.title,l=by.get(k)||[],o=l.find(x=>same(x.b,b));if(o){if(p>o.p){got+=p-o.p;o.p=p}}else{l.push({b,p});by.set(k,l);got+=p}}
 const paid=Object.values(cleanOwn(myCfg().own)).reduce((a,n)=>a+n,0);return{got,left:Math.max(0,got-paid),lack:Math.max(0,paid-got)}}
-const ptText=n=>n.toLocaleString('ko-KR')+'pt';
+const ptText=n=>n.toLocaleString(LOCALE)+'pt';
 // 아이템이 잘 보이게 상반신을 크게, 등에 메는 것은 뒷모습으로 찍습니다
 const wearPic=(v,[c,n])=>{const big=c==='xo'&&n!=='갑옷'&&n!=='털옷',t=canv(400);drawFigure(t,{k:big?'w':'b',p:'없음',o0:1,z:1,c:DYE[hash(n)%8],rot:c==='xb'?3.6:.35,[{xy:'y',xe:'e',xo:'o',xp:'p',xt:'t',xb:'b'}[c]]:n});const q=v.getContext('2d'),r=v.width;q.clearRect(0,0,r,r);if(big)q.drawImage(t,40,60,320,320,0,0,r,r);else if(PREM.some(p=>p[2][c]===n))q.drawImage(t,c==='xb'?20:55,c==='xb'?45:80,c==='xb'?360:290,c==='xb'?360:290,0,0,r,r);else q.drawImage(t,75,c==='xt'||c==='xo'?135:105,250,250,0,0,r,r)};
 // ---------- 컬렉션 늘리기: 탈것 100, 살림 100 넘게, 꾸미기 100 넘게 ----------
@@ -1892,11 +1907,13 @@ const cv=new THREE.Mesh(new THREE.PlaneGeometry(.88,1.32),new THREE.MeshBasicMat
 for(const [k,x] of[['표',-.92],['감상',.92]]){const q=wallPaper(b,k,.7,.92);q.position.set(x,1.78,-3.63);world.add(q)}
 castOf(b).forEach((x,i)=>{const n=(hash(b.title+'일상')+Math.floor(Date.now()/36e5))%9,A=[['요리를 하고 있어요','프라이팬','work',-1.6,-2.72,3.14],['화분에 물을 주고 있어요','물뿌리개','hold',.75,-2.75,2.4],['청소를 하고 있어요','빗자루','work',.3,-1,.3],['거실에서 춤을 추고 있어요',null,'wave',.2,-.6,.2,'춤'],['책을 읽고 있어요',null,'read',-.3,-.8,.3],['커피를 마시고 있어요','커피','hold',-.8,-1.9,.5],['친구와 전화하고 있어요','휴대폰','hold',.3,-1.4,0,'흔들'],['노래 연습을 하고 있어요','마이크','wave',.1,-1.9,.1,'흔들'],['아침 체조를 하고 있어요',null,'Cheer',.3,-.7,.2]][n],a=addActor(b,x,i,{fix:[A[3]*m,A[4],A[5]*m]},world);if(A[2]!=='read'&&a.g.userData.kay){a.g.userData.book.visible=false;a.read=false;a.act=[A[0],A[1],A[2],A[6]];if(x.t&&x.t!=='없음'&&A[1])a.act=['집에서 쉬고 있어요',null,'hold'];lend(a,a.act[1])}});roomHit=[[0,-3.42,.8,.3],[-1.96*m,-3.3,.65,.4],[-2.17*m,-.72,.45,.85],[-1.27*m,-.72,.35,.35],[1.92*m,-2.6,.75,.95],[2.35*m,-.6,.4,.9]]}
 let roomHit=[];
+// 글을 너비에 맞춰 줄로 나눕니다. 띄어쓰기가 있으면 거기서, 없으면 글자에서 나눕니다
+function lineUp(t,s,W){const L=[''];for(const ch of s){let l=L[L.length-1];if(ch==='\n'){L.push('');continue}if(l&&t.measureText(l+ch).width>W){const i=LANG==='ko'?-1:l.lastIndexOf(' ');if(ch!==' '&&i>l.length*.4){L[L.length-1]=l.slice(0,i);L.push(l.slice(i+1))}else L.push('')}l=L[L.length-1];if(l||ch!==' ')L[L.length-1]=l+ch}return L}
 function sign(text,book,x,z){
 const c=document.createElement('canvas');c.width=256;c.height=160;const t=c.getContext('2d');
 t.fillStyle='#fff6dd';t.fillRect(0,0,256,160);t.strokeStyle='#8a5a32';t.lineWidth=10;t.strokeRect(5,5,246,150);
 t.fillStyle='#33261a';t.textAlign='center';t.font='20px sans-serif';
-const lines=[''];for(const ch of text){if(t.measureText(lines[lines.length-1]+ch).width>220)lines.push('');lines[lines.length-1]+=ch}
+const lines=lineUp(t,LT(text),220);
 lines.slice(0,4).forEach((l,i)=>t.fillText(l,128,38+i*26));t.font='15px sans-serif';t.fillText(book,128,145,220);
 const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=angle;world.add(g);signs.push(g);
 const post=new THREE.Mesh(new THREE.BoxGeometry(.09,.6,.09),new THREE.MeshStandardMaterial({color:0x8a5a32}));post.position.y=.3;
@@ -1989,7 +2006,7 @@ function coverEl(b,lazy){const c=el('div','','cover photo'),src=coverOf(b);if(sr
 function shrink(f,ok,bad){const im=new Image(),u=URL.createObjectURL(f);im.onerror=()=>{URL.revokeObjectURL(u);bad()};im.onload=()=>{const c=document.createElement('canvas');c.width=200;c.height=300;const k=Math.max(200/im.width,300/im.height),t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,200,300);t.drawImage(im,(200-im.width*k)/2,(300-im.height*k)/2,im.width*k,im.height*k);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))};im.src=u}
 function setCover(b,src){const k=norm(b.title),old=covers[k];if(src)covers[k]=src;else delete covers[k];try{localStorage.setItem('covers',JSON.stringify(covers))}catch(e){if(old)covers[k]=old;else delete covers[k];return false}for(const o of books)if(norm(o.title)===k)o.cover='';store();return true}
 // 진짜 표지 넣기와 서점에서 보기
-function coverTools(b,redo){const n=el('nav',''),l=el('label',coverOf(b)?'표지 바꾸기':'진짜 표지 넣기','pickf'),i=document.createElement('input'),m=el('small',''),a=el('a','교보문고에서 표지 보기');i.type='file';i.accept='image/*';i.setAttribute('aria-label','표지 사진 고르기');i.onchange=()=>{const f=i.files[0];if(f)shrink(f,s=>{if(setCover(b,s)){list();redraw();redo()}else m.textContent='저장 공간이 모자라 표지를 넣지 못했어요.'},()=>m.textContent='사진을 읽지 못했어요. 다른 사진을 골라 주세요.')};l.append(i);a.href='https://search.kyobobook.co.kr/search?keyword='+encodeURIComponent(b.title);a.target='_blank';a.rel='noopener noreferrer';n.append(l);if(coverOf(b)){const x=el('button','그림 표지로');x.onclick=()=>{setCover(b,'');for(const o of books)if(norm(o.title)===norm(b.title))o.cover='';store();list();redraw();redo()};n.append(x)}const w=el('div','','ctools');w.append(n,a,m);return w}
+function coverTools(b,redo){const n=el('nav',''),l=el('label',coverOf(b)?'표지 바꾸기':'진짜 표지 넣기','pickf'),i=document.createElement('input'),m=el('small',''),a=el('a','교보문고에서 표지 보기');i.type='file';i.accept='image/*';i.setAttribute('aria-label','표지 사진 고르기');i.onchange=()=>{const f=i.files[0];if(f)shrink(f,s=>{if(setCover(b,s)){list();redraw();redo()}else m.textContent='저장 공간이 모자라 표지를 넣지 못했어요.'},()=>m.textContent='사진을 읽지 못했어요. 다른 사진을 골라 주세요.')};l.append(i);a.href='https://search.kyobobook.co.kr/search?keyword='+encodeURIComponent(b.title);a.target='_blank';a.rel='noopener noreferrer';if(LANG!=='ko')a.hidden=true;n.append(l);if(coverOf(b)){const x=el('button','그림 표지로');x.onclick=()=>{setCover(b,'');for(const o of books)if(norm(o.title)===norm(b.title))o.cover='';store();list();redraw();redo()};n.append(x)}const w=el('div','','ctools');w.append(n,a,m);return w}
 // 책 카드에 적는 날짜: 비어 있는 쪽은 빼고, 올해가 아닐 때만 해를 적습니다
 function readWhen(b){const a=b.start||'',z=b.end||b.date||'',f=(d,y)=>DATE.test(d)?(y?+d.slice(0,4)+'년\u00a0':'')+`${+d.slice(5,7)}월\u00a0${+d.slice(8)}일`:d,y=d=>d.slice(0,4)!==today().slice(0,4);return a&&z&&a!==z?`${f(a,y(a)||y(z))} ~ ${f(z,a.slice(0,4)!==z.slice(0,4))}`:z?f(z,y(z)):a?f(a,y(a))+'부터':''}
 // 건물을 누르면 뜨는 책 카드: 책 정보, 감상, 큰 단추 하나, 나머지는 글자 단추. 비어 있는 정보는 칸도 만들지 않습니다
@@ -2050,7 +2067,7 @@ const say=t=>{$('fmsg').textContent=t};
 function stopFind(){finding?.abort();finding=null;$('search').textContent=FINDT}
 function hitCard(c){
 const row=el('div','','hit'),bar=el('nav',''),old=books.find(x=>same(x,c));
-row.append(el('b',c.title),el('small',[c.author,c.publisher,c.year,c.pages?c.pages+'쪽':''].filter(Boolean).join(', ')));
+const ttl=el('b',c.title);ttl.translate=false;row.append(ttl,el('small',[c.author,c.publisher,c.year,c.pages?c.pages+'쪽':''].filter(Boolean).join(', ')));
 const add=(t,fn,cls)=>{const b=el('button',t,cls);b.onclick=fn;bar.append(b)};
 if(old){row.append(el('small',`서재에 있어요 (${old.status||'완독'})`));add('기록 수정',()=>edit(old))}
 else{row.append(genreChip(c));add('읽는 중',()=>register(c,'읽는 중'),'go');add('다 읽었어요',()=>register(c,'완독'),'go');add('읽고 싶어요',()=>register(c,'읽고 싶음'));add('자세히 입력',()=>fill(c))}
@@ -2100,12 +2117,17 @@ const got=cleanHits(data);showHits(got);say(got.length?`${got.length}권을 찾�
 finally{if(live())stopFind()}}
 $('search').onclick=find;
 $('title').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!finding)find()}};
-$('title').oninput=()=>{stopFind();if(editing)return;const q=$('title').value,a=lookup(q,8);showHits(a);clearTimeout(libT);
+// ISBN으로 찾기: 숫자를 치거나 책 뒤의 바코드를 찍었을 때
+async function isbnFind(n){const had=books.find(b=>b.isbn===n);if(had){showHits([had]);say('');return true}say('찾고 있어요.');let c;try{c=await FOREIGN.byIsbn(n)}catch(e){say('책 정보를 받지 못했어요. 인터넷 연결을 확인하거나 아래에 직접 입력해 주세요.');return false}
+if(!c){showHits([]);say('이 번호의 책을 찾지 못했어요. 제목으로 찾아 주세요.');return false}if(/[가-힣]/.test(c.title)){const m=(await nlFind(c.title,3).catch(()=>[])).find(o=>o.t===norm(c.title));if(m)c={...c,author:m.author||c.author,genre:m.genre||c.genre,kdc:m.kdc}}const k=CAT.find(o=>o.genre&&same(o,c));if(k)c.genre=k.genre;showHits([c]);say('');return true}
+$('title').oninput=()=>{stopFind();if(editing)return;const q=$('title').value,a=lookup(q,8),num=WEB&&FOREIGN.isbnOf(q);clearTimeout(libT);if(num){libT=setTimeout(()=>isbnFind(num),150);return}if(WEB&&/^97[\d\s-]{3,}$|^[\d\s-]{9,}$/.test(q)){showHits(a);say(q.replace(/\D/g,'').length>12?'번호를 다시 확인해 주세요.':'');return}showHits(a);
 const none=()=>WEB?(showHits([{title:q.trim().slice(0,200),author:'',genre:''}]),say('목록에 없는 책이에요. 쓴 제목 그대로 등록할 수 있어요.')):say('목록에 없는 책이에요. 웹에서 찾기를 누르거나 아래에 직접 입력해 주세요.');
 if(!norm(q)){say('');return}if(!WEB||norm(q).length<2){a.length?say(''):none();return}
-say(a.length?'':'찾고 있어요.');libT=setTimeout(async()=>{let L=[],bad=false;try{L=await nlFind(q,12)}catch(e){bad=true}
+say(a.length?'':'찾고 있어요.');libT=setTimeout(async()=>{let L=[],bad=false;try{if(LANG==='ko'||/[가-힣]/.test(q))L=await nlFind(q,12)}catch(e){bad=true}
+// 도서관 자료에 없으면(다른 언어에서는 늘) 외국 책에서 찾습니다. 숫자만 쓴 것은 번호를 치는 중으로 봅니다
+if(!L.length&&(LANG!=='ko'||!a.length)&&!/[가-힣]/.test(q)&&!/^[\d\s-]{5,}$/.test(q)&&norm(q).length>(/[\u3040-\u9fff]/.test(q)?1:2)&&$('title').value===q)try{L=await FOREIGN.byTitle(q.trim(),LANG);bad=false}catch(e){bad=true}
 if(editing||$('title').value!==q)return;const all=a.map(c=>{const m=L.find(x=>likeB(x,c));return m&&!c.pages?{...c,eds:m.eds||(m.pages?[[m.publisher,m.year,m.pages]]:null)}:c}).concat(L.filter(x=>!a.some(c=>likeB(x,c)))).slice(0,12);
-if(all.length){if(L.length)showHits(all);say('')}else if(bad)say('책 정보를 받지 못했어요. 인터넷 연결을 확인하거나 아래에 직접 입력해 주세요.');else none()},250)};
+if(all.length){if(L.length)showHits(all);say('')}else if(bad)say('책 정보를 받지 못했어요. 인터넷 연결을 확인하거나 아래에 직접 입력해 주세요.');else none()},LANG==='ko'?250:500)};
 // ---------- 도서관 책 정보 ----------
 // lib/의 색인은 국립중앙도서관 국가서지에서 만들었고(tools/library.py) 일반 웹 주소에만 있습니다
 // 한 줄: [제목, 작가, 출판사, 쪽수, KDC 분류기호, 판 수, 최근 연도, 판마다 쪽수가 크게 다르면 [[출판사, 연도, 쪽수]…]]
@@ -2144,7 +2166,7 @@ if(a.length!==1)continue;const c=a[0];let did=false;if(!b.author&&c.author){b.au
 if(L.length)try{localStorage.setItem('libtry',JSON.stringify(tried))}catch(e){}
 if(n&&store()){list();stats();if(calm())redraw()}return n}
 fetch('books.json?v=856680609').then(r=>r.ok?r.json():Promise.reject()).then(a=>{
-CAT=index(a.filter(x=>Array.isArray(x)&&x[0]).map(([title,author,genre,publisher,pages,cast,look])=>({cast,look,title:String(title),author:String(author||''),genre:Object.hasOwn(G,genre)?genre:'',publisher:publisher||'',pages:pages||0})));
+CAT=index(a.filter(x=>Array.isArray(x)&&x[0]).map(([title,author,genre,publisher,pages,cast,look])=>({cast,look,title:String(title),author:String(author||''),genre:Object.hasOwn(G,genre)?genre:'',publisher:publisher||'',pages:pages||0})).concat(LBOOKS));
 keyed();draw();if($('title').value&&!editing&&!finding)$('title').oninput()}).catch(()=>{}).then(()=>{if(sync().life.length)redraw();setTimeout(()=>libFill().then(kdFill),4000)});
 function store(){landFix();try{localStorage.setItem('books',JSON.stringify(books));return true}catch(e){return false}}
 let cover='';
@@ -2187,7 +2209,7 @@ setInterval(()=>{const t=$('ticking');if(t&&timer)t.textContent=`${clock(Date.no
 // 서재 거르기
 let shelfBy='전체',drawB=null;const inGf=b=>!$('gf').value||b.genre===$('gf').value;
 function filters(){const c=k=>books.filter(b=>inGf(b)&&(k==='전체'||(b.status||'완독')===k)).length;$('filters').replaceChildren(...['전체',...STATUS].map(k=>{const b=el('button',`${k} ${c(k)}`);b.setAttribute('aria-pressed',shelfBy===k);b.onclick=()=>{shelfBy=k;list()};return b}));$('draw1').hidden=c('읽고 싶음')<1||!['전체','읽고 싶음'].includes(shelfBy)}
-const shelfSort=a=>{const k=$('sort').value,d=b=>b.end||b.date||b.start||'';return k==='별점 높은 순'?a.sort((x,y)=>(y.star||0)-(x.star||0)):k==='얇은 책부터'?a.sort((x,y)=>(+x.pages||99999)-(+y.pages||99999)):k==='제목순'?a.sort((x,y)=>x.title.localeCompare(y.title,'ko')):k==='읽은 날짜순'?a.sort((x,y)=>d(y).localeCompare(d(x))):a};
+const shelfSort=a=>{const k=$('sort').value,d=b=>b.end||b.date||b.start||'';return k==='별점 높은 순'?a.sort((x,y)=>(y.star||0)-(x.star||0)):k==='얇은 책부터'?a.sort((x,y)=>(+x.pages||99999)-(+y.pages||99999)):k==='제목순'?a.sort((x,y)=>x.title.localeCompare(y.title,LOCALE)):k==='읽은 날짜순'?a.sort((x,y)=>d(y).localeCompare(d(x))):a};
 $('sort').onchange=$('gf').onchange=()=>list();
 $('draw1').onclick=()=>{const a=books.filter(b=>b.status==='읽고 싶음'&&inGf(b)),b=a[Math.random()*a.length|0];if(!b)return;drawB=b;const s=el('button','읽기 시작','go');s.onclick=()=>{$('drawmsg').replaceChildren();startRead(b)};$('drawmsg').replaceChildren(`오늘은 『${b.title}』 어때요? `,s)};
 // 통계
@@ -2219,7 +2241,7 @@ function goYear(y){statY=y;const c=y+calM.slice(4),t=today().slice(0,7);calM=y==
 function stats(){const y=String(statY),fin=books.filter(b=>endOf(b).startsWith(y)),lg=logs.filter(l=>l.d.startsWith(y)),st=fin.filter(b=>b.star),[lo,hi]=yearSpan();
 yearPick($('sy'),statY);$('yprev').disabled=statY<=lo;$('ynext').disabled=statY>=hi;
 const g=+cfg.goal||0;$('goalmsg').textContent=g?`목표 ${g}권 중 ${fin.length}권`+(fin.length>=g?', 목표를 이뤘어요!':statY<+today().slice(0,4)?'을 읽었어요.':`, ${g-fin.length}권 남았어요.`):'올해 몇 권 읽고 싶은지 정해 보세요.';$('goalbar').hidden=!g;$('goalbar').firstElementChild.style.width=g?Math.min(100,fin.length/g*100)+'%':0;if(document.activeElement!==$('goal'))$('goal').value=g||'';
-const n=streak();$('tiles').replaceChildren(...[['완독',`${fin.length}권`],['완독한 책 쪽수',`${fin.reduce((a,b)=>a+(+b.pages||0),0).toLocaleString('ko')}쪽`],['타이머로 잰 시간',hm(lg.reduce((a,l)=>a+l.m,0))],['평균 별점',st.length?(st.reduce((a,b)=>a+b.star,0)/st.length).toFixed(1):'없음'],['연속으로 읽은 날',`${n}일`],['읽은 날',`${new Set(lg.map(l=>l.d)).size}일`]].map(([k,v])=>{const d=el('div','','hit');d.append(el('b',v),el('small',k));return d}));
+const n=streak();$('tiles').replaceChildren(...[['완독',`${fin.length}권`],['완독한 책 쪽수',`${fin.reduce((a,b)=>a+(+b.pages||0),0).toLocaleString(LOCALE)}쪽`],['타이머로 잰 시간',hm(lg.reduce((a,l)=>a+l.m,0))],['평균 별점',st.length?(st.reduce((a,b)=>a+b.star,0)/st.length).toFixed(1):'없음'],['연속으로 읽은 날',`${n}일`],['읽은 날',`${new Set(lg.map(l=>l.d)).size}일`]].map(([k,v])=>{const d=el('div','','hit');d.append(el('b',v),el('small',k));return d}));
 street(fin);undated();
 const by=names.map(k=>[k,fin.filter(b=>b.genre===k).length]).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]),rest=by.slice(7).reduce((a,r)=>a+r[1],0);genreBars(rest?by.slice(0,7).concat([['그 밖',rest]]):by,fin.length);$('nog').hidden=!!by.length;calendar()}
 function calendar(){const [y,m]=calM.split('-').map(Number),first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate(),c=[];yearPick($('cy'),y);$('cm').textContent=`${m}월`;for(const d of'일월화수목금토')c.push(el('small',d));for(let i=0;i<first;i++)c.push(el('span',''));
@@ -2254,7 +2276,7 @@ tab(at.t);scrollTo(0,at.y)}
 function edit(b){$('tip').hidden=true;editAt={t:document.querySelector('#tabs [aria-pressed=true]')?.dataset.t||'서재',y:scrollY};stopFind();say('');$('found').replaceChildren();clear();editing=b;$('editbar').hidden=false;$('editbar').firstChild.textContent=`『${b.title}』 기록을 고치는 중`;$('delb').hidden=false;$('manual').open=true;F.forEach(k=>$(k).value=b[k]??'');autoGenre();$('status').value=b.status||'완독';$('end').value=b.end||b.date||'';setStar(b.star);$('rebox').hidden=!(+b.re>1);$('renum').value=b.re||'';$('save').textContent='수정 저장';$('msg').textContent='';tab('기록하기');scrollTo(0,0)}
 $('vtool').onclick=()=>$('toolh').scrollIntoView({behavior:'smooth'});
 $('editx').onclick=()=>{const b=editing;clear();editEnd(b,b)};
-$('delb').onclick=()=>{const d=$('delb'),b=editing;if(!b)return;if(d.textContent==='기록 삭제'){d.textContent='정말 삭제할까요?';return}const i=books.indexOf(b),tm=timing(b)?timer:null;if(i<0)return;books.splice(i,1);const ok=store();clear();editEnd(b);
+$('delb').onclick=()=>{const d=$('delb'),b=editing;if(!b)return;if(isT(d,'기록 삭제')){d.textContent='정말 삭제할까요?';return}const i=books.indexOf(b),tm=timing(b)?timer:null;if(i<0)return;books.splice(i,1);const ok=store();clear();editEnd(b);
 tip(ok?`『${b.title}』 기록을 지웠어요.`:'저장 공간 문제로 이 브라우저에 남지 않아요.',()=>{books.splice(Math.min(i,books.length),0,b);if(tm&&!timer){timer=tm;keepTimer()}const ok=store();list();redraw();stats();tip(ok?'다시 넣었어요.':'저장 공간 문제로 이 브라우저에 남지 않아요.')})};
 // 직접 입력의 장르: 고르지 않으면 제목과 작가로 정해 첫 칸에 보여 줍니다
 let autoT=0,autoN=0;
@@ -2317,7 +2339,7 @@ clear();
 $('in').onclick=()=>{zoom=Math.max(.25,zoom*.8);render()};$('out').onclick=()=>{zoom=Math.min(3,zoom*1.25);render()};
 $('turn').onclick=()=>{angle+=.785;render()};$('home').onclick=()=>{if(mode==='walk'){zoom=view==='all'&&!room?.42:room?1:.5;angle=room?0:.6;if(room)pan=[0,0];render();return}pan=[0,0];zoom=1;angle=.6;draw()};
 $('share').onclick=async()=>{
-const msg=`${cfg.name}에 놀러 오세요! 책마을 '친구' 탭에 붙여넣어 주세요.\nBM2.${await pack2($('withb').checked,$('withq').checked)}`;
+const msg=LT(`${cfg.name}에 놀러 오세요! 책마을 '친구' 탭에 붙여넣어 주세요.`)+`\nBM2.${await pack2($('withb').checked,$('withq').checked)}`;
 $('mycode').value=msg;$('mycode').hidden=true;
 try{await navigator.share({text:msg});$('smsg').textContent='공유 창을 열었어요.';return}catch(e){}
 try{await navigator.clipboard.writeText(msg);$('smsg').textContent='복사했어요. 카카오톡에 붙여넣어 보내세요.'}catch(e){$('mycode').hidden=false;$('mycode').select();$('smsg').textContent='아래 글을 길게 눌러 복사해 보내세요.'}};
@@ -2387,7 +2409,7 @@ function bkMark(){let k=null;try{k=JSON.parse(localStorage.getItem('bk'))}catch(
 $('bkst').textContent=k?`마지막 백업 ${bkMD(k.at)}${ch?', 그 뒤로 바뀐 기록이 있어요':''}`:due?'아직 백업하지 않았어요':'파일로 저장해 보관하기';
 for(const e of document.querySelectorAll('.dot'))e.hidden=!due;$('vtool').setAttribute('aria-label','백업·옮기기'+(due?', 백업할 때가 됐어요':''))}
 // 아이폰은 공유 창의 '파일에 저장', 다른 기기는 내려받기. 아이폰 홈 화면 앱에서 내려받기를 쓰면 돌아올 수 없는 화면이 뜹니다
-const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1,bkFile=()=>new File([bkText()],`책마을-백업-${today()}.txt`,{type:'text/plain'}),bkCan=(()=>{try{return!!navigator.canShare?.({files:[new File(['a'],'a.txt',{type:'text/plain'})]})}catch(e){return false}})();
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1,bkFile=()=>new File([bkText()],LT(`책마을-백업-${today()}.txt`),{type:'text/plain'}),bkCan=(()=>{try{return!!navigator.canShare?.({files:[new File(['a'],'a.txt',{type:'text/plain'})]})}catch(e){return false}})();
 async function bkSend(){bkBusy=true;const n=books.length;try{await navigator.share({files:[bkFile()]});bkDone();$('bmsg').textContent=`책 ${n}권의 백업 파일을 내보냈어요.`}catch(e){$('bmsg').textContent=e.name==='AbortError'?'저장을 취소했어요.':'파일을 내보내지 못했어요. 아래의 글로 백업하기를 써 주세요.'}finally{bkBusy=false;bkMark()}}
 function bkLoad(){const f=bkFile(),u=URL.createObjectURL(f),a=el('a','');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);bkDone();bkMark();$('bmsg').textContent=`책 ${books.length}권의 백업 파일을 다운로드 폴더에 저장했어요.`}
 $('bksave').onclick=()=>IOS&&bkCan?bkSend():bkLoad();$('bksend').onclick=bkSend;$('bksend').hidden=IOS||!bkCan;if(!WEB){$('bkfile').hidden=true;$('bktx').open=true}
@@ -2435,9 +2457,9 @@ dome(1.6,rf,0,4.15,-1.1);for(let i=0;i<8;i++){const r=mesh(new THREE.TorusGeomet
 for(const s of[-1,1]){const w=world,q=new THREE.Group();q.position.set(s*3.4,0,2.6);w.add(q);world=q;DECO.fount.f();world=w;cyl(.3,.34,.5,st2,s*2.65,0,3.1,12);const L=ball(.22,gd,s*2.65,.72,3.1);L.scale.set(.8,.9,1.2);ball(.17,gd,s*2.65,.98,3.28);ring(.17,.06,gd,s*2.65,.98,3.22);cyl(.03,.03,2.2,0x3a3f48,s*2.3,0,1.9,6);box(.42,1.1,.02,s<0?0xb4472e:0x2f5f8a,s*2.3+s*.22,1,1.9);for(const z of[1.2,4.1])lampAt(s*4.6,z);leafy(s*4.9,-2.6,3);leafy(s*3.9,-4,5);leafy(s*1.6,-4.7,7)}
 for(let i=0;i<9;i++)for(const s of[-1,1])flower(s*(1.35+(i%3)*.26),0,3.5+Math.floor(i/3)*.3,[0xf48fb1,0xf5c542,0xffffff][i%3],i%2);strip([[0,3],[0,5.7]],1.5,0xc0392b,.006)}
 function libraryAt(){LIBP=[0,0];const g=new THREE.Group();g.position.set(LIBP[0],0,LIBP[1]);g.add(bake(libraryHouse));const t=textPlane(['책마을 도서관'],2.7,.32,{bg:'#5b3a22',ink:'#ffe9b0'});t.position.set(0,2.86,1.285);g.add(t);world.add(g)}
-const libOpen=x=>{libNow=x<-2.6?'읽은 책':'책 구경하기';libAll=x>2.6?'이번 주 베스트셀러':x<-2.6?'':'나를 위한 추천';libFind='';libView();$('lib').scrollIntoView({block:'nearest'})},nearLib=(x,z,r=LIBR)=>Math.hypot(x-LIBP[0],z-LIBP[1])<r;
+const libOpen=x=>{libNow=x<-2.6?'읽은 책':'책 구경하기';libAll=x>2.6&&LANG==='ko'?'이번 주 베스트셀러':x<-2.6?'':'나를 위한 추천';libFind='';libView();$('lib').scrollIntoView({block:'nearest'})},nearLib=(x,z,r=LIBR)=>Math.hypot(x-LIBP[0],z-LIBP[1])<r;
 function enterLib(t){back={angle,x:LIBP[0],z:LIBP[1]+7.6,walking:mode==='walk'};mode='walk';room=LIB;joy=null;angle=0;zoom=1;pan=[0,0];near=null;libNow=t||libNow;$('card').hidden=true;draw();libView()}
-function hallIn(){mid=[0,0];span=14;reach=12.4;const done=books.filter(b=>(b.status||'완독')==='완독'),st=0xf3ead6,wd=0x8a5a34,recs=recommend(3),best=bestNow().slice(0,3);
+function hallIn(){mid=[0,0];span=14;reach=12.4;const done=books.filter(b=>(b.status||'완독')==='완독'),st=0xf3ead6,wd=0x8a5a34,recs=recommend(3),best=LANG==='ko'?bestNow().slice(0,3):recommend(6).slice(3);
 world.add(bake(()=>{for(let x=-7;x<7;x++)for(let z=-4;z<12;z++)box(1,.05,1,(x+z)&1?0xefe6d2:0xcfc0a2,x+.5,-.05,z+.5);box(14.4,6.4,.2,st,0,0,-4.1);for(const s of[-1,1])box(.2,6.4,10.2,blend(st,0,.05),s*7.1,0,1);box(14.2,.25,.3,0xd9a93a,0,6.1,-3.95);
 strip([[0,-2.6],[0,12]],2,0xa8323a,.004);for(const s of[-1,1])strip([[s*1.06,-2.6],[s*1.06,12]],.08,0xd9a93a,.006);
 for(const x of[-6.4,-2.35,2.35,6.4]){box(.7,.3,.7,0xe2d5b8,x,0,-3.6);cyl(.23,.27,5.2,0xffffff,x,.3,-3.6,18);box(.72,.3,.72,0xd9a93a,x,5.5,-3.6)}
@@ -2449,12 +2471,12 @@ box(1.9,.08,.9,0xa8743f,s*3.9,.62,1.6,'brick');for(const x of[-.8,.8])for(const 
 cyl(1,1.1,.75,wd,0,0,-1.9,26,'brick');cyl(1.12,1.12,.08,0xe2d5b8,0,.75,-1.9,26);box(.3,.04,.22,0xfdfaf0,.3,.83,-1.55);
 libRoom();for(let i=0;i<3;i++)ring(.62+i*.32,.03,0xd9a93a,0,5.2+i*.12,.4).rotation.x=1.571;for(let i=0;i<10;i++)mesh(new THREE.SphereGeometry(.08,10,8),0xfff0b8,Math.cos(i*.628)*.95,5.36,.4+Math.sin(i*.628)*.95,null,{emissive:0xffc860})}));
 const put=(a,x0,y,gap,w)=>a.forEach((b,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*1.5),new THREE.MeshBasicMaterial({map:coverTexture({...b}),fog:false}));m.userData.own=true;m.position.set(x0+(i-(a.length-1)/2)*gap,y,-3.7);world.add(m)});put(recs,0,1.95,1.1,.95);put(best,4.4,1.45,1,.86);
-for(const [t,x,y,c] of[['내가 읽은 책',-4.4,2.85,'#7a4a2e'],['추천 책',0,3.5,'#3d5a4c'],['베스트셀러',4.4,2.98,'#6b2a34']]){const p=textPlane([t],2.1,.42,{bg:c,ink:'#fff3d0'});p.position.set(x,y,-3.55);world.add(p)}
+for(const [t,x,y,c] of[['내가 읽은 책',-4.4,2.85,'#7a4a2e'],['추천 책',0,3.5,'#3d5a4c'],[LANG==='ko'?'베스트셀러':'책 구경하기',4.4,2.98,'#6b2a34']]){const p=textPlane([t],2.1,.42,{bg:c,ink:'#fff3d0'});p.position.set(x,y,-3.55);world.add(p)}
 const lib={g:person({k:'독',p:'안경'},NATURAL['독']),x:{k:'독'},b:null,npc:'도서관을 지키는 독수리 사서',fix:[-.35,-1.95,.2],ph:0};lib.g.scale.setScalar(1.05);lib.jy=.83;world.add(lib.g);place(lib);actors.push(lib);
 const rd=done.slice(-12).flatMap(b=>castOf(b).filter(x=>canRead(x)&&MAN(x.k)).slice(0,1).map(x=>[b,x])).slice(-4);rd.forEach(([b,x],i)=>{const a=addActor(b,x,0,{fix:[(i%2?1:-1)*3.9+(i>1?.17:-.17),.8,0]},world);a.sit=true;place(a)});libFolk(done)}
 // 추천: 많이 읽은 장르, 별점을 높게 준 작가를 먼저 봅니다
 let recAt=0;
-function recommend(n){const have=new Set(books.map(b=>norm(b.title))),gw={},aw={};for(const b of books){const w=b.status==='중단'?-1:(b.star>=4?3:b.star&&b.star<3?0:1);gw[b.genre]=(gw[b.genre]||0)+w;if(b.author&&w>0)aw[norm(b.author)]=Math.max(aw[norm(b.author)]||0,w)}const top=Math.max(1,...Object.values(gw)),day=today()+recAt,L=Object.values(CAT).filter(c=>c.genre&&!have.has(norm(c.title)));
+function recommend(n){const have=new Set(books.map(b=>norm(b.title))),gw={},aw={};for(const b of books){const w=b.status==='중단'?-1:(b.star>=4?3:b.star&&b.star<3?0:1);gw[b.genre]=(gw[b.genre]||0)+w;if(b.author&&w>0)aw[norm(b.author)]=Math.max(aw[norm(b.author)]||0,w)}const top=Math.max(1,...Object.values(gw)),day=today()+recAt,L=Object.values(CAT).filter(c=>shelfOK(c)&&c.genre&&!have.has(norm(c.title)));
 const a=L.map(c=>({c,v:(gw[c.genre]>0?gw[c.genre]/top*2:0)+(aw[norm(c.author)]||0)*1.2+hash(day+c.title)%1000/1000*2.2})).sort((x,y)=>y.v-x.v),out=[],au={},ge={};for(const {c} of a){if(out.length>=n)break;const k=norm(c.author);if(au[k]||(ge[c.genre]||0)>=Math.ceil(n/2))continue;au[k]=1;ge[c.genre]=(ge[c.genre]||0)+1;const like=books.filter(b=>norm(b.author)===k&&b.status!=='중단').pop();out.push({...c,why:like?`『${like.title}』을 쓴 작가의 다른 책이에요.`:gw[c.genre]>0?`자주 읽는 ${c.genre} 책이에요.`:`아직 많이 읽지 않은 ${c.genre} 책이에요.`})}return out}
 const BEST={week:{t:'이번 주',d:'2026년 12월 18~24일, 교보문고 종합 (파이낸셜뉴스 보도)',a:[['가호','무라카미 하루키','소설'],['서늘한 대화','정재승',''],['싯다르타','헤르만 헤세','소설'],['흔한남매 24','흔한남매','어린이'],['모순','양귀자','소설'],['세네카, 오늘을 빼앗기고 있는 당신에게','세네카','인문·역사'],['트렌드 코리아 2027','김난도 외','경제/경영'],['공부의 종말','로랑 알렉상드르 외',''],['한국사 이상현상 연구원','최인서',''],['브람스를 좋아하세요','프랑수아즈 사강','소설']]},
 year:{t:'2026년 한 해',d:'2026년 연간, 교보문고 종합 (하퍼스 바자 보도)',a:[['프로젝트 헤일메리','앤디 위어','소설'],['싯다르타','헤르만 헤세','소설'],['모순','양귀자','소설'],['괴테는 모든 것을 말했다','스즈키 유이','소설'],['자몽살구클럽','한로로','소설'],['세네카, 오늘을 빼앗기고 있는 당신에게','세네카','인문·역사'],['안녕이라 그랬어','김애란','소설'],['수족관','유래혁','소설'],['니체의 초월자','프리드리히 니체','인문·역사'],['브람스를 좋아하세요','프랑수아즈 사강','소설']]}};
@@ -2463,7 +2485,7 @@ const toBook=([title,author,genre])=>{const c=Object.values(CAT).find(x=>norm(x.
 let libNow='읽은 책',libBusy=false,libAll='',libFind='',libMsg='';
 // 서점처럼 줄마다 다른 주제의 책을 옆으로 넘겨 봅니다
 const have=c=>books.find(x=>same(x,c)),RARE={우리고전:['홍길동전','춘향전','심청전','흥부전','구운몽','금오신화','토끼전','박씨전','허생전','양반전','호질','운영전','장화홍련전','콩쥐팥쥐전','전우치전','홍계월전']};
-function topics(){const all=Object.values(CAT),day=today(),mix=a=>a.map(c=>[hash(day+recAt+c.title),c]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),by=t=>bestBy2(t).map(toBook),fav=order(),out=[['나를 위한 추천',recommend(12),books.length?'읽은 책과 별점을 보고 골랐어요.':'책을 등록하면 취향에 맞춰 골라 드려요.'],['이번 주 베스트셀러',by('week'),bestNew?bestNew.d:BEST.week.d,true],['2026년 베스트셀러',by('year'),BEST.year.d,true],['우리 고전',RARE.우리고전.map(t=>toBook([t,'','소설'])).filter(c=>c.author)]];
+function topics(){const all=Object.values(CAT).filter(shelfOK),day=today(),mix=a=>a.map(c=>[hash(day+recAt+c.title),c]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),by=t=>bestBy2(t).map(toBook),fav=order(),out=[['나를 위한 추천',recommend(12),books.length?'읽은 책과 별점을 보고 골랐어요.':'책을 등록하면 취향에 맞춰 골라 드려요.'],['이번 주 베스트셀러',by('week'),bestNew?bestNew.d:BEST.week.d,true],['2026년 베스트셀러',by('year'),BEST.year.d,true],['우리 고전',RARE.우리고전.map(t=>toBook([t,'','소설'])).filter(c=>c.author)]];if(LANG!=='ko')out.splice(1);
 for(const g of fav){const a=mix(all.filter(c=>c.genre===g));if(a.length)out.push([g,a])}return out}
 const bestBy2=k=>k==='week'&&bestNew?bestNew.a:BEST[k].a;
 function coverBtn(c,rank){const b=el('button','','bk'),v=coverEl({...c,genre:c.genre}),o=have(c);b.append(v);if(rank)b.append(el('b',String(rank),'rk'));if(o)b.append(el('small',o.status||'완독','own'));b.setAttribute('aria-label',c.title+(o?`, 서재에 있음`:''));b.onclick=()=>pickBook(c);return b}
@@ -2537,10 +2559,10 @@ const THUMB={};
 function thumb(v,k){const id=(Array.isArray(k)?k[0]:k)+petOn()+thOn()+(Array.isArray(k)&&(goldR(String(k[0]).slice(1))||goldL(k[0]))?'금':'');const t=v.getContext('2d');if(THUMB[id]){t.drawImage(THUMB[id],0,0);return}if(Array.isArray(k)&&k[0][0]==='w'&&Array.isArray(k[1]))wearPic(v,k[1]);else if(Array.isArray(k)&&Array.isArray(k[1]))ridePic(v,k[1]);else if(Array.isArray(k))lifePic(v,k);else drawFigure(v,{k,p:'없음',z:1,c:NATURAL[k]||DYE[hash(k)%8]});if(petOn()&&thOn()){const c=canv(150);c.getContext('2d').drawImage(v,0,0);THUMB[id]=c}}
 // ---------- 책장 ----------
 let caseBy='전체',casePick=null;
-function spine(b,on,fn){const h=hash(b.title+(b.author||'')),e=el('button','','spine'),pg=+b.pages||250,eh=100+h%5*7;const n1=Math.floor((eh-14)/15),two=[...b.title].length>n1,w=Math.max(two?38:28,Math.min(48,20+pg/22));e.style.width=w+'px';e.style.height=eh+'px';e.style.marginTop=134-eh+'px';if(coverOf(b)){e.classList.add('face');e.style.backgroundImage=`url("${coverOf(b)}")`;e.style.width='78px'}else{e.style.background=hex(blend(blend(G[b.genre]||0x666666,num(DYE[(h>>>4)%8]),.3+(h%3)*.12),0,.12));e.append(el('span',short(b.title,two?n1*2-1:n1)))}e.setAttribute('aria-label',b.title);e.setAttribute('aria-pressed',on);e.onclick=fn;return e}
+function spine(b,on,fn){const h=hash(b.title+(b.author||'')),e=el('button','','spine'),pg=+b.pages||250,eh=100+h%5*7;const n1=Math.floor((eh-14)/15),two=emOf(b.title)>n1,w=Math.max(two?38:28,Math.min(48,20+pg/22));e.style.width=w+'px';e.style.height=eh+'px';e.style.marginTop=134-eh+'px';if(coverOf(b)){e.classList.add('face');e.style.backgroundImage=`url("${coverOf(b)}")`;e.style.width='78px'}else{e.style.background=hex(blend(blend(G[b.genre]||0x666666,num(DYE[(h>>>4)%8]),.3+(h%3)*.12),0,.12));e.append(el('span',short(b.title,two?n1*2-1:n1)))}e.setAttribute('aria-label',b.title);e.setAttribute('aria-pressed',on);e.onclick=fn;return e}
 function bookcase(){const done=books.filter(b=>(b.status||'완독')==='완독'),gs=order().filter(g=>done.some(b=>b.genre===g));if(caseBy!=='전체'&&!gs.includes(caseBy))caseBy='전체';
 $('casenav').replaceChildren(...['전체',...gs].map(g=>{const b=el('button',`${g} ${g==='전체'?done.length:done.filter(x=>x.genre===g).length}`);b.setAttribute('aria-pressed',caseBy===g);b.onclick=()=>{caseBy=g;casePick=null;bookcase()};return b}));
-const cq=norm($('cq').value),a=cq?order().flatMap(g=>books.filter(b=>b.genre===g&&hit(b,cq))):caseBy==='전체'?gs.flatMap(g=>done.filter(b=>b.genre===g)):done.filter(b=>b.genre===caseBy);$('casenav').hidden=!!cq||!done.length;$('cq').hidden=!books.length;$('casemsg').textContent=cq?a.length?`${a.length}권을 찾았어요. 책을 누르면 기록이 보여요.`:'찾는 책이 없어요.':a.length?`다 읽은 책 ${a.length}권, ${a.reduce((s,b)=>s+(+b.pages||0),0).toLocaleString('ko')}쪽`:'다 읽은 책이 여기에 꽂혀요. 첫 책을 완독해 보세요.';
+const cq=norm($('cq').value),a=cq?order().flatMap(g=>books.filter(b=>b.genre===g&&hit(b,cq))):caseBy==='전체'?gs.flatMap(g=>done.filter(b=>b.genre===g)):done.filter(b=>b.genre===caseBy);$('casenav').hidden=!!cq||!done.length;$('cq').hidden=!books.length;$('casemsg').textContent=cq?a.length?`${a.length}권을 찾았어요. 책을 누르면 기록이 보여요.`:'찾는 책이 없어요.':a.length?`다 읽은 책 ${a.length}권, ${a.reduce((s,b)=>s+(+b.pages||0),0).toLocaleString(LOCALE)}쪽`:'다 읽은 책이 여기에 꽂혀요. 첫 책을 완독해 보세요.';
 $('case').hidden=!a.length;$('case').replaceChildren(...a.map(b=>spine(b,casePick===b,()=>{casePick=casePick===b?null:b;bookcase()})));
 const d=$('casebook');d.hidden=!casePick||!a.includes(casePick);if(d.hidden)return;const b=casePick,t=el('div',''),n=el('nav',''),go=el('button','마을에서 보기','go'),ed=el('button','기록 수정');go.onclick=()=>{tab('마을');goVillage(b.genre,b)};ed.onclick=()=>edit(b);n.append(go,ed);t.append(el('b',b.title),...[[b.author,b.genre].filter(Boolean).join(', '),(b.status||'완독')==='완독'?'':b.status,starText(b.star),[b.start,b.end||b.date].filter(Boolean).join(' ~ '),b.memo].filter(Boolean).map(s=>el('small',s)),n,coverTools(b,bookcase));const w=el('div','','book');w.append(coverEl(b),t);d.replaceChildren(w);d.scrollIntoView({block:'nearest'})}
 $('cq').oninput=()=>{casePick=null;bookcase()};
@@ -2625,7 +2647,7 @@ let friends=[];try{friends=JSON.parse(localStorage.getItem('friends'))||[]}catch
 if(!Array.isArray(friends))friends=[];
 const keepF=()=>{try{localStorage.setItem('friends',JSON.stringify(friends));return true}catch(e){return false}};
 const codeOf=t=>(String(t).match(/BM1\.([A-Za-z0-9+\/=]+)/)||[])[1],peek=c=>{const d=JSON.parse(decodeURIComponent(escape(atob(c))));return{name:String(d.name||'친구 마을').slice(0,20),n:Object.values(d.n||{}).reduce((a,x)=>a+Math.max(0,Math.floor(+x||0)),0),th:Object.hasOwn(THEMES,d.th)?d.th:''}};
-function friendList(){$('friends').replaceChildren(...friends.map((f,i)=>{const li=el('li','','hit fr'),v=canv(160),t=el('div',''),n=el('nav',''),go=el('button','놀러 가기','go'),rd=el('button','탈것'),x=el('button','지우기');t.append(el('b',f.name),el('small',`다 읽은 책 ${f.n}권${f.th?`, ${THEMES[f.th].n}`:''}`),n);n.append(go,rd,x);v.onclick=t.firstChild.onclick=go.onclick=()=>goFriend(f);rd.onclick=()=>goFriend(f,1);x.onclick=()=>{if(x.textContent==='지우기'){x.textContent='정말 지우기';return}friends.splice(i,1);keepF();friendList()};li.append(v,t);if(R)themePic(v,Object.hasOwn(THEMES,f.th)?f.th:'');return li}));$('nofr').hidden=!!friends.length}
+function friendList(){$('friends').replaceChildren(...friends.map((f,i)=>{const li=el('li','','hit fr'),v=canv(160),t=el('div',''),n=el('nav',''),go=el('button','놀러 가기','go'),rd=el('button','탈것'),x=el('button','지우기');t.append(el('b',f.name),el('small',`다 읽은 책 ${f.n}권${f.th?`, ${THEMES[f.th].n}`:''}`),n);n.append(go,rd,x);v.onclick=t.firstChild.onclick=go.onclick=()=>goFriend(f);rd.onclick=()=>goFriend(f,1);x.onclick=()=>{if(isT(x,'지우기')){x.textContent='정말 지우기';return}friends.splice(i,1);keepF();friendList()};li.append(v,t);if(R)themePic(v,Object.hasOwn(THEMES,f.th)?f.th:'');return li}));$('nofr').hidden=!!friends.length}
 // 코드를 읽어 친구로 저장합니다. 같은 이름이면 새 모습으로 바꿉니다
 // 친구 코드(id)가 있는 친구는 마을을 저장하지 않고 갈 때마다 서버에서 새로 받습니다(cloud.js의 frOpen)
 function goFriend(f,choose){if(f.id&&!f.c)return window.frOpen?frOpen(f,choose):void($('fmsg2').textContent='여기서는 코드로 추가한 친구에게 갈 수 없어요.');choose?pickRide(f):goNow(f)}
@@ -2663,7 +2685,7 @@ $('covpic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 // 문장: 길게 쓰고, 찾고, 다시 만나고, 그림으로 간직합니다
 let dayQ=null;
 function quotes(){const a=cfg.quotes||[],q=norm($('qq').value),L=a.map((x,i)=>[x,i]).reverse().filter(([x])=>!q||norm(x.text+x.book+(x.my||'')).includes(q));$('qq').hidden=a.length<4;const sug=[...new Set(books.map(b=>b.title))].slice(-60).reverse();$('qbl').replaceChildren(...sug.map(t=>new Option(t)));
-$('quotes').replaceChildren(...L.slice(0,100).map(([x,i])=>{const li=el('li','','hit qc'),n=el('nav',''),c=el('button','그림으로 만들기'),d=el('button','삭제');li.append(el('p',x.text),el('small',[x.book,x.p?`${x.p}쪽`:''].filter(Boolean).join(', ')));if(x.my)li.append(el('p',x.my,'my'));c.onclick=()=>quoteCard(x);d.onclick=()=>{if(d.textContent==='삭제'){d.textContent='정말 삭제';return}a.splice(i,1);keep();quotes();draw()};n.append(c);if(!visit)n.append(d);li.append(n);return li}));
+$('quotes').replaceChildren(...L.slice(0,100).map(([x,i])=>{const li=el('li','','hit qc'),n=el('nav',''),c=el('button','그림으로 만들기'),d=el('button','삭제');li.append(el('p',x.text),el('small',[x.book,x.p?`${x.p}쪽`:''].filter(Boolean).join(', ')));if(x.my)li.append(el('p',x.my,'my'));c.onclick=()=>quoteCard(x);d.onclick=()=>{if(isT(d,'삭제')){d.textContent='정말 삭제';return}a.splice(i,1);keep();quotes();draw()};n.append(c);if(!visit)n.append(d);li.append(n);return li}));
 if(!dayQ||!a.includes(dayQ))dayQ=a.length?a[hash(today())%a.length]:null;$('dayq').hidden=a.length<2;if(dayQ){const o=el('button','다른 문장');o.onclick=()=>{const r=a.filter(x=>x!==dayQ);dayQ=r[Math.random()*r.length|0]||dayQ;quotes()};$('dayq').replaceChildren(el('small','오늘 다시 만난 문장'),el('p',dayQ.text),el('small',dayQ.book),o)}}
 $('qq').oninput=()=>quotes();
 $('qadd').onclick=()=>{const text=$('qt').value.trim().slice(0,500);if(!text){$('qmsg').textContent='문장을 먼저 써 주세요.';return}const x={text,book:$('qb').value.trim().slice(0,60)},p=$('qp').value,my=$('qm').value.trim().slice(0,500);if(+p>0)x.p=String(Math.floor(+p)).slice(0,5);if(my)x.my=my;(cfg.quotes=cfg.quotes||[]).push(x);const ok=keep();$('qt').value=$('qp').value=$('qm').value='';$('qmsg').textContent='저장했어요.';quotes();draw()};
@@ -2694,7 +2716,7 @@ const z=Math.round(size*.0125),p=z*1.8,N=all?names.reduce((a,g)=>a+inG(g).length
 // 다른 마을을 보고 있었다면 잠깐 바꿔 찍고, 보던 자리로 그대로 돌아옵니다
 function snapTake(all){const sw=all!==(view==='all'),w=[view,mode,pan,zoom,reach,sel],k=me&&[me.x,me.z,me.face],cd=$('card').hidden?null:[...$('card').childNodes];try{if(sw){view=all?'all':pick;mode=null;draw()}
 try{return snapDraw(SNAP)}catch(e){return snapDraw(1600)}}finally{[view,mode]=w;if(findG)findG.g.visible=true;if(sw){draw();if(k&&me){[me.x,me.z,me.face]=k;putMe()}if(cd){$('card').replaceChildren(...cd);$('card').hidden=false}}pan=w[2];zoom=w[3];reach=w[4];wilds();render()}}
-async function snapShow(all){if(snapBusy)return;snapBusy=true;try{await new Promise(r=>setTimeout(r,80));const c=snapTake(all),b=await new Promise((ok,no)=>c.toBlob(q=>q?ok(q):no(new Error('사진')),'image/jpeg',.9));c.width=c.height=0;snapF=new File([b],`책마을-사진-${today()}.jpg`,{type:'image/jpeg'});if(snapU)URL.revokeObjectURL(snapU);$('picv').src=snapU=URL.createObjectURL(snapF);
+async function snapShow(all){if(snapBusy)return;snapBusy=true;try{await new Promise(r=>setTimeout(r,80));const c=snapTake(all),b=await new Promise((ok,no)=>c.toBlob(q=>q?ok(q):no(new Error('사진')),'image/jpeg',.9));c.width=c.height=0;snapF=new File([b],LT(`책마을-사진-${today()}.jpg`),{type:'image/jpeg'});if(snapU)URL.revokeObjectURL(snapU);$('picv').src=snapU=URL.createObjectURL(snapF);
 $('picv').alt=$('pict').textContent='마을 사진';$('picm').textContent='';$('pich').hidden=WEB;let can=false;try{can=!!navigator.canShare?.({files:[snapF]})}catch(e){}$('picg').hidden=false;$('picw').hidden=IOS||!can;$('pics').onclick=()=>IOS&&can?snapSend():snapSave();
 $('picn').hidden=view==='all';if(view!=='all')$('picn').replaceChildren(...[['마을 전체',true],[`${pick} 마을만`,false]].map(([n,v])=>{const q=el('button',n);q.setAttribute('aria-pressed',v===all);q.onclick=()=>v!==all&&snapShow(v);return q}));
 if(!$('pic').open)$('pic').showModal()}catch(e){const t='사진을 만들지 못했어요. 잠시 뒤에 다시 눌러 주세요.';$('pic').open?$('picm').textContent=t:$('info').textContent=t}finally{snapBusy=false}}
@@ -2708,7 +2730,7 @@ if(R){const keepV=[view,pick,room,zoom,pan.slice(),angle];const src=$('c');try{r
 t.fillStyle='#1f3a34';t.font='700 76px sans-serif';t.fillText(`${y}년의 책마을`,60,135);t.font='36px sans-serif';t.fillStyle='#5a6b66';t.fillText(cfg.name||'책마을',60,195);
 const pg=f.reduce((a,b)=>a+(+b.pages||0),0),mn=lg.reduce((a,l)=>a+l.m,0),by={};f.forEach(b=>by[b.genre]=(by[b.genre]||0)+1);const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0],au={};f.forEach(b=>b.author&&(au[b.author]=(au[b.author]||0)+1));const ta=Object.entries(au).sort((a,b)=>b[1]-a[1])[0],best=f.filter(b=>b.star).sort((a,b)=>b.star-a.star||endOf(b).localeCompare(endOf(a)))[0],mo=Array.from({length:12},(_,i)=>f.filter(b=>+endOf(b).slice(5,7)===i+1).length),mi=mo.indexOf(Math.max(...mo));
 t.fillStyle='#b8432a';t.font='700 150px sans-serif';t.fillText(String(f.length),60,970);const w=t.measureText(String(f.length)).width;t.fillStyle='#1f3a34';t.font='700 46px sans-serif';t.fillText('권을 다 읽고 집을 지었어요',84+w,962);
-const L=[pg&&['넘긴 쪽수',`${pg.toLocaleString('ko')}쪽`],mn&&['읽은 시간',hm(mn)],top&&['가장 큰 마을',`${top[0]} ${top[1]}권`],ta&&ta[1]>1&&['자주 만난 작가',`${ta[0]} ${ta[1]}권`],f.length&&['가장 많이 읽은 달',`${mi+1}월 ${mo[mi]}권`],best&&['가장 좋았던 책',short(best.title,18)]].filter(Boolean).slice(0,5);L.forEach(([a,b],i)=>{const Y=1060+i*78;t.font='34px sans-serif';t.fillStyle='#5a6b66';t.fillText(a,60,Y);t.font='700 38px sans-serif';t.fillStyle='#1f3a34';t.textAlign='right';t.fillText(b,1020,Y,640);t.textAlign='left';t.fillStyle='#ddd4be';t.fillRect(60,Y+22,960,2)});showPic(c,`${y}년 돌아보기`)}
+const L=[pg&&['넘긴 쪽수',`${pg.toLocaleString(LOCALE)}쪽`],mn&&['읽은 시간',hm(mn)],top&&['가장 큰 마을',`${top[0]} ${top[1]}권`],ta&&ta[1]>1&&['자주 만난 작가',`${ta[0]} ${ta[1]}권`],f.length&&['가장 많이 읽은 달',`${mi+1}월 ${mo[mi]}권`],best&&['가장 좋았던 책',short(best.title,18)]].filter(Boolean).slice(0,5);L.forEach(([a,b],i)=>{const Y=1060+i*78;t.font='34px sans-serif';t.fillStyle='#5a6b66';t.fillText(a,60,Y);t.font='700 38px sans-serif';t.fillStyle='#1f3a34';t.textAlign='right';t.fillText(b,1020,Y,640);t.textAlign='left';t.fillStyle='#ddd4be';t.fillRect(60,Y+22,960,2)});showPic(c,`${y}년 돌아보기`)}
 $('yearb').onclick=yearCard;$('filmb').hidden=!R;$('filmb').onclick=()=>filmOpen(statY);
 // 다른 앱에서 옮겨 오기, 표로 내보내기
 function csvRows(text){const t=text.replace(/^\uFEFF/,''),sep=(t.split('\n')[0].match(/\t/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?'\t':',',o=[];let r=[],s='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){s+='"';i++}else q=false}else s+=c}else if(c==='"'&&!s)q=true;else if(c===sep){r.push(s);s=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(s);s='';if(r.some(v=>v.trim()))o.push(r);r=[]}else s+=c}r.push(s);if(r.some(v=>v.trim()))o.push(r);return o}
@@ -2909,7 +2931,10 @@ const i=x.picks.findIndex(c=>!capL.some(o=>same(o,c)));x.at=i;x.title=i<0?x.read
 capTake({books:[x]});if(capL.length===n)continue;const b=capL[n];if(x.genre&&names.includes(x.genre))b.genre=x.genre;if(!+b.pages&&x.pages)b.pages=String(x.pages);if(x.picks?.length){b.picks=x.picks;b.read=x.read;b.pick=x.at??0;b.cut=x.cut}else if(x.cut)b.lost=true;const c=CAT.find(o=>same(o,b))||x.genre&&names.includes(x.genre)&&x||capKind(b.author),old=books.find(o=>!same(o,b)&&(near2(o,b)||findBooks.alike(o.title,b.title)&&auOK(o,b)));if(c?.genre){b.genre=c.genre;b.gq=false}else{const r=await genreOf(b);if(run!==capRun)return;b.genre=r.g;b.gq=!r.sure}b.like=old?old.title:'';b.dim=!x.sure&&!old;b.on=x.sure&&!old}for(const[k,t]of now)seen.set(k,Math.max(t,seen.get(k)||0))}catch(e){if(run!==capRun)return;last=e;bad+=`${fs.length>1?`${i+1}번째 사진: `:''}${hereBad(e)} `}
 hereStop();if(run!==capRun)return;if(!capL.length){say(last?bad:'책을 찾지 못했어요. 제목이 크고 또렷하게 보이는 사진으로 다시 해 주세요.',1);return}
 const d=capL.filter(b=>b.dim).length;say(`${capL.length}권을 찾았어요. 제목과 작가를 훑어보고, 틀린 글자는 눌러서 고치세요. ${d?`흐리게 읽힌 ${d}권은 골라 두지 않았어요. `:''}빠진 책이 없는지도 봐 주세요. ${bad}`,bad);$('capok').hidden=false;capRows()}
-async function coverHere(f){say('사진을 읽고 있어요.');try{await hereFind();const r=await hereLines(f,x=>say(hereSay(x)||'표지를 이 휴대폰 안에서 읽고 있어요.')),b=findBooks(r.lines,{w:r.w,h:r.h,one:true,known:hereKnown()})[0];if(!b){say('제목을 읽지 못했어요. 표지가 크고 밝게 나오게 다시 찍어 주세요.');return}
+async function coverHere(f){say('사진을 읽고 있어요.');const code=await FOREIGN.barcode(f).catch(()=>'');if(code&&!editing){$('title').value='';if(await isbnFind(code))return;say('바코드로는 이 책을 찾지 못했어요. 앞표지를 찍거나 제목으로 찾아 주세요.');return}
+// 글자 읽는 도구는 한글과 알파벳만 읽습니다
+if(LANG==='ja'||LANG==='zh'){say('바코드를 읽지 못했어요. 책 뒤의 바코드가 크고 또렷하게 나오게 찍어 주세요.');return}
+try{await hereFind();const r=await hereLines(f,x=>say(hereSay(x)||'표지를 이 휴대폰 안에서 읽고 있어요.')),b=findBooks(r.lines,{w:r.w,h:r.h,one:true,known:hereKnown()})[0];if(!b){say('제목을 읽지 못했어요. 표지가 크고 밝게 나오게 다시 찍어 주세요.');return}
 $('title').value=b.title;if(editing){if(b.author)$('author').value=b.author;say('표지에서 읽은 제목이에요. 맞는지 확인하고 저장하세요.');return}
 const own=books.filter(o=>same(o,b)||findBooks.alike(o.title,b.title)&&auOK(o,b)),a=[...own,...lookup(b.title,8).filter(c=>!own.some(o=>same(o,c)))];if(a.length){$('author').value=b.author;showHits(a);say(`표지에서 『${b.title}』로 읽었어요. 아래에서 맞는 책을 고르세요.`)}else{fill({title:b.title,author:b.author});say(`표지에서 『${b.title}』로 읽었어요. 아래에서 제목과 작가가 맞는지 보고 장르를 골라 저장하세요.`)}
 }catch(e){say(hereBad(e))}finally{hereStop()}}
@@ -3083,7 +3108,7 @@ if(APP){$('landt').style.display='none';{const f=$('landd').querySelector('p sma
 $('landb').onclick=()=>payFor('land30',()=>landGrow(PACK_H));$('landf').onclick=()=>payFor('landall',()=>landGrow(-1));{const f=$('pko').onclick;$('pko').onclick=()=>payFor('themes',f)}
 {const f=$('landa').onclick;$('landa').onclick=async()=>{if(!APP){f();return}if(!APP.ad){say2pay('지금은 볼 수 있는 광고가 없어요.');return}try{if(await APP.ad())landGrow(1)}catch(e){say2pay('광고를 불러오지 못했어요.')}}}
 // ---------- 처음 만나는 순간, 책마을 플러스 ----------
-const doneBs=()=>books.filter(b=>(b.status||'완독')==='완독'),PLUS={all:12900,land:4900,themes:9900},won=n=>n.toLocaleString('ko-KR')+'원';
+const doneBs=()=>books.filter(b=>(b.status||'완독')==='완독'),PLUS={all:12900,land:4900,themes:9900},won=n=>n.toLocaleString(LOCALE)+'원';
 function ownAll(){return !!cfg.pack&&!!cfg.land&&cfg.land.cap>=1e8}
 function homeRows(){if(typeof PLUS_ON==='undefined')return;const off=!!visit||!!room||!!mode||!!TR,n=doneBs().length;$('plusgo').hidden=off||ownAll()||n<1;const tri=triOn();$('plusgo').querySelector('span').textContent=tri?`하루 체험 중, ${triEnd()}까지 ›`:cfg.tri?Date.now()-cfg.tri.u<1728e5?'체험이 끝나 쓰던 마을로 돌아왔어요 ›':'땅과 특별 마을 ›':'하루 무료로 써 보기 ›';$('more1').hidden=off||n>2||!n&&!!books.length;$('more1').querySelector('b').textContent=!n?'아직 빈 땅이에요':n===1?'첫 집이 생겼어요':'집이 두 채예요';$('more1').querySelector('span').textContent=n?'다음 책 등록하기 ›':'첫 책 등록하기 ›';}
 $('more1').onclick=()=>{tab('기록하기');$('title').focus()};
@@ -3108,7 +3133,7 @@ function adFor(w,ok,back,from){if(APP){if(!APP.ad){say2pay('지금은 볼 수 �
 {const f=$('landa').onclick;$('landa').onclick=()=>APP?f():adFor(['집을 받을 수 있어요','집 한 채 받기'],()=>landGrow(1),landOpen,$('landd'))}
 // 10, 30, 50, 100권이 되는 날 지금까지의 마을을 돌아봅니다
 const STEP1=[10,30,50,100,150,200,300,500],stepOf=n=>STEP1.filter(s=>s<=n).pop()||0;if(cfg.msd===undefined){cfg.msd=stepOf(doneBs().length);keep()}
-function storyOpen(n){const L=doneBs(),by={};for(const b of L)by[b.genre]=(by[b.genre]||0)+1;const g=Object.keys(by).sort((a,b)=>by[b]-by[a])[0],pg=L.reduce((s,b)=>s+(+b.pages||0),0),five=L.filter(b=>b.star===5),memo=L.filter(b=>b.memo),rows=[['첫 번째 집',`『${L[0].title}』`],['가장 많이 읽은 장르',`${g} ${by[g]}권`],pg?['넘긴 책장',`${pg.toLocaleString('ko-KR')}쪽`]:null,five.length?['별 다섯 개',five.slice(-2).map(b=>`『${short(b.title,16)}』`).join(', ')]:null,memo.length?['남긴 말',`“${short(memo[hash(today())%memo.length].memo.replace(/\s+/g,' '),60)}”`]:null].filter(Boolean);$('syh').textContent=`책 ${n}권이 사는 마을이 됐어요`;$('syl').replaceChildren(...rows.flatMap(([a,b])=>[el('dt',a),el('dd',b)]));$('syp').hidden=ownAll();$('story').showModal();$('syh').focus()}
+function storyOpen(n){const L=doneBs(),by={};for(const b of L)by[b.genre]=(by[b.genre]||0)+1;const g=Object.keys(by).sort((a,b)=>by[b]-by[a])[0],pg=L.reduce((s,b)=>s+(+b.pages||0),0),five=L.filter(b=>b.star===5),memo=L.filter(b=>b.memo),rows=[['첫 번째 집',`『${L[0].title}』`],['가장 많이 읽은 장르',`${g} ${by[g]}권`],pg?['넘긴 책장',`${pg.toLocaleString(LOCALE)}쪽`]:null,five.length?['별 다섯 개',five.slice(-2).map(b=>`『${short(b.title,16)}』`).join(', ')]:null,memo.length?['남긴 말',`“${short(memo[hash(today())%memo.length].memo.replace(/\s+/g,' '),60)}”`]:null].filter(Boolean);$('syh').textContent=`책 ${n}권이 사는 마을이 됐어요`;$('syl').replaceChildren(...rows.flatMap(([a,b])=>[el('dt',a),el('dd',b)]));$('syp').hidden=ownAll();$('story').showModal();$('syh').focus()}
 $('party').addEventListener('close',()=>setTimeout(homeRows,300));
 $('syx').onclick=()=>$('story').close();$('syp').onclick=()=>{$('story').close();plusOpen()};
 window.PLUS_ON=1;$('pap').textContent=won(PLUS.all);$('plp1').textContent=won(PLUS.land);$('plp2').textContent=won(PLUS.themes);$('pas').textContent=`따로 사면 ${won(PLUS.land+PLUS.themes)}. 책 100권이면 한 권에 ${won(PLUS.all/100)}꼴이에요`;triTick();
@@ -3148,13 +3173,17 @@ addEventListener('bookapp-prices',()=>{if($('shopd').open&&shopTab==='세트')sh
 addEventListener('bookapp-prices',()=>tryBar());tryBar();
 // 날씨 설정
 if(!cfg.real){cfg.real=1;cfg.time=cfg.wx='자동';keep()}
+// ---------- 언어 ----------
+// 고르면 새로 엽니다. 저장된 기록은 언어와 상관없이 그대로입니다
+$('langs').replaceChildren(...Object.keys(LANGS).map(k=>new Option(LANGS[k],k)));$('langs').value=LANG;
+$('langs').onchange=()=>{const k=$('langs').value;if(cfg.name===LT('책마을')&&!visit){cfg.name='책마을';keep()}try{localStorage.setItem('lang',k)}catch(e){return}location.reload()};
 // ---------- 지역 고르는 창 ----------
 let cityS='';
-function cityRow(){$('citygo').replaceChildren(el('b','내 지역'),el('span',regionAt(cfg.city)?cfg.city:'고르기'));$('citygo').lastChild.append(el('i','›'))}
+function cityRow(){$('citygo').replaceChildren(el('b','내 지역'),el('span',regionAt(cfg.city)?worldName(cfg.city):'고르기'));$('citygo').lastChild.append(el('i','›'))}
 function pickCity(k){cfg.city=k;cfg.wx=cfg.time='자동';delete cfg.wxr;delete cfg.wxno;wxNote='';keep();$('cityd').close();cityRow();reEnv();askWx(true)}
 function cityView(){const q=$('cityq').value.trim().replace(/\s+/g,''),b=$('cbox2'),btn=(t,f,on)=>{const e=el('button',t);e.setAttribute('aria-pressed',!!on);e.onclick=f;return e},grid=l=>{const d=el('div','','cg');d.append(...l);return d};$('cityb').hidden=!cityS||!!q;$('cityh').textContent=q||!cityS?'내 지역 고르기':cityS;
-if(q){const r=[];for(const s in SIDO){if(BIGC.includes(s)&&s.includes(q))r.push(s);for(const g of sggOf(s))if((s+g).includes(q)||g.includes(q))r.push(s+' '+g)}b.replaceChildren(r.length?grid(r.slice(0,40).map(k=>btn(k,()=>pickCity(k),k===cfg.city))):el('p','그런 지역이 없어요. 시, 군, 구 이름으로 찾아 주세요.'));if(r.length)b.firstChild.classList.add('two2');return}
-if(!cityS){const [me0]=String(cfg.city||'').split(' ');b.replaceChildren(...AREA.map(([n,l])=>{const d=el('div','','ca');d.append(el('h3',n),grid(l.map(s=>btn(s,()=>{if(!sggOf(s).length){pickCity(s);return}cityS=s;cityView();$('cityd').scrollTop=0},s===me0))));return d}));return}
+if(q){const r=[];for(const s in SIDO){if(BIGC.includes(s)&&s.includes(q))r.push(s);for(const g of sggOf(s))if((s+g).includes(q)||g.includes(q))r.push(s+' '+g)}if(LANG!=='ko'){r.length=0;for(const [,l] of AREA)for(const c of l)if((c+worldName(c)+LT(c)).toLowerCase().replace(/\s+/g,'').includes(q.toLowerCase()))r.push(c)}b.replaceChildren(r.length?grid(r.slice(0,40).map(k=>btn(worldName(k),()=>pickCity(k),k===cfg.city))):el('p','그런 지역이 없어요. 시, 군, 구 이름으로 찾아 주세요.'));if(r.length)b.firstChild.classList.add('two2');return}
+if(!cityS){const [me0]=String(cfg.city||'').split(' ');b.replaceChildren(...AREA.map(([n,l])=>{const d=el('div','','ca');d.append(el('h3',n),grid(l.map(s=>LANG!=='ko'?btn(worldName(s),()=>pickCity(s),s===cfg.city):btn(s,()=>{if(!sggOf(s).length){pickCity(s);return}cityS=s;cityView();$('cityd').scrollTop=0},s===me0))));return d}));return}
 const l=sggOf(cityS).map(g=>btn(g,()=>pickCity(cityS+' '+g),cfg.city===cityS+' '+g));if(BIGC.includes(cityS))l.unshift(btn(cityS+' 전체',()=>pickCity(cityS),cfg.city===cityS));b.replaceChildren(grid(l))}
 $('citygo').onclick=()=>{cityS='';$('cityq').value='';cityView();$('cityd').showModal();$('cityh').focus()};$('cityx').onclick=()=>$('cityd').close();$('cityb').onclick=()=>{cityS='';cityView()};$('cityq').oninput=cityView;cityRow();
 $('wxgo').onclick=()=>{if(!cfg.city){wxNote='먼저 지역을 골라 주세요.';wxLine();return}cfg.wx=cfg.time='자동';keep();askWx(true)};
@@ -3162,9 +3191,9 @@ $('wxchip').onclick=()=>{$('wxbox').open=true;$('wxbox').scrollIntoView({block:'
 // ---------- 일반 웹 주소에서만: Claude가 있어야 하는 단추를 숨깁니다 ----------
 if(WEB){{const a=(t,h)=>{const e=el('a',t);e.href=h;e.target='_blank';e.rel='noopener';return e},p=el('p');document.querySelector('#wxbox p small').parentElement.hidden=true;
 p.append('날씨는 ',a('노르웨이 기상청(MET Norway)','https://api.met.no/'),'의 예보를 간추린 것이에요 (',a('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/deed.ko'),'). 날씨를 확인할 때 고른 지역의 위치와 인터넷 주소(IP)가 그곳에 전해져요.');document.querySelector('#credd ul').after(p)}
-$('search').textContent=FINDT;$('chkgo').parentElement.hidden=true;document.querySelector('.capx').hidden=true;
-$('qpic').closest('label').hidden=true;$('cappic').previousSibling.textContent='캡처나 책장 사진';{const p=el('p','');p.append(el('small','다른 앱의 책 목록 캡처나 책장을 찍은 사진을 올리면 책을 한꺼번에 찾아요. 사진은 이 휴대폰 안에서만 읽고 어디로도 보내지 않아요.'));$('cappic').closest('.btn2').after(p)}
-for(const e of document.querySelectorAll('p small'))if(/Claude/.test(e.textContent))e.textContent=/팻말/.test(e.textContent)?'최근 12개는 마을에 팻말로도 서요.':'';
+if(LANG!=='ko')$('wgb').closest('details').hidden=true;if(LANG==='ja'||LANG==='zh')for(const k of['cappic','cappic2']){const l=$(k).closest('label');l.hidden=true;const p=k==='cappic2'&&l.previousElementSibling;if(p)p.hidden=true}$('search').textContent=FINDT;$('chkgo').parentElement.hidden=true;document.querySelector('.capx').hidden=true;
+$('qpic').closest('label').hidden=true;$('cappic').previousSibling.textContent='캡처나 책장 사진';{const p=el('p','');p.hidden=LANG==='ja'||LANG==='zh';p.append(el('small','다른 앱의 책 목록 캡처나 책장을 찍은 사진을 올리면 책을 한꺼번에 찾아요. 사진은 이 휴대폰 안에서만 읽고 어디로도 보내지 않아요.'));$('cappic').closest('.btn2').after(p)}
+for(const e of document.querySelectorAll('p small'))if(/Claude/.test(e.textContent))e.textContent=e.closest('[data-t=문장]')?'최근 12개는 마을에 팻말로도 서요.':'';
 for(const g of GUIDE)g[2]=g[2].filter(t=>!/Claude/.test(t)).map(t=>t.replace('웹에서 찾거나 직접','직접'));
 // 브라우저가 저장 공간을 정리할 때 기록을 지우지 않도록 부탁합니다
 navigator.storage?.persist?.().catch(()=>{})}

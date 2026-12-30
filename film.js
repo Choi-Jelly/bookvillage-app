@@ -90,7 +90,7 @@ if(o.titles){let i=P.caps.length-1;while(i>=0&&P.caps[i].t>t)i--;const c=P.caps[
 if(o.quote){a=show(P.t1-.1,P.tq,.5);if(a){x.fillStyle=`rgba(16,22,34,${.5*a})`;x.fillRect(0,0,W,H);x.font=`52px ${filmPen}`;const L=filmWrap(x,o.quote.text,560,7),y=H*.46-L.length*37;L.forEach((l,i)=>filmText(x,l,W/2,y+i*74,52,{a}));filmText(x,`『${short(o.quote.book,24)}』`,W/2,y+L.length*74+34,30,{a,f:filmSans,once:1})}}
 const e=t-P.tq;if(e>.5){a=filmClamp((e-.5)/.6);const n=P.ev.length,pg=P.ev.reduce((s,e)=>s+(pagesOf(e.b)||0),0),by={};P.ev.forEach(e=>by[e.b.genre]=(by[e.b.genre]||0)+1);const top=Object.entries(by).sort((a,b)=>b[1]-a[1]);
 filmText(x,`${P.y}년`,W/2,196,58,{a});const up=Math.round(n*filmEase((e-.6)/1.1));filmText(x,`${up}권`,W/2,350,168,{a});filmText(x,'한 해 동안 읽었어요',W/2,416,50,{a});
-const L=[pg&&`${pg.toLocaleString('ko')}쪽`,top.length>1&&top[0][1]>top[1][1]&&`가장 큰 이야기, ${top[0][0]}`].filter(Boolean);a=filmClamp((e-1.7)/.5);const g=x.createLinearGradient(0,H-300,0,H);g.addColorStop(0,'rgba(8,12,26,0)');g.addColorStop(1,`rgba(8,12,26,${.72*a})`);x.fillStyle=g;x.fillRect(0,H-300,W,300);if(a&&L[0])filmText(x,L[0],W/2,H-150,54,{a});filmText(x,name,W/2,H-84,40,{a:a*.92})}
+const L=[pg&&`${pg.toLocaleString(LOCALE)}쪽`,top.length>1&&top[0][1]>top[1][1]&&`가장 큰 이야기, ${top[0][0]}`].filter(Boolean);a=filmClamp((e-1.7)/.5);const g=x.createLinearGradient(0,H-300,0,H);g.addColorStop(0,'rgba(8,12,26,0)');g.addColorStop(1,`rgba(8,12,26,${.72*a})`);x.fillStyle=g;x.fillRect(0,H-300,W,300);if(a&&L[0])filmText(x,L[0],W/2,H-150,54,{a});filmText(x,name,W/2,H-84,40,{a:a*.92})}
 // 첫 장은 갤러리의 대표 그림이 되므로 어둡게 시작하지 않습니다
 const f=1-(P.T-t)/.45;if(f>0){x.fillStyle=`rgba(8,12,22,${filmClamp(f)})`;x.fillRect(0,0,W,H)}}
 function filmCap(x,c,a,dy){if(a<=0)return;const b=c.b,cw=88,ch=132;if(!c.pic){c.pic=document.createElement('canvas');c.pic.width=cw*2;c.pic.height=ch*2;const g=c.pic.getContext('2d'),im=filmPics.get(b);if(im){const k=Math.max(cw*2/im.width,ch*2/im.height);g.drawImage(im,(cw*2-im.width*k)/2,(ch*2-im.height*k)/2,im.width*k,im.height*k)}else artCover(g,b,cw*2,ch*2)}
@@ -145,8 +145,8 @@ filmWords(Z,x,t,o);if(o.shot)await o.shot(i,cv);
 if(enc){const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FILM.fps),duration:Math.round(1e6/FILM.fps)});try{enc.encode(f,{keyFrame:i%60===0})}finally{f.close()}while(enc.encodeQueueSize>3&&!err)await filmWait(3)}
 else{const ahead=(i+1)*1000/FILM.fps-(performance.now()-t0-hold);if(ahead>1)await filmWait(ahead);else i+=Math.min(6,Math.floor(-ahead*FILM.fps/1000))}
 if(i%3===0){tell(i/N);await filmWait(0)}}
-if(enc){await enc.flush();if(err)throw err;if(!avcc||!S.length)throw new Error('영상');return new File([filmMp4({w:q.width,h:q.height,avcc,colr,s:S},await filmMusic(P.T),FILM.fps)],`책마을-${P.y}년-영화.mp4`,{type:'video/mp4'})}
-await new Promise(r=>{rec.onstop=r;rec.stop()});const ty=kind.split(';')[0];return new File(parts,`책마을-${P.y}년-영화.${ty.slice(6)}`,{type:ty})}
+if(enc){await enc.flush();if(err)throw err;if(!avcc||!S.length)throw new Error('영상');return new File([filmMp4({w:q.width,h:q.height,avcc,colr,s:S},await filmMusic(P.T),FILM.fps)],LT(`책마을-${P.y}년-영화.mp4`),{type:'video/mp4'})}
+await new Promise(r=>{rec.onstop=r;rec.stop()});const ty=kind.split(';')[0];return new File(parts,LT(`책마을-${P.y}년-영화.${ty.slice(6)}`),{type:ty})}
 finally{try{if(enc&&enc.state!=='closed')enc.close()}catch(e){}try{if(rec&&rec.state!=='inactive')rec.stop()}catch(e){}filmPics.clear();filmOn=false;filmEnv=null;[view,mode,pan,zoom,reach,sel,room,visit,angle,pick]=was;try{draw();if(here&&me){[me.x,me.z,me.face]=here;putMe()}if(cd){$('card').replaceChildren(...cd);$('card').hidden=false}pan=was[2];zoom=was[3];reach=was[4];if(!room)wilds();resize();render()}catch(e){}lock?.release?.().catch(()=>{})}}
 
 // ---------- 창 ----------
