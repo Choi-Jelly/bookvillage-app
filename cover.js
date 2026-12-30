@@ -6,7 +6,7 @@
 const COVERAPI='https://bookcover.bookvillage.workers.dev/';
 const yOK=n=>Number.isInteger(n)&&(n>0||n===-1),yPic=b=>COVERAPI&&b.yg>0?`https://image.yes24.com/goods/${b.yg}/L`:'',yLink=b=>`https://www.yes24.com/product/goods/${b.yg}`,yOn=b=>!!yPic(b)&&coverOf(b)===yPic(b);
 // 출처 한 줄. b가 없으면 여러 권이 보이는 목록 아래에 답니다
-function yMark(b){const a=el('a',b?'표지: 예스24':'표지 제공: 예스24','ymark');a.href=b?yLink(b):'https://www.yes24.com';a.target='_blank';a.rel='noopener noreferrer';a.onclick=e=>e.stopPropagation();return a}
+function yMark(b){const a=el('a',b?'예스24에서 자세히 보기':'표지 제공: 예스24','ymark');a.href=b?yLink(b):'https://www.yes24.com';a.target='_blank';a.rel='noopener noreferrer';a.onclick=e=>e.stopPropagation();return a}
 function yFoot(box,bs){const old=box.parentNode.querySelector(':scope>.ymark');if(old)old.remove();if(bs.some(yOn))box.after(yMark())}
 // 작가 칸의 군더더기를 뗍니다: '한강 저/…', '글·사진: 김겨울'
 const yAu=a=>String(a||'').replace(/<[^>]*>/g,'').split(/\s*[\/;|]\s*/)[0].replace(/^[^:：]{1,8}[:：]\s*/,'').replace(/\s*(지음|지은이|글[·,\s]*그림|원작|엮음|저자|저|글|그림)\s*$/,'').trim();
