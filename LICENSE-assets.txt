@@ -9,5 +9,7 @@ things.js: Kenney, www.kenney.nl (CC0)
 three.js: MIT (CDN에서 불러오며 이 저장소에는 들어 있지 않음)
 
 fonts/: 네이버 나눔손글씨 펜 (Copyright NHN Corporation, SIL Open Font License 1.1, fonts/LICENSE.txt)
+fonts/: 나눔손글씨 붓 (Copyright NHN Corporation), Gowun Batang (Copyright 2021 The Gowun Batang Project Authors), Hi Melody와 Gamja Flower (Copyright YoonDesign Inc.), 모두 SIL Open Font License 1.1, fonts/LICENSE*.txt
+wallpack.js의 스티커 속 글자: Song Myung (Copyright 2018 The SongMyung Project Authors, SIL OFL 1.1)과 Gowun Batang의 윤곽 그림
 
 여는 화면의 글자 '책마을': Jua (Copyright 2018 The Jua Project Authors, SIL Open Font License 1.1). 글꼴 파일은 넣지 않고 윤곽 그림만 씀

@@ -74,14 +74,14 @@ return c}
 
 // 화면 상태를 맞춥니다. 마을을 다시 그릴 때마다 불려도, 쓰는 중이면 건드리지 않습니다
 function wallSync(force){const on=!!room&&!room.lib&&!!R&&!TR,s=$('stage'),w=$('rwall');if(s.classList.contains('wallon')!==on){s.classList.toggle('wallon',on);resize()}
-if(!on){s.classList.remove('noted');if(w)wallShut(true),w.remove();wallBook=null;wallOpen='';return}
+if(!on){wpEnd();s.classList.remove('noted');if(w)wallShut(true),w.remove();wallBook=null;wallOpen='';return}
 if(w&&wallBook===room&&(wallOpen||!force)){w.classList.toggle('night',!!env.night);return}
 if(w)w.remove();wallBook=room;wallOpen='';wallHang(room)}
 function wallHang(b){const G0=hex(blend(G[b.genre]||0x888888,0x2a2018,.22)),w=el('div','');w.id='rwall';w.style.setProperty('--g',G0);w.classList.toggle('night',!!env.night);
 const top=el('div','','top'),fr=el('div','','frame');fr.append(coverEl(b));if(yOn(b))fr.append(yMark(b));top.append(fr,wallTicket(b));
 const slipQ=wallQs(b),page=wallPage(b),shelf=el('div','','shelf');w.append(top,page);
 if(slipQ.length||!visit){const q=slipQ[slipQ.length-1],s=el('button','',q?'slip':'slip none');if(q){s.append(el('p',`“${q.text}”`),el('small',[q.p?`${q.p}쪽`:'',slipQ.length>1?`문장 ${slipQ.length}개 모두 보기`:''].filter(Boolean).join(', ')))}else{const p=el('p','마음에 남은 문장');p.append(wallPen());s.append(p)}s.onclick=()=>wallBig('문장',!q);w.append(s)}
-w.append(shelf);$('stage').append(w);wallNotes();wallSee?.disconnect();if(window.ResizeObserver){wallSee=new ResizeObserver(wallFit);wallSee.observe(w)}document.fonts?.load('24px "책마을 손글씨"','가').then(wallFit).catch(()=>{})}
+w.append(shelf);$('stage').append(w);wallNotes();wallDress();wallSee?.disconnect();if(window.ResizeObserver){wallSee=new ResizeObserver(wallFit);wallSee.observe(w)}document.fonts?.load('24px "책마을 손글씨"','가').then(wallFit).catch(()=>{})}
 function wallTicket(b){const f=wallDay(b.start),e=wallDay(b.end||b.date),d=/^\d{4}/.test(b.start||'')&&(b.end||b.date)?Math.round((Date.parse(b.end||b.date)-Date.parse(b.start))/864e5)+1:0,o=el(visit?'div':'button','','tick'),i=el('div',''),st=el('div','','stub');st.append(el('span',b.genre));i.append(st,el('b',b.title),el('small',b.author||''));
 const when=f&&e&&f!==e?[f,`~ ${e}`]:[e||f];const D=el('span','','days');for(const x of when.filter(Boolean))D.append(el('div',x));if(!when[0]&&!visit)D.append('읽은 날 적기',wallPen()),D.querySelector('svg').setAttribute('style','width:17px;height:17px;margin-left:5px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8');
 i.append(D);const n=[d>0&&!(+b.re>1)?`${d}일 동안`:'',b.pages?`${b.pages}쪽`:''].filter(Boolean).join(', ');if(n)i.append(el('small',n));i.append(el('span',+b.re>1?`${b.re}번`:'완독','stamp'));o.append(i);if(!visit){o.setAttribute('aria-label',`독서표, ${b.title}. 기록 수정`);o.onclick=()=>edit(b)}return o}
@@ -102,7 +102,7 @@ function wallNotes(){const w=$('rwall'),b=wallBook;if(!w||!b)return;w.querySelec
 function wallSheet(what,body,acts=[]){const w=$('rwall'),b=wallBook;if(!w||!b)return null;const old=w.querySelector('.big');if(old){clearTimeout(wallT);if(old.save&&!old.save())return null;old.remove()}wallOpen=what||'종이';w.classList.add('open');const p=el('div','','page big'),A=el('div','','acts'),m=el('small','');m.setAttribute('role','status');p.setAttribute('role','dialog');p.setAttribute('aria-label',what);
 A.append(m);for(const [t,f,c] of acts){const x=el('button',t,c);x.type='button';x.onclick=f;A.append(x)}p.say=t=>{m.textContent=t||''};p.append(el('i','','tape'),wallHead(b,what),body,A);w.append(p);const a=p.querySelector('textarea');if(a){$('stage').scrollIntoView({block:'start'});a.focus({preventScroll:true})}wallKeys();return p}
 // 감상이 종이보다 길면 마지막 줄에 '더 읽기'를 답니다. 줄이 반만 보이지 않게 높이를 줄에 맞춥니다
-function wallFit(){const t=document.querySelector('#rwall>.page:not(.big) .txt');if(!t)return;t.style.flex='';t.style.height='';t.querySelector('.more')?.remove();const h=Math.floor(t.clientHeight/32)*32;if(h<32)return;const over=t.scrollHeight>t.clientHeight+4;t.style.flex='none';t.style.height=h+'px';if(over)t.append(el('span','더 읽기','more'))}
+function wallFit(){const t=document.querySelector('#rwall>.page:not(.big) .txt');if(!t)return;t.style.flex='';t.style.height='';t.querySelector('.more')?.remove();const h=Math.floor(t.clientHeight/32)*32;if(h<32)return;const over=t.scrollHeight>t.clientHeight+4;t.style.flex='none';t.style.height=h+'px';if(over)t.append(el('span','더 읽기','more'));wallSeat()}
 // 자물쇠 단추(lockBtn)는 index.html이 만듭니다. pb가 1인 글만 친구에게 보입니다. 새로 쓰는 글은 열린 채로 시작하고, 자물쇠가 없는 동안에는 pb를 적지 않습니다
 const wallLocks=()=>!visit&&typeof lockBtn==='function';
 // 종이를 떼어 가까이 봅니다. 쓰는 동안 저절로 저장합니다
