@@ -144,7 +144,7 @@ const st=[];for(const f of friends)if(/^[A-Z2-9]{6}$/.test(f.id||'')){st.push({d
 for(const k of['pointerdown','keydown'])addEventListener(k,()=>{touch=Date.now()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(me&&!busy&&raw()!==last&&fail!=='ASK')sync()}else{touch=0;looked=0;tick()}});
 addEventListener('online',()=>{waitT=0;tick()});setInterval(tick,15000);view();
-try{const t=sessionStorage.getItem('cloudmsg');if(t){sessionStorage.removeItem('cloudmsg');tab('서재');box.open=true;msg(t);setTimeout(()=>box.scrollIntoView({block:'center'}),600)}}catch(e){}
+try{const t=sessionStorage.getItem('cloudmsg');if(t){sessionStorage.removeItem('cloudmsg');tab('서재');shelfTab('관리');box.open=true;msg(t);setTimeout(()=>box.scrollIntoView({block:'center'}),600)}}catch(e){}
 // ---------- 친구 코드: 여섯 글자로 서로의 마을에 갑니다 ----------
 // villages/{코드}에 초대 글(BM2)을 올려 두고 마을이 바뀌면 다시 올립니다. 코드를 아는 사람은 로그인하지 않아도 볼 수 있고, 목록으로는 볼 수 없습니다
 // 내 코드는 cfg.fc {c: 코드, u: 계정}. 책 제목은 늘 보이고, 감상(b.pb)과 문장(q.pb)은 1인 것만, 곧 잠그지 않은 것만 올립니다. 친구에게는 {id: 코드}만 저장합니다
@@ -178,7 +178,7 @@ fr.innerHTML='<h2>내 친구 코드</h2><div id="frno"><p id="frnot"></p><button
 document.head.append(Object.assign(el('style',''),{textContent:'#frme [hidden]{display:none!important}.fr>div{min-width:0}.fr nav{flex-wrap:wrap}.frc{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;margin:0 0 8px;border-radius:16px;background:var(--card)}.frc b{font-size:1.7rem;letter-spacing:.12em;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all}.frc button{margin:0;flex:none}#frx{border:0;background:none;color:var(--sub);padding:0;min-height:44px}'}));
 function frView(){const f=fc();$('frno').hidden=!!f;$('frok').hidden=!f;$('frnot').textContent=me?'코드를 아는 사람은 내 마을을 구경할 수 있어요. 책 제목과, 잠그지 않은 감상과 문장이 보여요.':'이메일을 연동하면 코드가 생겨요. 친구 마을 구경은 게스트도 할 수 있어요.';$('frmk').textContent=me?'내 코드 만들기':'이메일 연동하기';if(f){$('frcode').textContent=f.c}}
 const frRun=(f,ok)=>run(async()=>{$('frmsg').textContent='';try{await f();$('frmsg').textContent=ok||''}catch(e){$('frmsg').textContent=say(e)}});
-$('frmk').onclick=()=>{if(me)return frRun(makeCode);tab('서재');box.open=true;box.scrollIntoView({block:'start'})};
+$('frmk').onclick=()=>{if(me)return frRun(makeCode);tab('서재');shelfTab('관리');box.open=true;box.scrollIntoView({block:'start'})};
 // 자물쇠를 바꾸면 서버의 것도 바로 고칩니다. 끊겨 있으면 다음에 저장할 때 고쳐집니다
 window.frPub=()=>{publish(1).catch(()=>{})};
 $('frx').onclick=()=>{const x=$('frx');if(!isT(x,'정말 그만 보여 주기')){if(mmGot().l.length)$('frmsg').textContent='받은 메모와 스티커도 함께 지워져요.';x.textContent='정말 그만 보여 주기';setTimeout(()=>{x.textContent='그만 보여 주기'},4000);return}x.textContent='그만 보여 주기';frRun(unshare,'이제 이 코드로는 내 마을을 볼 수 없어요.')};

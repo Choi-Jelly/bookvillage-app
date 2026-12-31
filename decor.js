@@ -138,9 +138,8 @@ const DTABS=['길','꽃','나무·쉼터','상점','선물'];
 const ED={tab:'길',sel:null,grp:null,brush:'',old:[],press:null,anim:[],water:[],yay:0};
 let edUI=null;
 function edBuild(){if(edUI)return edUI;const st=document.createElement('style');st.textContent=`
-#decogo{position:absolute;left:10px;bottom:10px;min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 body.deco{overflow:hidden}body.deco #stage{position:fixed;inset:0 0 var(--dt,220px) 0;z-index:30;border-radius:0;background:var(--bg)}body.deco #c{height:100%!important;border-radius:0!important}
-body.deco #wxchip,body.deco #home,body.deco #snapb,body.deco #sndb,body.deco #decogo{display:none!important}body.deco #zoomb{top:calc(10px + env(safe-area-inset-top,0px))}
+body.deco :is(#hudl,#hudr,#home){display:none!important}body.deco #zoomb{top:calc(10px + env(safe-area-inset-top,0px))}
 #edtop{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:32;display:flex;gap:8px}#edtop button{min-height:44px;padding:8px 18px;border:0;border-radius:99px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.25)}#edtop button:disabled{opacity:.45}
 #edbar{position:absolute;z-index:3;display:flex;align-items:center;gap:2px;padding:4px;border-radius:99px;background:var(--card);box-shadow:0 3px 14px rgba(0,0,0,.3);transform:translate(-50%,0);white-space:nowrap}#edbar button{min-height:44px;padding:0 13px;border:0;border-radius:99px;background:none;font-weight:700;font-size:.95rem}#edbar .go{background:var(--accent);color:var(--card)}#edbar span{padding:0 12px;font-weight:700;max-width:64vw;overflow:hidden;text-overflow:ellipsis;line-height:44px}
 #edtray{position:fixed;left:0;right:0;bottom:0;z-index:31;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.18);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
@@ -149,7 +148,7 @@ body.deco #wxchip,body.deco #home,body.deco #snapb,body.deco #sndb,body.deco #de
 @media(max-height:560px){#edlist{min-height:126px}#edlist canvas,#edlist .rub{width:62px;height:62px}}`;document.head.append(st);
 const top=el('div',''),tray=el('div',''),bar=el('div',''),done=el('button','완료','go'),undo=el('button','되돌리기'),tabs=el('nav',''),list1=el('div','');top.id='edtop';tray.id='edtray';bar.id='edbar';tabs.id='edtabs';list1.id='edlist';
 top.append(done,undo);tray.append(tabs,list1);document.body.append(top,tray);$('stage').append(bar);bar.hidden=top.hidden=tray.hidden=true;done.onclick=()=>setMode('deco');undo.onclick=edUndo;
-const go=el('button','꾸미기');go.id='decogo';go.onclick=()=>{if(visit||room||TR)return;if(view==='all'){const g=inG(pick).length?pick:names.slice().sort((a,b)=>inG(b).length-inG(a).length)[0];goVillage(g)}if(mode)setMode(mode);setMode('deco')};$('stage').append(go);
+const go=el('button','');go.id='decogo';go.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L15.500 5a2.100 2.100 0 0 1 3 0l.5.500a2.100 2.100 0 0 1 0 3L8.500 19zM13.500 7l3.500 3.500"/></svg>';go.append(el('span','꾸미기'));go.onclick=()=>{if(visit||room||TR)return;if(view==='all'){const g=inG(pick).length?pick:names.slice().sort((a,b)=>inG(b).length-inG(a).length)[0];goVillage(g)}if(mode)setMode(mode);setMode('deco')};$('walk').after(go);
 return edUI={top,tray,bar,undo,tabs,list:list1,go}}
 // draw()가 부릅니다: 들어가는 단추를 보일지 정합니다
 function decoGo(){edBuild().go.hidden=!!visit||!!room||!!mode||moving||!!TR||!names.some(g=>inG(g).length)}
