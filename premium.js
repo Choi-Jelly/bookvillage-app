@@ -8,8 +8,8 @@ const PREM=[['set_fox','구미호',{xo:'달빛 도포',xp:'여우 가면',xt:'�
 ['set_sea','바다 왕국',{xo:'진주 비늘옷',xp:'산호 왕관',xt:'황금 삼지창',xb:'진주 조개',pet:'아기 고래'}],
 ['set_ice','얼음 왕국',{xo:'서리 망토옷',xp:'얼음 왕관',xt:'눈꽃 지팡이',xb:'눈꽃 후광',pet:'수정 사슴'}],
 ['set_count','밤의 백작',{xo:'백작 예복',xp:'박쥐 실크해트',xt:'황금 촛대',xb:'붉은 안감 망토',pet:'큰 박쥐'}]];
-// true로 바꾸면 판매 전 시험 기간이 되어 누구나 돈을 내지 않고 입어 봅니다. 산 것으로 남지 않고, false로 되돌리면 벗겨집니다
-const PREMTRY=true;
+// 웹 주소에서는 판매 전까지 누구나 돈을 내지 않고 입어 봅니다. 산 것으로 남지 않습니다. 팔기 시작하면 false로 바꿉니다. 스토어 앱에는 체험이 없습니다
+const PREMTRY=!window.BOOKAPP;
 const premPrice=id=>window.BOOKAPP?.buy&&window.BOOKAPP.prices?.[id]||'',premHas=id=>PREMTRY||hasItem(id);
 // 스토어에서 값을 받아 온 세트와 이미 산 세트만 보입니다. 그래서 웹 주소에서는 판매 전까지 아무것도 보이지 않습니다
 const premShow=()=>PREM.filter(([id])=>premHas(id)||premPrice(id)).map(([id,n,q])=>[id,'set',n,0,q]);

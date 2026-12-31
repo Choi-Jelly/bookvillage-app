@@ -497,7 +497,7 @@ return l.map((k,i)=>[k,got[k]||0,(i-i0+l.length)%l.length]).sort((x,y)=>x[1]-y[1
 let findD=null,findG=null,findT=0,findTex=null,findFly=null;
 function findNow(){if(visit)return null;const last=books.reduce((m,b)=>findOf(b)&&DATE.test(b.itd)&&b.itd>m?b.itd:m,'');
 if(last){const ago=-DAY(last);if(ago>=0&&ago<1+hash(last+'간격')%2)return null}
-let best=null,low=Infinity;for(const b of books){if((b.status||'완독')!=='완독'||b.anon||findOf(b)||isW(b))continue;const h=hash(norm(b.title)+last+'줍기');if(h<low){low=h;best=b}}
+let best=null,low=Infinity;for(const b of books){if((b.status||'완독')!=='완독'||b.anon||findOf(b))continue;const h=hash(norm(b.title)+last+'줍기');if(h<low){low=h;best=b}}
 return best&&{b:best,k:findFor(best)}}
 // 반짝임: 화면에서 늘 같은 크기로 보이고, 집에 가려도 비쳐 보입니다
 function findGlint(){if(!findTex){const c=document.createElement('canvas');c.width=c.height=128;const t=c.getContext('2d'),g=t.createRadialGradient(64,64,0,64,64,60);g.addColorStop(0,'rgba(255,214,90,1)');g.addColorStop(.18,'rgba(255,196,60,.8)');g.addColorStop(.5,'rgba(255,176,40,.28)');g.addColorStop(1,'rgba(255,170,40,0)');t.fillStyle=g;t.fillRect(0,0,128,128);t.fillStyle='#fffdf0';t.strokeStyle='#e89a18';t.lineWidth=5;t.lineJoin='round';for(const on of[1,0])for(const a of[0,1.5708]){t.save();t.translate(64,64);t.rotate(a);t.beginPath();t.moveTo(0,-56);t.quadraticCurveTo(3,-3,14,0);t.quadraticCurveTo(3,3,0,56);t.quadraticCurveTo(-3,3,-14,0);t.quadraticCurveTo(-3,-3,0,-56);on?t.stroke():t.fill();t.restore()}findTex=new THREE.CanvasTexture(c)}

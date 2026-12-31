@@ -8,7 +8,7 @@ const F_BUILD=3,F_MOVE=1,F_END=7.8;
 // 장면을 보여 줄 때인지. direct는 읽는 중을 거치지 않고 바로 완독으로 등록한 책입니다.
 // 전에 읽은 책을 이어서 등록할 때 장면이 되풀이되지 않게, 바로 등록한 책은 10분에 한 번만 보여 줍니다
 function feOK(b,direct){
-  if(!R||R.getContext().isContextLost()||still.matches||document.hidden||visit||TR||FE||filmOn||isW(b)||(b.status||'완독')!=='완독')return false;
+  if(!R||R.getContext().isContextLost()||still.matches||document.hidden||visit||TR||FE||filmOn||(b.status||'완독')!=='완독')return false;
   if(direct){if(Date.now()-feAt<6e5)return false;feAt=Date.now()}
   return true}
 

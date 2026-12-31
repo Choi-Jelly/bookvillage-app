@@ -37,7 +37,7 @@ const at=new Map(P.ev.map(e=>[e.b,e])),plots={};
 for(const s of sets){const lw=LOWB,cs=s.q.scale.x,home=[s.q.position.x,s.q.position.z],p={g:s.g,q:s.q,home,houses:new Map(),stages:[],t:Infinity,n0:0};plots[s.g]=p;
 LOWB=s.low;s.bs.forEach((b,i)=>{if(P.late.has(b))return;const o=bake(()=>bookHouse(b)),[x,z]=lotAt(s.g,s.lay[i]);o.position.set(x,0,z);o.rotation.y=lotTurn(s.g,s.lay[i]);s.q.add(o);p.houses.set(b,o)});LOWB=lw;
 // 가운데 장르 건물은 그때까지 완독한 권수에 맞는 모습으로 바뀝니다
-const mine=books.filter(b=>b.genre===s.g&&!isW(b)&&(b.status||'완독')==='완독'&&!P.late.has(b)),base=mine.filter(b=>!at.has(b)).length,evs=P.ev.filter(e=>mine.includes(e.b));p.n0=base;p.all=s.bs.filter(b=>!P.late.has(b)).length;p.fresh=!s.bs.some(b=>P.old.has(b))&&!base;
+const mine=books.filter(b=>b.genre===s.g&&(b.status||'완독')==='완독'&&!P.late.has(b)),base=mine.filter(b=>!at.has(b)).length,evs=P.ev.filter(e=>mine.includes(e.b));p.n0=base;p.all=s.bs.filter(b=>!P.late.has(b)).length;p.fresh=!s.bs.some(b=>P.old.has(b))&&!base;
 let last=-1;for(let n=base;n<=base+evs.length;n++){const l=level(n);if(l===last)continue;last=l;if(l){const o=bake(()=>build(s.g,l));s.q.add(o);p.stages.push({o,t:n===base?-9:evs[n-base-1].t})}}
 p.t=p.fresh?Math.min(...P.ev.filter(e=>e.b.genre===s.g).map(e=>e.t)):-9;if(p.t===Infinity)s.q.visible=false;
 for(const e of P.ev)if(e.b.genre===s.g){const o=p.houses.get(e.b);e.at=o?[home[0]+o.position.x*cs,home[1]+o.position.z*cs]:home}}
