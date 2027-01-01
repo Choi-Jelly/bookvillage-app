@@ -77,6 +77,23 @@ function ssnRow(){const n=doneBs().length,q=$('ssn');q.replaceChildren(...[['저
 // ---------- 직접 입력: 상태에 맞는 칸만 보입니다 ----------
 function stSync(){const q=$('stseg'),v=$('status').value;if(!q)return;$('manual').dataset.s=v;q.replaceChildren(...['읽는 중','완독','읽고 싶음','중단'].map(t=>{const b=el('button',t);b.type='button';b.setAttribute('aria-pressed',t===v);b.onclick=()=>{$('status').value=t;stSync()};return b}))}
 
+// ---------- 빈 화면: 곧 이렇게 자란다는 미리보기 ----------
+// 그림은 앱의 마을을 찍은 것(icons/soon-*.webp, tools/soon). 한 번 채워지면 다시 나오지 않습니다
+// steps는 [할 일, 했는지], go는 [단추 이름, 누르면 할 일]
+function growBox(q,on,k,pic,title,steps,go){q.hidden=!on;if(!on)return;const s=steps.map(x=>+!!x[1]).join('')+k;if(q.dataset.k===s)return;q.dataset.k=s;
+const p=el('div','','soonp '+k);p.setAttribute('aria-hidden','true');p.append(...pic());const ol=el('ol',''),at=steps.findIndex(x=>!x[1]);
+steps.forEach(([t,ok],i)=>{const li=el('li','',ok?'ok':i===at?'now':'');li.append(el('i',ok?'✓':String(i+1)),el('span',t));ol.append(li)});
+q.replaceChildren(p,el('h2',title),ol);if(go){const b=el('button',go[0],'go');b.onclick=go[1];q.append(b)}}
+const soonImg=k=>{const i=el('img','');i.alt='';i.loading='lazy';i.src=k==='city'?'icons/soon-city.webp':'icons/soon-town.webp';return i};
+const SOONB=[['첫 번째 책','소설',240],['밤의 도서관','추리',330],['별을 읽는 법','과학',420],['느린 산책','에세이',180],['오래된 지도','여행',280],['작은 용기','자기계발',220],['봄날의 시','시',150],['시간의 역사관','인문·역사',460]];
+function soonShelf(on){const has=books.length>0,read=books.some(b=>+b.page>0);growBox($('soon1'),on&&!visit,'town',()=>{const c=el('div','','case');c.append(...SOONB.map(([t,g,n])=>{const s=spine({title:LT(t),author:'',genre:g,pages:n},false,null);s.tabIndex=-1;return s}));return[soonImg('town'),c]},'곧 이렇게 자라요',[['책 등록하기',has],['읽은 쪽 기록하기',read],['다 읽으면 집 한 채와 책 한 권이 생겨요',false]],has?['읽은 쪽 기록하기',()=>{tab('기록하기');scrollTo(0,0)}]:['첫 책 등록하기',()=>{tab('기록하기');scrollTo(0,0);$('title').focus()}])}
+function soonQuotes(on){growBox($('soon2'),on&&!visit,'line',()=>{const c=el('div','','hit');c.append(el('p','마음에 든 문장이 여기에 한 장씩 모여요.'),el('small','책 제목, 12쪽'));return[soonImg('town'),c]},'곧 이렇게 모여요',[['마음에 든 문장 적기',false],['마을에 팻말로 서요',false],['그림으로 만들어 나누기',false]])}
+function soonFriends(){growBox($('soon3'),!friends.length&&!visit,'city',()=>[soonImg('city')],'친구 마을이 여기에 모여요',[['내 코드를 친구에게 보내기',false],['친구 코드 넣기',false],['서로의 마을에 놀러 가기',false]])}
+
+// ---------- 도움말 그림: 마을에 실제로 서는 것만 씁니다 ----------
+function guidePic(v,x){if(typeof x!=='string'){drawFigure(v,{h:undefined,p:'없음',...x});return}const old=pick,b=s=>({title:'책마을 도움말',author:'',genre:'에세이',status:s,pages:300,page:150});
+shot(v,()=>{if(x==='도서관')libraryHouse();else if(x==='집')bookHouse(b('완독'));else if(x==='공사')bookHouse(b('읽는 중'));else if(x==='나무'){thing('treeA',-.9,0,-.4,1.9,.4);thing('pine',.7,0,-.7,2.1,1);thing('treeB',.95,0,.6,1.3,2);lampAt(-.1,.5);for(const [a,c,k] of[[-.7,.7,0xf48fb1],[-.4,1,0xf5c542],[.3,1,0xe8574a],[-1.1,.4,0xffffff]])flower0(a,0,c,k,false)}else{pick=x;build(x,1)}},true);pick=old}
+
 // ---------- 시작 ----------
 function uiStart(){$('menub').onclick=$('hname').onclick=menuOpen;$('vmx').onclick=()=>$('vmenu').close();$('vmenu').addEventListener('click',e=>{if(e.target===$('vmenu'))$('vmenu').close()});$('hback').onclick=()=>openTile($('genres').firstElementChild);$('hpt').onclick=shopOpen;
 $('status').addEventListener('change',stSync);

@@ -46,7 +46,7 @@ section label.lrow{color:var(--ink)}
 #tabs button{min-height:56px;max-width:100px;font-size:.75rem;font-weight:600;color:var(--sub)}
 #tabs button[aria-pressed=true]{background:none!important;color:var(--accent)!important}
 #tabs button[data-t="기록하기"]{position:relative;padding-top:35px}
-#tabs button[data-t="기록하기"] svg{position:absolute;top:-22px;left:50%;margin-left:-26px;width:52px;height:52px;padding:12px;border-radius:50%;background:var(--accent);stroke:var(--card);stroke-width:2.6;box-shadow:inset 0 -4px 0 var(--deep),0 0 0 5px var(--card)}
+#tabs button[data-t="기록하기"] svg{position:absolute;top:-22px;left:50%;margin-left:-26px;width:52px;height:52px;padding:12px;border-radius:50%;background:var(--hot);stroke:var(--card);stroke-width:2.6;box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--hot) 78%,#000),0 0 0 5px var(--card)}
 #tabs[hidden]+*{margin:0}
 
 /* ---------- 마을: 화면을 가득 채우고 단추는 그 위에 띄운다 ---------- */
@@ -148,3 +148,14 @@ section:has(#card:not([hidden])) #zoomb{display:none}
 body[data-v=room] #vdock{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;padding-bottom:26px}body[data-v=room] #vdock #card .more{margin:0;gap:0;flex-wrap:nowrap}
 html:not([lang=ko]) #libseg{grid-auto-columns:auto}html:not([lang=ko]) #libseg button{font-size:.84rem}
 body[data-t="마을"] #tip:not([hidden]){bottom:calc(var(--tabh) + var(--dock,0px) + 4px)}
+/* 빈 화면의 미리보기 */
+.soon:not([hidden]){margin:18px 0 0;padding:0 0 18px;border-radius:var(--r);background:var(--card);overflow:hidden}.soon h2{margin:14px 18px 6px}
+.soonp{position:relative;height:190px;overflow:hidden;background:var(--soft2)}.soonp img{display:block;width:100%!important;max-width:none;height:100%;margin:0;border-radius:0;object-fit:cover}
+.soonp::after{content:"";position:absolute;inset:auto 0 0;height:46px;background:linear-gradient(transparent,var(--card))}
+.soonp.town{height:auto}.soonp.town img{height:150px}.soonp .case{position:relative;z-index:1;margin:-26px 16px 0;flex-wrap:nowrap;overflow:hidden;height:162px;border-width:7px}.soonp .spine{flex:none;font-weight:600}.soonp.town::after{display:none}
+.soonp .hit{position:absolute;z-index:1;left:28px;right:28px;bottom:14px;margin:0;box-shadow:var(--lift);transform:rotate(-1.500deg)}.soonp .hit p{margin:0 0 4px}
+.soon ol{list-style:none;margin:0;padding:0 18px}.soon li{display:flex;align-items:center;gap:12px;min-height:40px;color:var(--sub)}.soon li i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft2);color:var(--sub);font:400 1rem/28px var(--head);text-align:center}
+.soon li.now{color:var(--ink);font-weight:600}.soon li.now i{background:var(--hot);color:var(--card)}.soon li.ok i{background:var(--accent);color:var(--card)}
+.soon>.go{display:block;width:calc(100% - 36px);min-height:48px;margin:12px 18px 0}
+#casemsg:empty{display:none}
+#guide #gview{display:block;width:190px;height:190px;border-radius:24px}
