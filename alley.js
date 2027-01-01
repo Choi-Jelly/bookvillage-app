@@ -67,14 +67,18 @@ out.br=[1,Math.max(-4,out.j0)];
 out.free=[];rows.forEach((r,i)=>{if(r.z>=out.j0&&r.z<=out.j1)for(const x of free[i])out.free.push([x,r.z])});
 if(LAYC.size>60)LAYC.clear();LAYC.set(key,out);return out}
 // 마을 둘레: 모서리가 둥근 모양을 m만큼 넓혀 그립니다
-function outline(g,L,m=0,n=96){const x0=(L.i0+.22)*S,x1=(L.i1+.78)*S,z0=(L.j0-.52)*S,z1=(L.j1+1)*S,cx=(x0+x1)/2,cz=(z0+z1)/2,a=(x1-x0)/2+m/AK,b=(z1-z0)/2+m;return Array.from({length:n},(_,i)=>{const t=i/n*6.28319,s=Math.sin(t),c=Math.cos(t),q=Math.pow(Math.pow(Math.abs(s),5)+Math.pow(Math.abs(c),5),-.2);return warp(g,cx+s*q*a,cz+c*q*b)})}
+// 모서리를 일정한 반지름으로만 둥글립니다. 마을이 커져도 모서리가 더 깎이지 않아 골목길이 늘 이 안에 들어옵니다
+function outline(g,L,m=0,n=96){const x0=(L.i0+.22)*S-m/AK,x1=(L.i1+.78)*S+m/AK,z0=(L.j0-.52)*S-m,z1=(L.j1+1)*S+m,r=2.3+m,k=Math.max(4,Math.round(n/12)),P=[],
+C=[[x1-r,z1-r,0],[x1-r,z0+r,1],[x0+r,z0+r,2],[x0+r,z1-r,3]],arc=([x,z,q])=>Array.from({length:k+1},(_,i)=>{const t=(q+i/k)*1.5708;return[x+Math.sin(t)*r,z+Math.cos(t)*r]});
+const A=C.map(arc),gap=A.map((a,i)=>{const p=a[k],q=A[(i+1)%4][0];return Math.hypot(q[0]-p[0],q[1]-p[1])}),all=gap.reduce((a,b)=>a+b,0),left=Math.max(4,n-4*(k+1));
+A.forEach((a,i)=>{P.push(...a);const p=a[k],q=A[(i+1)%4][0],c=Math.max(1,Math.round(left*gap[i]/all));for(let j=1;j<=c;j++)P.push([p[0]+(q[0]-p[0])*j/(c+1),p[1]+(q[1]-p[1])*j/(c+1)])});return P.map(p=>warp(g,...p))}
 // 물건 밑에 까는 둥근 바닥
 const ringPts=(g,r,n)=>Array.from({length:n},(_,i)=>{const t=i/n*6.28319,q=1+.05*Math.sin(t*3+1);return[Math.sin(t)*r*q,Math.cos(t)*r*q]});
 const midOf=(g,L)=>warp(g,((L.i0+L.i1+1)/2)*S,((L.j0+L.j1)/2+.2)*S);
 const wideOf=p=>p.reduce((m,q)=>Math.max(m,Math.hypot(q[0],q[1])),0);
 const inPoly=(P,x,z)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if(P[i][1]>z!==P[j][1]>z&&x<(P[j][0]-P[i][0])*(z-P[i][1])/(P[j][1]-P[i][1])+P[i][0])r=!r;return r};
 const offLine=(P,x,z)=>{let m=1e9;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z))}return m};
-const roadLine=(g,L)=>L.road||(L.road=outline(g,L,1.75,96));
+const roadLine=(g,L)=>L.road||(L.road=outline(g,L,1.75,Math.max(96,Math.round((L.i1-L.i0+L.j1-L.j0)*4))));
 // 땅의 쓰임. x, z는 unwarp한 칸 좌표, pad는 물건의 반지름
 function landUse(g,L,x,z,pad=.3){const cx=creekX(g,z);if(Math.abs(x-cx)*AK<.72+pad*.8)return'개울';const u=x/S,v=z/S;
 for(const r of L.rests)if(Math.abs(x-restX(r)*S)*AK<.85+pad*.6&&Math.abs(z-r.z*S)<.8+pad*.6)return'쉼터';
