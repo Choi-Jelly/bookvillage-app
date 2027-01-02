@@ -18,14 +18,12 @@ const wayPack=()=>{const w=cleanWay(cfg.way);return Object.keys(w).length?'W'+JS
 const wayUnpack=t=>{try{const a=JSON.parse(t.slice(1));return cleanWay(Object.fromEntries(names.map((g,i)=>[g,a[i]])))}catch(e){return{}}};
 
 // 주민이 다니는 골목길 위인지. [길 가운데까지의 x, z, 길 방향, 너비]. 개울을 건너는 곳에는 이미 다리가 있어 뺍니다
-function laneAt(x,z,L){if(Math.abs(x-creekX(L.g,z))*AK<1.3)return null;const u=x/S,v=z/S,j=Math.round(v-.5),i=Math.round(u-.5);
-if(j>=L.j0&&j<=L.j1&&Math.abs(z-(j+.5)*S)<.7&&u>L.i0+.4&&u<L.i1+.6&&!((j===-1||j===0)&&u>-1.6&&u<1.5))return[x,(j+.5)*S,'x',.82];
-return[L.i0,1,2,L.i1].includes(i)&&v>L.j0+.4&&v<L.j1+.6&&Math.abs(x-(i+.5)*S)*AK<.5?[(i+.5)*S,z,'z',.48]:null}
+function laneAt(x,z,L){if(Math.abs(x-creekX(L.g,z))*AK<1.3)return null;const w=nearWay(L,x,z);return w&&w[0]<w[1]/2+.28?[w[3],w[4],w[5]?'x':'z',w[1]]:null}
 // 그 칸에 그 종류를 그릴 수 있는지
 function wayOK(k,i,j,L){const x=i*WC,z=j*WC,t=WAY[k].path||k==='stp';if(Math.max(Math.abs(x)*AK,Math.abs(z))>VSPAN(L)||inHall(x,z,.2))return false;
-if(L.some(p=>Math.abs(x-p[0]*S)*AK<.85&&Math.abs(z-p[1]*S)<(t?.8:.95)))return false;const u=landUse(L.g,L,x,z,t||k==='wat'?0:.15);
-if(k==='wat')return u!=='쉼터'&&u!=='찻길'&&!L.some(p=>Math.abs(x-p[0]*S)*AK<.45&&z>p[1]*S&&z-p[1]*S<1);
-if(t)return u!=='개울'&&u!=='찻길';return!u&&!L.some(p=>Math.abs(x-p[0]*S)*AK<.45&&z>p[1]*S&&z-p[1]*S<1.4)}
+if(L.some(p=>onLot(L.g,p,x,z,.85,t?.8:.95)))return false;const u=landUse(L.g,L,x,z,t||k==='wat'?0:.15);
+if(k==='wat')return u!=='쉼터'&&u!=='찻길'&&!L.some(p=>onLot(L.g,p,x,z,.45,0,1));
+if(t)return u!=='개울'&&u!=='찻길';return!u&&!L.some(p=>onLot(L.g,p,x,z,.45,0,1.4))}
 // 꾸밀 수 있는 가장 먼 거리
 const VSPAN=L=>Math.max(-L.i0,L.i1,-L.j0,L.j1)*S+13;
 
@@ -189,7 +187,7 @@ function edHit(e){const ray=edRay(e),p=new THREE.Vector3(),B=new THREE.Box3();le
 const h=houseHit(ray);if(h&&h.t<t)best={b:h.s.b};return best}
 // 물건을 놓을 수 있는 자리인지. 길, 집, 다른 물건과의 여유는 tidy와 같은 roomFor로 보아, 놓은 물건이 나중에 저절로 옮겨지지 않습니다
 // 처음부터 있는 가로등과 벤치. [x, z, 크기]
-function edFixed(){const F=[[-1.3,2.75,.35],[1.3,2.75,.35]];for(const x of[-1,1])for(const z of[-1,1])F.push([...warp(pick,x*(1.5*S-.85),z*(1.5*S-.75)),.12]);for(let j=LAY.j0;j<=LAY.j1;j++)for(const x of[-2.5,.5,3.5])if(x<LAY.i1+.4&&(Math.abs(j+.5)>1.4||x!==.5))F.push([...warp(pick,x*S,(j+.5)*S+(x===.5?.47:-.47)),.12]);return F}
+function edFixed(){return hoodFix(pick,LAY)}
 function edOK(d){const D=DECO[d[0]],x=d[1]*Q,z=d[2]*Q;if(Math.abs(d[1])>79||Math.abs(d[2])>79||Math.max(Math.abs(x)*AK,Math.abs(z))>VSPAN(LAY)||!roomFor(pick,LAY,decoOf(pick),d,x,z))return false;
 if(!D.wet){const m=ED.map||(ED.map=wayMap(pick));if(m.get(wkey(Math.round(x/WC),Math.round(z/WC)))==='wat')return false}const R1=D.r||edBox(d[0]).r,at=warp(pick,x,z);return!edFixed().some(f=>Math.hypot(f[0]-at[0],f[1]-at[1])<f[2]+R1*.9)}
 // 화면 가운데에서 가까운 빈자리. 가운데 건물에 가려지지 않게 그 앞부터 찾습니다

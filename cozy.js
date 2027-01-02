@@ -6,7 +6,13 @@
 // 화면 가운데에서 앞뒤로 멀어질수록 땅이 아래로 굽습니다. 모든 재질이 함께 쓰는 셰이더 조각 한 곳만 고쳐, 집과 사람과 땅이 똑같이 굽습니다.
 // x, y 화면 가운데, z 카메라가 도는 각도, w 굽은 정도. render()가 그리는 동안만 켜고 바로 0으로 돌려 작은 그림, 영화, 축제는 굽지 않습니다
 const BEND3={x:0,y:0,z:0,w:0};let bendK=0;
-if(window.THREE){const S3=THREE.ShaderLib,C3=THREE.ShaderChunk,put=`{vec3 wB=(modelMatrix*vec4(transformed,1.)).xyz;float aB=dot(wB.xz-uBend.xy,vec2(sin(uBend.z),cos(uBend.z)));mvPosition.xyz-=(viewMatrix*vec4(0.,1.,0.,0.)).xyz*(uBend.w*aB*aB);gl_Position=projectionMatrix*mvPosition;}`;
+if(window.THREE){const S3=THREE.ShaderLib,C3=THREE.ShaderChunk,put=`{
+#ifdef USE_INSTANCING
+vec3 wB=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+#else
+vec3 wB=(modelMatrix*vec4(transformed,1.)).xyz;
+#endif
+float aB=dot(wB.xz-uBend.xy,vec2(sin(uBend.z),cos(uBend.z)));mvPosition.xyz-=(viewMatrix*vec4(0.,1.,0.,0.)).xyz*(uBend.w*aB*aB);gl_Position=projectionMatrix*mvPosition;}`;
 C3.project_vertex=C3.project_vertex+'\n'+put;
 for(const k of['basic','lambert','phong','standard','physical','toon','points','depth','distanceRGBA','normal','sprite']){const s=S3[k];if(!s)continue;s.vertexShader='uniform vec4 uBend;\n'+s.vertexShader;if(k!=='depth'&&k!=='distanceRGBA')s.uniforms.uBend={value:BEND3};if(k==='sprite')s.vertexShader=s.vertexShader.replace(/(vec4 mvPosition = modelViewMatrix \* vec4\( 0\.0, 0\.0, 0\.0, 1\.0 \);)/,'$1\n{vec3 wB=modelMatrix[3].xyz;float aB=dot(wB.xz-uBend.xy,vec2(sin(uBend.z),cos(uBend.z)));mvPosition.xyz-=(viewMatrix*vec4(0.,1.,0.,0.)).xyz*(uBend.w*aB*aB);}')}}
 const dropAt=(x,z)=>{const a=(x-mid[0]-pan[0])*Math.sin(angle)+(z-mid[1]-pan[1])*Math.cos(angle);return bendK*a*a};
@@ -23,6 +29,8 @@ const fresh=(c,s=1.2,l=.05)=>{const q=new THREE.Color(c),h=q.getHSL({});return q
 // 집을 낮고 통통하게. 층수는 그대로이고, 높은 집일수록 한 층이 조금씩 낮아집니다
 const squat=F=>F<=2?1:1-.045*(Math.min(10,F)-2);
 
+// 파스텔 빛깔: 지붕은 사탕 색, 벽은 크림 색. 책마다 고른 빛깔 쪽으로 물들입니다
+const PROOF=[0xf58f9c,0x7cc0ee,0xfbcb62,0x86cf98,0xb9a0ee,0xfba87c,0x74cfc4,0xf29cc8,0xd99a78,0x8fa6e0,0xf08a78,0xa9cf6e,0x8ad4ec,0xfbb0a4,0x9aa8ec,0xe0bd84],PWALL=[0xfff4de,0xf0f7fb,0xffe9e2,0xeff7e2,0xf3ecfb,0xfff0c8,0xe4f5f1,0xfffdf6,0xffe4d0,0xe2eff8,0xffe2e0,0xf6ead6,0xe8f3d8,0xffdcc8,0xfff0c4,0xe6eef4];
 // ---------- 땅과 길의 무늬 ----------
 // 풀밭: 짧은 풀포기와 토끼풀. 길: 잔돌과 다져진 자국. 흰 바탕에 옅게 그려 땅 색에 곱해집니다
 const GTEX={};
@@ -39,32 +47,54 @@ function texUV(m,k,s){const p=m.geometry.attributes.position.array,U=new Float32
 function groundSheet(c,cx,cz,R){const a=[],st=view==='all'?30:2.6;for(let x=-R;x<R;x+=Math.abs(x)>R-46&&view!=='all'?5:st)a.push(x);a.push(R);const X=view==='all'?[-450,...a,450]:a,n=X.length,P=[],I=[];for(const z of X)for(const x of X)P.push(cx+x,cz+z);for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){const p=j*n+i;I.push(p,p+n,p+1,p+1,p+n,p+n+1)}const m=sheetOf(P,I,c,-.05);if(!th()?.dark&&view!=='all')texUV(m,'풀',2.6);m.castShadow=false;return m}
 // 다져진 흙길: 폭이 조금씩 달라지고 가장자리는 풀이 살짝 덮습니다
 function trail(pts,w,c,y,loop,k='흙',s=1.9){const n=pts.length,mk=(W,C,Y,f)=>{const P=[],I=[];pts.forEach((p,i)=>{const a=pts[loop?(i+n-1)%n:Math.max(0,i-1)],b=pts[loop?(i+1)%n:Math.min(n-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,g=q=>W/2*(1+f*(Math.sin(p[0]*3.1+p[1]*2.3+q)*.6+Math.sin(p[0]*1.3-p[1]*4.1+q*2)*.4)),u=g(0),v=g(2.4);P.push(p[0]+nx*u,p[1]+nz*u,p[0]-nx*v,p[1]-nz*v)});for(let i=0;i<(loop?n:n-1);i++){const a=i*2,b=((i+1)%n)*2;I.push(a,b,a+1,b,b+1,a+1)}return sheetOf(P,I,C,Y)};
-mk(w+.17,blend(c,groundColor(),.5),y-.005,.1);return texUV(mk(w,c,y,.07),k,s)}
-const SAND=()=>snowy(0xecd3a0,.45),DIRT=()=>snowy(0xdcbb85,.45);
+mk(w+.17,blend(c,groundColor(),.5),y-.014,.1);return texUV(mk(w,c,y,.07),k,s)}
+const SAND=()=>snowy(0xf4dfb4,.45),DIRT=()=>snowy(0xead0a0,.45);
 
+// ---------- 똑같은 것은 한 번만 만들기 ----------
+// 나무, 덤불, 풀, 꽃은 모양을 한 번만 만들어 두고 자리만 달리해 그립니다(InstancedMesh). 둘러볼 때마다 새로 만들지 않아 휴대폰이 멈칫하지 않습니다
+// INST가 켜져 있는 동안 plant()로 심은 것이 모이고, instDone()이 한꺼번에 놓습니다. m은 바람에 흔들리는 정도
+let INST=null;const PROTO=new Map(),iM=()=>new THREE.Matrix4();
+function plant(key,x,z,ry,k,m,draw){if(!INST){windy(x,z,m,()=>at3(x,0,z,()=>{world.rotation.y=ry;draw()},k));return}world.updateWorldMatrix(true,false);const M=iM().compose(new THREE.Vector3(x,0,z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ry),new THREE.Vector3(k,k,k)).premultiply(world.matrixWorld),
+id=[key,env.s,env.snow,env.night,LOWB,view==='all'].join();let e=INST.get(id);if(!e)INST.set(id,e={M:[],m,draw});e.M.push(M)}
+function instOpen(){const was=INST;INST=new Map();return was}
+function instDone(was,parent,cut){const L=INST;INST=was;for(const [id,e] of L){const pk=id+(cut?'비침':'');let g=PROTO.get(pk);if(!g){if(PROTO.size>160){for(const q of PROTO.values())q.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});PROTO.clear()}const i0=INST;INST=null;const lw=LOWB;LOWB=id.split(',')[4]==='true'?true:+id.split(',')[4]||false;g=bake(e.draw);LOWB=lw;INST=i0;
+g.traverse(o=>{if(!o.isMesh)return;dress(o.material,'심은것',q=>{Object.assign(q.uniforms,LIVE);q.uniforms.uSway={value:e.m};q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nuniform float uT,uW,uSway;uniform vec3 uShk,uMe;').replace('#include <begin_vertex>',`#include <begin_vertex>
+{vec4 o=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);float h=max(0.,transformed.y),H=fract(abs(o.x*.37+o.z*.61))*6.2832,g=.6+.4*sin(uT*.43+o.x*.35);vec3 d=vec3(sin(uT*1.7+H)*h*h*uSway*uW*g,0.,cos(uT*1.2+H)*h*h*uSway*.6*uW*g);
+if(uShk.z!=0.&&distance(o.xz,uShk.xy)<.3)d.x+=sin(uT*34.)*h*uShk.z;
+if(uMe.z>0.){vec2 q=o.xz-uMe.xy;float r=length(q);d.xz+=q/max(r,.05)*(1.-smoothstep(.15,.62,r))*min(uSway,.8)*h*1.1;}
+transformed+=vec3(dot(instanceMatrix[0].xyz,d),0.,dot(instanceMatrix[2].xyz,d))/max(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),1e-4);}`)});if(cut)seeThrough(o.material)});PROTO.set(pk,g)}
+g.traverse(o=>{if(!o.isMesh)return;const n=new THREE.InstancedMesh(o.geometry,o.material,e.M.length);e.M.forEach((M,i)=>n.setMatrixAt(i,M));n.castShadow=o.castShadow;n.receiveShadow=true;n.frustumCulled=false;n.userData.keep=true;n.userData.inst=1;parent.add(n)})}}
 // ---------- 나무 ----------
 // 통통한 잎 덩어리에 열매가 달린 넓은잎나무와, 층층이 접힌 바늘잎나무. 철 따라 색이 바뀝니다
 const FRUIT=[['사과',0xe5483f],['귤',0xf79a2e],['복숭아',0xf7a3a8],['배',0xe9d27a],['버찌',0xc42d52]],TREES=[];let treeTo=null;
+// 멀리 있는 나무는 덜 잘게 나눕니다
+const treeFar=(x,z)=>view==='all'||!treeMid||Math.hypot(x-treeMid[0],z-treeMid[1])>13;let treeMid=null;
 const puffG=(r,d)=>new THREE.IcosahedronGeometry(r,d);
 function leafC(h){const s=env.s;if(s==='봄'&&h%3===0)return[0xf6b3cb,0xfbcfdf,0xe996b6];if(s==='가을')return[[0xe58a3a,0xf2ab4e,0xc96c2c],[0xd8563c,0xe97a52,0xb54231],[0xe3b43c,0xf2cf62,0xc4942c]][h%3];return[[0x56ad4b,0x7bc95f,0x3f9146],[0x49a558,0x6cc36c,0x35874b],[0x67b548,0x90d062,0x4c9640]][h%3]}
-function cozyTree(x,z,pine){const h=hash((+x).toFixed(1)+'나무'+(+z).toFixed(1)),k=1.12+(h>>>5)%5*.06,far=view==='all'||LOWB===2,sn=env.snow;if(treeTo)treeTo.push([x,z,pine?-1:(h>>>9)%FRUIT.length,k,h]);
-at3(x,0,z,()=>{world.rotation.y=(h%63)/10;const d=far?1:2,puff=(r,c,X,Y,Z,sy=.86,q=d)=>{const m=mesh(puffG(r,q),sn?blend(c,0xf4f9fb,Y>.8?.82:.5):c,X,Y,Z);m.scale.y=sy;m.material.roughness=.95;return m};
+const TV=[0,1,5,6,10,12,3,4,8]; // 잎 색 셋과 열매 다섯(없는 것도 셋)을 고루 섞은 아홉 그루
+function cozyTree(x,z,pine){const h=hash((+x).toFixed(1)+'나무'+(+z).toFixed(1)),k=1.12+(h>>>5)%5*.06,far=view==='all'||LOWB===2,sn=env.snow;if(treeTo)treeTo.push([x,z,pine?-1:(TV[h%9]/3|0)%FRUIT.length,k,TV[h%9]]);
+const v=pine?0:TV[h%9],far1=far||treeFar(x,z);plant('나무'+(pine?'침':v)+far1,x,z,(h%63)/10,k,.03,()=>{const far=far1,h=v,d=far?1:2,puff=(r,c,X,Y,Z,sy=.86,q=d)=>{const m=mesh(puffG(r,q),sn?blend(c,0xf4f9fb,Y>.8?.82:.5):c,X,Y,Z);m.scale.y=sy;m.material.roughness=.95;return m};
 if(pine){const C=[0x2f8560,0x3b9a68,0x4cae74];cyl(.075,.11,.32,0x8a5f3c,0,0,0,8);for(let i=0;i<3;i++){const r=.5-i*.125,H=.52,y=.26+i*.33,n=far?8:14,g=new THREE.ConeGeometry(r,H,n,1),p=g.attributes.position;for(let j=0;j<p.count;j++)if(p.getY(j)<0){const a=Math.atan2(p.getX(j),p.getZ(j)),q=Math.hypot(p.getX(j),p.getZ(j));if(q>.01&&!far)p.setY(j,p.getY(j)+(Math.round(a/6.2832*n)%2?.055:-.02))}g.computeVertexNormals();mesh(g,sn?blend(C[i],0xf4f9fb,.45+i*.15):C[i],0,y+H/2,0)}return}
-const [c,lt,dk]=leafC(h>>>2);cyl(.085,.13,.5,0x9a6b43,0,0,0,far?7:10);if(!far)for(let i=0;i<3;i++){const a=i*2.1+.4,r=cyl(.02,.05,.16,0x8a5f3c,Math.sin(a)*.1,-.03,Math.cos(a)*.1,6);r.rotation.z=-Math.sin(a)*.5;r.rotation.x=Math.cos(a)*.5}
-puff(.45,c,0,.86,0,.82);for(let i=0;i<5;i++){const a=i*1.2566;puff(.25,i%2?c:dk,Math.sin(a)*.32,.72+(i%2)*.06,Math.cos(a)*.32,.84,1)}puff(.31,lt,.04,1.12,.02,.8,1);if(!far)puff(.17,lt,-.2,1.06,.16,.85,1);
-if(!sn&&h%5<3&&!(env.s==='봄'&&(h>>>2)%3===0)){const f=FRUIT[(h>>>9)%FRUIT.length][1];for(let i=0;i<(far?3:5);i++){const a=i*2.4+.5,y=[.72,.9,.66,.98,.8][i],q=.455-Math.abs(y-.8)*.35;mesh(puffG(far?.07:.062,far||i>2?0:1),f,Math.sin(a)*q*1.06,y-.05,Math.cos(a)*q*1.06);if(!far)cyl(.006,.008,.05,0x6a4a2c,Math.sin(a)*q*1.06,y,Math.cos(a)*q*1.06,4)}}},k)}
+const [c,lt,dk]=leafC(h);cyl(.085,.13,.5,0x9a6b43,0,0,0,far?7:10);if(!far)for(let i=0;i<3;i++){const a=i*2.1+.4,r=cyl(.02,.05,.16,0x8a5f3c,Math.sin(a)*.1,-.03,Math.cos(a)*.1,6);r.rotation.z=-Math.sin(a)*.5;r.rotation.x=Math.cos(a)*.5}
+puff(.45,c,0,.86,0,.82);for(let i=0;i<5;i++){const a=i*1.2566;if(!far||i!==2)puff(.25,i%2?c:dk,Math.sin(a)*.32,.72+(i%2)*.06,Math.cos(a)*.32,.84,1)}puff(.31,lt,.04,1.12,.02,.8,1);if(!far)puff(.17,lt,-.2,1.06,.16,.85,1);
+if(!sn&&h%5<3&&!(env.s==='봄'&&h%3===0)){const f=FRUIT[(h/3|0)%FRUIT.length][1];for(let i=0;i<(far?2:5);i++){const a=i*2.4+.5,y=[.72,.9,.66,.98,.8][i],q=.455-Math.abs(y-.8)*.35;mesh(puffG(far?.07:.062,far||i>2?0:1),f,Math.sin(a)*q*1.06,y-.05,Math.cos(a)*q*1.06);if(!far)cyl(.006,.008,.05,0x6a4a2c,Math.sin(a)*q*1.06,y,Math.cos(a)*q*1.06,4)}}})}
 // 둥근 덤불
-function cozyBush(x,z,h){if(env.snow&&view==='all')return;windy(x,z,.25,()=>at3(x,0,z,()=>{const C=env.snow?[0xe3edf0,0xf2f7f8]:[0x57ab4c,0x74c25c],F=[0xf7a8c8,0xffffff,0x9db4f2,0xf7d860][h%4];for(const [a,y,b,r,i] of[[0,.17,0,.24,1],[.2,.12,.05,.17,0],[-.19,.12,.03,.18,0]])mesh(puffG(r,1),C[i],a,y,b).scale.y=.82;if(!env.snow)for(let i=0;i<7;i++){const a=i*2.4,q=.1+.14*((i*.618)%1);mesh(puffG(.042,0),F,Math.sin(a)*q*1.2,.34-q*.55,Math.cos(a)*q)}}))}
+function cozyBush(x,z,h){if(env.snow&&view==='all')return;h%=4;plant('덤불'+h,x,z,(x*7+z*3)%6,1,.25,()=>{const C=env.snow?[0xe3edf0,0xf2f7f8]:[0x57ab4c,0x74c25c],F=[0xf7a8c8,0xffffff,0x9db4f2,0xf7d860][h%4];for(const [a,y,b,r,i] of[[0,.17,0,.24,1],[.2,.12,.05,.17,0],[-.19,.12,.03,.18,0]])mesh(puffG(r,1),C[i],a,y,b).scale.y=.82;if(!env.snow)for(let i=0;i<7;i++){const a=i*2.4,q=.1+.14*((i*.618)%1);mesh(puffG(.042,0),F,Math.sin(a)*q*1.2,.34-q*.55,Math.cos(a)*q)}})}
 // 풀포기
-function tuft(x,z,h){windy(x,z,.8,()=>{for(let i=0;i<4;i++){const m=mesh(new THREE.ConeGeometry(.026,.17+(i%2)*.06,4),[0x5fae52,0x79c463][i%2],x+(i-1.5)*.04,.08,z+(i%2)*.04);m.rotation.z=(1.5-i)*.24}})}
+function tuft(x,z){plant('풀',x,z,(x*5+z*3)%6,1,.8,()=>{const x=0,z=0;for(let i=0;i<4;i++){const m=mesh(new THREE.ConeGeometry(.026,.17+(i%2)*.06,4),[0x5fae52,0x79c463][i%2],x+(i-1.5)*.04,.08,z+(i%2)*.04);m.rotation.z=(1.5-i)*.24}})}
+// 가벼운 꽃 한 송이: 마을에 수백 송이가 피어도 느려지지 않게 면을 아껴 그립니다. 튤립, 코스모스, 수국
+function posy(t,x,y,z,h,k=1,c=0xffffff){at3(x,y,z,()=>{const r=(x*37+z*53)%6;world.rotation.y=r;cyl(.01,.014,h,0x5f9f4c,0,0,0,4);for(const s of[-1,1]){const l=new THREE.ConeGeometry(.032,t==='튤'?h*.95:h*.6,4,1),m=mesh(l,s>0?0x62ad52:0x539a48,s*.045,h*.36,0);m.scale.z=.3;m.rotation.z=-s*.28}
+if(t==='튤'){const cup=(R,a,b,H,Y,col,o)=>{const m=mesh(new THREE.CylinderGeometry(R*a,R*b,H,6,1,true),col,0,Y,0);m.material.side=2;m.rotation.y=o;return m};cup(.06*k,.82,1,.07*k,h+.065*k,c,0);cup(.06*k,1,.35,.035*k,h+.014*k,blend(c,0x8a3040,.12),0);for(let i=0;i<3;i++){const a=i*2.094,m=mesh(new THREE.ConeGeometry(.036*k,.062*k,4),blend(c,0xffffff,.14),Math.sin(a)*.03*k,h+.122*k,Math.cos(a)*.03*k);m.rotation.y=a}}
+else if(t==='코'){at3(0,h,0,()=>{world.rotation.x=.55;for(let i=0;i<7;i++){const a=i*.8976,g=new THREE.CircleGeometry(.042*k,5),m=mesh(g,i%2?c:blend(c,0xf3d9e4,.3),Math.sin(a)*.062*k,0,Math.cos(a)*.062*k);m.material.side=2;m.rotation.order='YXZ';m.rotation.y=a;m.rotation.x=-1.42;m.scale.y=1.3}mesh(puffG(.03*k,0),0xf5c542,0,.008,0).scale.y=.6})}
+else{const m=mesh(puffG(.088*k,1),c,0,h+.03*k,0);m.scale.y=.8;for(let i=0;i<6;i++){const a=i*2.4,q=.03+.05*Math.sqrt(i/6);const f=mesh(puffG(.031*k,0),i%2?blend(c,0xffffff,.35):blend(c,0x6a5ac8,.12),Math.sin(a)*q*k,h+(.1-q*.45)*k,Math.cos(a)*q*k)}}})}
 // 꽃 무리: 한 가지 꽃이 모여 핍니다
-function cozyFlowers(x,z,h){const t=['튤','코','수','튤','코'][h%5],c=[0xf26b7a,0xffffff,0xf7cf4c,0xf59ac0,0xb58be8,0xf2913f][(h>>>3)%6],n=3+h%3;for(let i=0;i<n;i++){const a=i*2.4+h;bloom(t,x+Math.sin(a)*.1*(1+i*.35),0,z+Math.cos(a)*.1*(1+i*.35),.24+(i%2)*.05,1.25,c)}}
+function cozyFlowers(x,z,h){const [t,c]=[['튤',0xf26b7a],['코',0xffffff],['수',0xb58be8],['튤',0xf7cf4c],['코',0xf59ac0]][h%5],n=4;plant('꽃'+t+c,x,z,h%6,1,.5,()=>{const x=0,z=0,h=0;for(let i=0;i<n;i++){const a=i*2.4+h;posy(t,x+Math.sin(a)*.12*(1+i*.35),0,z+Math.cos(a)*.12*(1+i*.35),.24+(i%2)*.05,1.25,c)}})}
 
 // ---------- 나무 흔들기 ----------
 // 나무를 누르면 잎이 흔들리고 열매가 톡 떨어집니다. 걸어가 줍거나 그냥 두면 사라집니다. 포인트나 기록과는 상관없습니다
 LIVE.uShk={value:new THREE.Vector3()};LIVE.uMe={value:new THREE.Vector3()};
 let shkT=0,shk0=0,BITS=[],PUFFS=[],EMO=[];
-function shakeTree(t,hard=true){if(still.matches||!t)return;LIVE.uShk.value.set(t[0],t[1],0);shkT=shk0=hard?.7:.35;if(!hard)return;const f=t[2]>=0&&t[4]%5<3&&!env.snow?FRUIT[t[2]][1]:0,lf=env.snow?0xffffff:t[2]<0?0x3b9a68:leafC(t[4]>>>2)[0];
+function shakeTree(t,hard=true){if(still.matches||!t)return;LIVE.uShk.value.set(t[0],t[1],0);shkT=shk0=hard?.7:.35;if(!hard)return;const f=t[2]>=0&&t[4]%5<3&&!env.snow?FRUIT[t[2]][1]:0,lf=env.snow?0xffffff:t[2]<0?0x3b9a68:leafC(t[4])[0];
 for(let i=0;i<(f?8:6);i++){const fr=f&&i<2,a=fr?angle+(i?-.9:.8)+Math.random()*.3:Math.random()*6.28,m=new THREE.Mesh(fr?puffG(.085,1):new THREE.CircleGeometry(.05,5),new THREE.MeshStandardMaterial({color:fr?f:lf,side:2,roughness:.8}));m.castShadow=!!fr;m.position.set(t[0]+Math.sin(a)*.4,1.05*t[3],t[1]+Math.cos(a)*.4);world.add(m);BITS.push({m,fr,a,vx:Math.sin(a)*(fr?.75:.35),vy:fr?.8:.25,vz:Math.cos(a)*(fr?.75:.35),t:0,r:Math.random()*6})}}
 function bitOff(b){world.remove(b.m);b.m.geometry.dispose();b.m.material.dispose();b.off=1}
 // 걸을 때 발밑의 먼지
@@ -88,5 +118,5 @@ function treeHit(mx,my,r,far){if(room||view==='all')return null;let best=null,bd
 // ---------- 하늘 ----------
 // 산책할 때 둥근 땅 너머로 보이는 하늘. 낮에는 뭉게구름이 천천히 흘러갑니다
 const CLOUDS=n=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='520' height='150'><g fill='#fff' opacity='${n}'><path d='M40 96a22 22 0 0 1 6-43 34 34 0 0 1 64-10 26 26 0 0 1 42 20 17 17 0 0 1-4 33z'/><path d='M318 70a15 15 0 0 1 4-29 24 24 0 0 1 45-7 18 18 0 0 1 29 14 12 12 0 0 1-3 22z'/></g></svg>`)}")`;
-function skyPaint(){const s=env.sky,c=$('c');if(room||view==='rail')return;const a=hex(blend(num(s),env.night?0x000820:0x3f9be0,env.night?.35:.34)),b=hex(blend(num(s),0xffffff,env.night?.06:.3));c.style.background='none';$('stage').style.background=`${!env.night&&env.w==='맑음'?CLOUDS(.92)+' 0 2%/520px 150px repeat-x,':''}linear-gradient(${a},${b} 42%)`}
-function skyMove(){if(mode==='walk'&&!room&&view!=='all')$('stage').style.backgroundPosition=`${Math.round(-angle*330+LIVE.uT.value*3)}px 2%,0 0`}
+function skyPaint(){const s=env.sky,c=$('c');if(room||view==='rail')return;const a=hex(blend(num(s),env.night?0x000820:0x3f9be0,env.night?.35:.34)),b=hex(blend(num(s),0xffffff,env.night?.06:.3));c.style.background='none';$('stage').style.background=`${!env.night&&env.w==='맑음'?CLOUDS(.92)+' 0 2%/520px 150px repeat-x,':''}linear-gradient(${a},${b} 42%)`;skyAt=''}
+let skyAt='';function skyMove(){if(mode!=='walk'||room||view==='all')return;const v=`${Math.round(-angle*330+LIVE.uT.value*1.5)}px 2%,0 0`;if(v!==skyAt)$('stage').style.backgroundPosition=skyAt=v} /* 바뀔 때만 적어 하늘을 다시 칠하지 않습니다 */
