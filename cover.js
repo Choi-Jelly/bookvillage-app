@@ -67,6 +67,13 @@ try{await Promise.all([lane(),lane(),lane()])}finally{if(mine())yRun=false}
 if(n)show();if(!mine())return n;
 // 찾는 동안 새로 넣은 책이 있을 수 있어 한 번 더 봅니다. 남은 책이 없으면 여기서 끝납니다
 if(asked)ySoon(halt?yStop-Date.now()+1000:bad?6e4:900);return n}
+// 찾기 결과의 표지. 친 말로 한 번 묻고, 남은 앞쪽 세 권만 제목과 작가로 더 묻습니다. YH: 책 → 상품 번호(0은 없음). 켜 있는 동안만 기억합니다
+// 비슷한 책을 구별하려고 보는 그림이라, 작가까지 맞는 표지만 씁니다
+const YH=new Map(),hitB=c=>books.find(b=>same(b,c))||{...c,yg:YH.get(yKey(c))||0};let yHt=0,yHn=0;
+function yHits(a){clearTimeout(yHt);const run=++yHn,box=$('found'),foot=()=>yFoot(box,a.map(hitB)),need=()=>a.filter(c=>!coverOf(hitB(c))&&!YH.has(yKey(c)));foot();if(!COVERAPI||!need().length||Date.now()<yStop)return;const live=()=>run===yHn&&box.children.length===a.length;
+const use=async(L,c)=>{const x=yPick(c,L);if(!x||c.author&&!(auOK(x,c)||lastN(x.author).length>1&&lastN(x.author)===lastN(c.author)))return false;if(!await yHas(x.id)){YH.set(yKey(c),0);return true}YH.set(yKey(c),x.id);if(live()){box.children[a.indexOf(c)].querySelector('.cover').replaceWith(coverEl(hitB(c)));foot()}return true};
+yHt=setTimeout(async()=>{try{const q=$('title').value.trim();if(q&&/\D/.test(q)){const L=await yAsk(q.slice(0,100));if(!live())return;await Promise.all(need().map(c=>use(L,c)))}
+for(const c of need().slice(0,3)){if(!live())return;const L=await yAsk(`${yHead(c.title)} ${yAu(c.author).split(/[,&]/)[0].trim()}`.trim());if(!await use(L,c))YH.set(yKey(c),0)}}catch(e){if(e.status===429)yStop=Date.now()+6e4}},500)}
 if(COVERAPI)addEventListener('DOMContentLoaded',()=>{$('credy').hidden=false});
 // 앱으로 돌아왔거나 인터넷이 다시 이어졌을 때: 인터넷 탓에 쉬던 것은 바로 풀고, 20초 넘게 소식이 없는 찾기는 버립니다
 const yBack=()=>{if(document.hidden)return;if(yNet)yStop=0;if(yRun&&Date.now()-yBeat>2e4){yGen++;yRun=false}ySoon(300)};

@@ -34,17 +34,17 @@ if(st.children.length)li.append(st);li.append(box,n);moreNow(b,li);if(nowNote.b=
 function addPages(b,k){const was=String(b.page||''),l=JSON.stringify(logs);setPage(b,(+b.page||0)+k);tip(`${k}쪽을 더했어요.`,()=>{b.page=was;logs=JSON.parse(l);saveLogs();nowNote={};store();list();draw();stats();nowList()})}
 
 // ---------- 오늘의 목표 ----------
-// 시간이나 쪽수 가운데 하나만 채워도 됩니다. 정한 숫자(cfg.day)는 분과 쪽에 같이 씁니다. 창이나 알림은 띄우지 않습니다
+// 시간이나 쪽수 가운데 하나만 채워도 됩니다. 정한 숫자(cfg.day)는 분과 쪽에 같이 씁니다. 창은 띄우지 않습니다. 채우면 내일 올 동물 손님을 한 줄로만 알립니다(daily.js)
 const DAYN=[10,20,30,60],dayN=()=>DAYN.includes(cfg.day)?cfg.day:20,dayOf=d=>logs.filter(l=>l.d===d).reduce((a,l)=>[a[0]+l.m,a[1]+l.p],[0,0]),dayStr=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let dayOpen=false;
 function dayView(){const q=$('dayb');if(!q||visit)return;const N=dayN(),[m,p]=dayOf(today()),k=Math.min(1,Math.max(m,p)/N),ok=k>=1,s=streak();
 // 평소에는 한 줄: 오늘 읽은 양과 막대. 누르면 이번 주와 하루 목표 고르기가 펼쳐집니다
 const say=ok?'오늘 목표를 채웠어요':m||p?[p?`${p}쪽`:'',m?hm(m):''].filter(Boolean).join(', ')+' 읽었어요':'오늘은 아직 읽지 않았어요';q.className='hit';
-const line=el('button','','dline'+(ok?' ok':'')),bar=el('span','','meter'),fill=el('i','');fill.style.width=k*100+'%';bar.append(fill);line.append(el('b',say),bar);line.setAttribute('aria-expanded',dayOpen);line.onclick=()=>{dayOpen=!dayOpen;dayView()};if(!dayOpen){q.replaceChildren(line);return}
-const w=el('ol','','dweek'),now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-(now.getDay()+6)%7);
-'월화수목금토일'.split('').forEach((n,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const ds=dayStr(d),[a,b]=dayOf(ds),r=a||b||logs.some(l=>l.d===ds),li=el('li','',(Math.max(a,b)>=N?'full':r?'some':'')+(ds===today()?' now':''));li.append(el('i',''),el('span',n));li.setAttribute('aria-label',`${n} ${Math.max(a,b)>=N?'목표 채움':r?'읽음':'기록 없음'}`);w.append(li)});
+const line=el('button','','dline'+(ok?' ok':'')),bar=el('span','','meter'),fill=el('i','');fill.style.width=k*100+'%';bar.append(fill);line.append(el('b',say),bar);line.setAttribute('aria-expanded',dayOpen);line.onclick=()=>{dayOpen=!dayOpen;dayView()};const soon=ok?[el('small',guestSoon(),'dsoon')]:[];remPlan();if(!dayOpen){q.replaceChildren(line,...soon);return}
+const kept=keptDays(),w=el('ol','','dweek'),now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-(now.getDay()+6)%7);
+'월화수목금토일'.split('').forEach((n,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const ds=dayStr(d),[a,b]=dayOf(ds),r=a||b||logs.some(l=>l.d===ds),kp=!r&&kept.has(ds),li=el('li','',(Math.max(a,b)>=N?'full':r?'some':kp?'kept':'')+(ds===today()?' now':''));li.append(el('i',''),el('span',n));li.setAttribute('aria-label',`${n} ${Math.max(a,b)>=N?'목표 채움':r?'읽음':kp?'보호권으로 지킴':'기록 없음'}`);w.append(li)});
 const g=el('label','','dgoal'),se=el('select','');se.setAttribute('aria-label','하루 목표');DAYN.forEach(n=>se.add(new Option(`하루 ${n}분이나 ${n}쪽`,n)));se.value=N;se.onchange=()=>{cfg.day=+se.value;keep();dayView()};g.append(se);
-q.replaceChildren(line,w,...(s>1?[el('small',`${s}일째 이어 읽는 중`)]:[]),g)}
+q.replaceChildren(line,...soon,w,...(s>1?[el('small',`${s}일째 이어 읽는 중`)]:[]),shRow(),g,...(canRem()?[remRow()]:[]))}
 
 // ---------- 업적 ----------
 // 기록에서 늘 다시 셉니다. 따로 저장하지 않으므로 지우면 줄고, 다시 넣어도 두 번 받지 않습니다. 보상 포인트는 points()가 더합니다
@@ -57,7 +57,7 @@ const ACH=[
 ['감상',[['마음을 적다','감상 5개 쓰기',5,100],['나만의 평론가','감상 30개 쓰기',30,300]],d=>d.memo],
 ['탐험',[['숨은 길 찾기','숨은 장소 1곳 찾기',1,50],['마을 탐험가','숨은 장소 5곳 찾기',5,250]],d=>d.found],
 ['줍기',[['반짝이는 것','책 속 물건 5개 줍기',5,100],['이야기 수집가','책 속 물건 30개 줍기',30,300]],d=>d.finds]];
-function bestRun(){const a=[...new Set(logs.filter(l=>l.m||l.p).map(l=>l.d))].sort();let m=0,n=0,p=0;for(const d of a){const t=Date.parse(d)/864e5;n=t===p+1?n+1:1;p=t;m=Math.max(m,n)}return m}
+function bestRun(){const r=new Set(logs.filter(l=>l.m||l.p).map(l=>l.d)),k=keptDays(),a=[...new Set([...r,...k])].sort();let m=0,n=0,p=0;for(const d of a){const t=Date.parse(d)/864e5,x=r.has(d)?1:0;n=t===p+1?n+x:x;p=t;m=Math.max(m,n)}return m}
 let achC=null;
 function achNow(){if(achC)return achC;const c=myCfg(),fin=books.filter(b=>(b.status||'완독')==='완독'),d={fin,run:bestRun(),pages:fin.reduce((a,b)=>a+ptPages(b),0),genres:new Set(fin.map(b=>b.genre)).size,quotes:(c.quotes||[]).length,memo:books.filter(b=>String(b.memo||'').trim()).length,found:Object.keys(c.found||{}).length,finds:books.filter(b=>b.itd).length};
 achC=ACH.flatMap(([k,l,f])=>{const v=f(d);return l.map(([n,t,z,p])=>({k,n,t,z,p,v,ok:v>=z}))});setTimeout(()=>achC=null,0);return achC}
@@ -102,4 +102,4 @@ $('status').addEventListener('change',stSync);
 // 잠깐 뜨는 안내는 몇 초 뒤에 사라집니다. 산책, 마을 옮기기, 여행 중의 안내는 남습니다
 let t=0;new MutationObserver(()=>{clearTimeout(t);if($('info').textContent)t=setTimeout(()=>{if(!moving&&!TR)$('info').textContent=''},mode==='walk'?7000:4500)}).observe($('info'),{childList:true,characterData:true,subtree:true});
 if(window.ResizeObserver){new ResizeObserver(()=>resize()).observe($('stage'));new ResizeObserver(()=>{document.body.style.setProperty('--dock',$('vdock').offsetHeight+'px')}).observe($('vdock'))}
-stSync();uiSync();dayView();nowList();achHad=null;achTell()}
+stSync();uiSync();dayTurn();dayView();nowList();achHad=null;achTell();setInterval(dayTurn,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayTurn()})}
