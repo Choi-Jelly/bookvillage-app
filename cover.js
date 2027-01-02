@@ -46,8 +46,8 @@ async function coverFind(){if(!COVERAPI||yRun||visit||navigator.onLine===false||
 const now=Date.now(),need=b=>b.title&&!b.yg&&!coverOf(b)&&!(b.isbn&&!/^(97889|97911|89)/.test(b.isbn))&&!(now-(T[yKey(b)]||0)<2592e6);
 const show=()=>{store();if(visit)return;list();if(cardB&&books.includes(cardB)&&!$('card').hidden&&yOn(cardB)&&!room)showBook(cardB)};
 const Q=books.filter(need).reverse(),keep=()=>{try{localStorage.setItem('cvtry3',JSON.stringify(T))}catch(e){}};
-// 지금 화면에 보이는 책부터 찾습니다 (목록 줄과 책장 책등에 달아 둔 bk)
-const next=()=>{for(const e of document.querySelectorAll('#shelf>*,#case>*')){if(!e.bk||!Q.includes(e.bk))continue;const r=e.getBoundingClientRect();if(!r.height||r.bottom<0)continue;if(r.top>innerHeight)break;return Q.splice(Q.indexOf(e.bk),1)[0]}return Q.shift()};let slow=0,halt=false;const again=new Set();
+// 지금 화면에 보이는 책부터 찾습니다 (목록 줄과 책장, 책 탑의 책등에 달아 둔 bk)
+const next=()=>{for(const e of document.querySelectorAll('#shelf>*,#case>*,#piles .lie')){if(!e.bk||!Q.includes(e.bk))continue;const r=e.getBoundingClientRect();if(!r.height||r.bottom<0)continue;if(r.top>innerHeight)break;return Q.splice(Q.indexOf(e.bk),1)[0]}return Q.shift()};let slow=0,halt=false;const again=new Set();
 const one=async b=>{const k=yKey(b);let x=null;asked=true;const seen=[],ask=async q=>{const L=await yAsk(q);seen.push(...L);return L};
 try{const t=yHead(b.title),a=yAu(b.author).split(/[,&]/)[0].trim(),L=await ask(`${t} ${a}`.trim());x=yPick(b,L);
 // 여러 권짜리 책은 새로 나온 권이 앞에 나와 1권이 빠질 수 있으므로 1권을 따로 묻습니다
