@@ -25,6 +25,8 @@ button.go,.go{background:var(--accent);color:var(--card);box-shadow:inset 0 -3px
 button[aria-pressed=true]:not(.go){background:var(--accent);color:var(--card)}
 input:not([type=checkbox],[type=color],[type=range],[type=file]),select,textarea{border:1.5px solid var(--line2);border-radius:14px;background:var(--card);font-size:16px}
 :is(input,select,textarea):focus-visible{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+/* 아이폰은 날짜 칸을 단추처럼 그리며 여백을 너비 밖에 더해 옆 칸과 겹칩니다. 기본 모양을 꺼서 다른 칸과 똑같이 맞춥니다 */
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
 input[type=checkbox]{accent-color:var(--accent);width:20px!important;height:20px}
 input[type=file]{border:0;background:none;padding:8px 0}
 section label:not(.lkl,.pickf,.lrow){color:var(--sub);font-size:.92rem;font-weight:600}
@@ -171,7 +173,7 @@ body[data-t="마을"] #tip:not([hidden]){bottom:calc(var(--tabh) + var(--dock,0p
 .soonp{position:relative;height:190px;overflow:hidden;background:var(--soft2)}.soonp img{display:block;width:100%!important;max-width:none;height:100%;margin:0;border-radius:0;object-fit:cover}
 .soonp::after{content:"";position:absolute;inset:auto 0 0;height:46px;background:linear-gradient(transparent,var(--card))}
 .soonp.town{height:auto}.soonp.town img{height:150px}.soonp .case{position:relative;z-index:1;margin:-26px 16px 0;flex-wrap:nowrap;overflow:hidden;height:162px;border-width:7px}.soonp .spine{flex:none;font-weight:600}.soonp.town::after{display:none}
-.soonp .hit{position:absolute;z-index:1;left:28px;right:28px;bottom:14px;margin:0;box-shadow:var(--lift);transform:rotate(-1.500deg)}.soonp .hit p{margin:0 0 4px}
+.soonp .hit{position:absolute;z-index:1;left:28px;right:28px;bottom:14px;margin:0;box-shadow:var(--lift)}.soonp .hit p{margin:0 0 4px}
 .soon ol{list-style:none;margin:0;padding:0 18px}.soon li{display:flex;align-items:center;gap:12px;min-height:40px;color:var(--sub)}.soon li i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft2);color:var(--sub);font:400 1rem/28px var(--head);text-align:center}
 .soon li.now{color:var(--ink);font-weight:600}.soon li.now i{background:var(--hot);color:var(--card)}.soon li.ok i{background:var(--accent);color:var(--card)}
 .soon>.go{display:block;width:calc(100% - 36px);min-height:48px;margin:12px 18px 0}
