@@ -93,7 +93,7 @@ function soonQuotes(on){growBox($('soon2'),on&&!visit,'line',()=>{const c=el('di
 function soonFriends(){growBox($('soon3'),!friends.length&&!visit,'city',()=>[soonImg('city')],'친구 마을이 여기에 모여요',[['내 코드를 친구에게 보내기',false],['친구 코드 넣기',false],['서로의 마을에 놀러 가기',false]])}
 
 // ---------- 도움말 그림: 마을에 실제로 서는 것만 씁니다 ----------
-function guidePic(v,x){if(typeof x!=='string'){drawFigure(v,{h:undefined,p:'없음',...x});return}const old=pick,b=s=>({title:'책마을 도움말',author:'',genre:'에세이',status:s,pages:300,page:150});
+function guidePic(v,x){if(typeof x!=='string'){smallPic(()=>drawFigure(v,{h:undefined,p:'없음',...x}),2);return}const old=pick,b=s=>({title:'책마을 도움말',author:'',genre:'에세이',status:s,pages:300,page:150});
 shot(v,()=>{if(x==='도서관')libraryHouse();else if(x==='집')bookHouse(b('완독'));else if(x==='공사')bookHouse(b('읽는 중'));else if(x==='나무'){thing('treeA',-.9,0,-.4,1.9,.4);thing('pine',.7,0,-.7,2.1,1);thing('treeB',.95,0,.6,1.3,2);lampAt(-.1,.5);for(const [a,c,k] of[[-.7,.7,0xf48fb1],[-.4,1,0xf5c542],[.3,1,0xe8574a],[-1.1,.4,0xffffff]])flower0(a,0,c,k,false)}else{pick=x;build(x,1)}},true);pick=old}
 
 // ---------- 시작 ----------
