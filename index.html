@@ -7,7 +7,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='1580318488';if(!V)return;
+(()=>{const V='2929431743';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -981,14 +981,18 @@ const a=free.shift(),item=t==='farm'?'괭이':t==='fish'?'낚싯대':'';let who=
 who.fix=[x,z,r+face];who.job=t;who.jy=h;place(who)})}
 // ---------- 길을 달리는 자동차 ----------
 let cars=[];
+// 몸이 드러나는 탈것은 사람 없이 혼자 다니지 않습니다: 탈것마다 [배율(0이면 그대로), [자세, x, 앉거나 선 높이, z]...]. 걷는 사람은 끌거나 메고 갑니다
+const RIDER={bike:[1.3,['sitread',0,.34,.03]],scooter:[1.2,['sitread',0,.29,-.04]],skate:[1.15,['Idle',0,.1,-.03]],sled:[1.25,['sitread',0,.16,.1]],teacup:[1.25,['sitread',0,.3,.02]],rick:[1.7,['sitread',0,.31,.0],['Walking_A',0,0,.62]],gama:[1.5,['Walking_A',0,0,.68],['Walking_A',0,0,-.68]],carpet:[0,['sitread',0,.33,.06]],glider:[0,['날기',0,.26,-.42]],birdr:[0,['sitread',0,.53,.06]]};
+// 탈것 그룹에 사람을 태우고, 걸음을 옮겨야 하는 사람을 돌려줍니다
+function riders(g,k,size,sd){const q=RIDER[k];if(!q)return[];const G=q[0]||size;g.scale.setScalar(G);const old=CROWD,out=[];CROWD=view==='all';q.slice(1).forEach(([act,x,y,z],i)=>{const h=hash(k+sd+i),m={k:k==='gama'||k==='rick'&&i?'m':'gbwm'[h%4],n:k+i,...(k==='bike'||k==='scooter'||k==='skate'?{p:'안전모'}:{})},p=person(m,DYE[h%DYE.length]),s=.95/G*(k==='rick'&&!i?.85:1);p.scale.setScalar(s);p.position.set(x,act==='sitread'?y-.185*s:y,z);p.userData.sh.visible=act==='Walking_A';if(act==='날기')p.rotation.x=1.25;pose(p,act==='날기'?'Cheer':act,act==='날기'?.25:.1);setFace(p,i%2?'기본':'웃음');p.traverse(o=>{o.castShadow=false});g.add(p);if(act==='Walking_A')out.push(p)});CROWD=old;return out}
 function drive(loops,n,size,seed=0,more){if(!more)cars=[];if(!loops.length)return;const kinds=rides().filter(l=>l[2]==='길').map(l=>l[0]);if(!kinds.length||!thOn())return;for(let i=0;i<n;i++){const k=kinds[(kinds.length-1-i+seed*7+kinds.length*20)%kinds.length],p=loops[i%loops.length],len=[0];for(let j=1;j<=p.length;j++){const a=p[j-1],b=p[j%p.length];len.push(len[j-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
-const rd=rideD(k),g=bake(()=>rideMesh(k));g.traverse(o=>{o.castShadow=false});const sd=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.004,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.26,depthWrite:false}));sd.scale.set(rd[0]*.6,1,rd[2]*.58);sd.position.set(.05,.006,-.03);g.add(sd);g.scale.setScalar(size);world.add(g);cars.push({g,p,len,at:len[len.length-1]*(i/n+seed*.13),v:(k==='tractor'||k==='bike'||k==='shovel'||k==='coach'?.8:1.5+(hash(k)%4)*.2)*size})}rollCars(0)}
+const rd=rideD(k),g=bake(()=>rideMesh(k));g.traverse(o=>{o.castShadow=false});const sd=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.004,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.26,depthWrite:false}));sd.scale.set(rd[0]*.6,1,rd[2]*.58);sd.position.set(.05,.006,-.03);g.add(sd);g.scale.setScalar(size);const wk=riders(g,k,size,i+seed);world.add(g);cars.push({g,p,wk,ph:0,len,at:len[len.length-1]*(i/n+seed*.13),v:(k==='gama'||k==='rick'||k==='teacup'?.55:k==='tractor'||k==='bike'||k==='shovel'||k==='coach'||k==='skate'||k==='sled'?.8:k==='scooter'?1.1:1.5+(hash(k)%4)*.2)*size})}rollCars(0)}
 // 찻길: 주민은 찻길에 나가지 않고, 차는 앞에 사람이나 차가 있으면 속도를 줄여 멈춥니다
 function brake(c,dt){const s=c.g.scale.x,x=c.g.position.x,z=c.g.position.z,fx=Math.sin(c.f||0),fz=Math.cos(c.f||0),T=c.len[c.len.length-1];let go=1;const see=(X,Z)=>{const dx=X-x,dz=Z-z,f=dx*fx+dz*fz,w=Math.abs(dx*fz-dz*fx);if(f>-.2*s&&f<2.3*s&&w<.62*s)go=Math.min(go,Math.max(0,(f-1.05*s)/(1.25*s)))};
 if(me&&!room)see(me.x,me.z);for(const a of actors){if(a.fix)continue;const p=a.g.parent,k=p&&p!==world?p.scale.x:1;see(a.g.position.x*k+(p&&p!==world?p.position.x:0),a.g.position.z*k+(p&&p!==world?p.position.z:0))}
 for(const o of cars)if(o!==c){if(o.p===c.p){const q=(o.at-c.at+T)%T;if(q<3*s)go=Math.min(go,Math.max(0,(q-1.7*s)/(1.3*s)))}}
 c.go=(c.go??1)+(go-(c.go??1))*Math.min(1,dt*(go<(c.go??1)?9:2.5));if(go===0&&c.go<.06)c.go=0;return c.go}
-function rollCars(dt){for(const c of cars){const T=c.len[c.len.length-1];c.at=(c.at+c.v*dt*(dt?brake(c,dt):1))%T;let j=1;while(c.len[j]<c.at)j++;const a=c.p[j-1],b=c.p[j%c.p.length],t=(c.at-c.len[j-1])/(c.len[j]-c.len[j-1]||1);c.g.position.set(a[0]+(b[0]-a[0])*t,.01,a[1]+(b[1]-a[1])*t);const w=Math.atan2(b[0]-a[0],b[1]-a[1]);let d=(w-(c.f??w))%6.283;if(d>3.1416)d-=6.283;if(d<-3.1416)d+=6.283;c.f=(c.f??w)+d*Math.min(1,dt*6);c.g.rotation.y=c.f}}
+function rollCars(dt){for(const c of cars){const T=c.len[c.len.length-1];c.at=(c.at+c.v*dt*(dt?brake(c,dt):1))%T;let j=1;while(c.len[j]<c.at)j++;const a=c.p[j-1],b=c.p[j%c.p.length],t=(c.at-c.len[j-1])/(c.len[j]-c.len[j-1]||1);c.g.position.set(a[0]+(b[0]-a[0])*t,.01,a[1]+(b[1]-a[1])*t);const w=Math.atan2(b[0]-a[0],b[1]-a[1]);let d=(w-(c.f??w))%6.283;if(d>3.1416)d-=6.283;if(d<-3.1416)d+=6.283;c.f=(c.f??w)+d*Math.min(1,dt*6);c.g.rotation.y=c.f;if(c.wk.length&&dt){const v=c.v*(c.go??1);if(v>.03)c.ph+=dt*6.283*Math.min(1.8,v/(.36*c.g.scale.x*c.wk[0].scale.x));c.wk.forEach((p,i)=>pose(p,v>.03?'Walking_A':'Idle',v>.03?c.ph/6.283+i*.5:.1))}}}
 // 장르마다 마을 한 곳. 마을 자리는 cfg.pos에 남습니다
 let C=10;
 // 도시에서 칸 번호를 어긋나고 조금씩 흔들린 자리로 바꿉니다
@@ -1306,7 +1310,7 @@ const rideRaw=k=>RDRAW[k]?RDRAW[k]():TD(k)?thing(k,0,0,0,TD(k)[1]*.443):null,rid
 let flyers=[];
 // 여기 적힌 것만 하늘에 띄웁니다. 새 테마에 땅이나 물의 탈것을 잘못 적어도 뜨지 않습니다. 물고기는 바닷속 테마에서만, 달과 별은 밤에만 보입니다
 const WINGS=new Set(['balloonF','breadair','catair','bflyA','parrot','dragon','batA','batB','sleigh','fishA','fishB']),canFly=k=>(WINGS.has(k)||RIDE.some(l=>l[0]===k&&l[2]==='하늘'))&&(!/^fish/.test(k)||cfg.theme==='바다')&&(!['moon','star'].includes(k)||env.night);
-function fly(cx,cz,r,y,size){flyers=[];if(!thOn()||still.matches)return;[...new Set([...(th()?th().fly.filter(canFly):[]),...rides().filter(l=>l[2]==='하늘'&&canFly(l[0])).slice(th()?-1:-2).map(l=>l[0])])].map(k=>[k]).forEach(([k],i)=>{const g=bake(()=>rideMesh(k));g.traverse(o=>{o.castShadow=false});g.scale.setScalar(size);world.add(g);flyers.push({g,cx,cz,r:r*(1-(i%3)*.2),y:y+(i%3)*size*1.1,a:i*2.6,v:(i%2?-.13:.17),k})});flyOn(0)}
+function fly(cx,cz,r,y,size){flyers=[];if(!thOn()||still.matches)return;[...new Set([...(th()?th().fly.filter(canFly):[]),...rides().filter(l=>l[2]==='하늘'&&canFly(l[0])).slice(th()?-1:-2).map(l=>l[0])])].map(k=>[k]).forEach(([k],i)=>{const g=bake(()=>rideMesh(k));g.traverse(o=>{o.castShadow=false});g.scale.setScalar(size);riders(g,k,size,i);world.add(g);flyers.push({g,cx,cz,r:r*(1-(i%3)*.2),y:y+(i%3)*size*1.1,a:i*2.6,v:(i%2?-.13:.17),k})});flyOn(0)}
 function flyOn(dt){for(const f of flyers){f.a+=f.v*dt;const s=Math.sign(f.v);f.g.position.set(f.cx+Math.sin(f.a)*f.r,f.y+Math.sin(f.a*5)*.15,f.cz+Math.cos(f.a)*f.r);f.g.rotation.y=f.a+s*1.571;f.g.rotation.z=f.k==='plane'?-s*.18:0}}
 // ---------- 마을 살림: 가게, 건물, 놀이 시설을 늘립니다 ----------
 const SGN={};
@@ -1435,7 +1439,7 @@ camper(){box(.5,.5,.8,0xfdfaf6,0,.12,-.14);box(.52,.1,.82,0xf2a34b,0,.28,-.14);b
 sled(){for(const s of[-1,1]){box(.03,.03,.95,0xb4472e,s*.16,.02,0);const c=ring(.08,.016,0xb4472e,s*.16,.1,.47);c.rotation.y=1.571;for(const z of[-.25,.2])box(.03,.12,.03,0xb4472e,s*.16,.04,z)}box(.4,.03,.75,0xc98a4a,0,.16,-.03,'brick');box(.22,.18,.22,0xd6455a,0,.19,-.2);box(.05,.19,.23,0xffe08a,0,.19,-.2)},
 skate(){box(.22,.025,.7,0x8a5cc0,0,.09,0);for(const s of[-1,1]){const e=box(.22,.025,.16,0x8a5cc0,0,.12,s*.41);e.rotation.x=-s*.45}for(const x of[-.08,.08])for(const z of[-.24,.24])tire(x,z,.04,.035)},
 gama(){box(.5,.44,.6,0xc23a34,0,.24,0);hip(.66,.24,.76,0x2f7d6b,0,.68,0);ball(.04,0xe0b03c,0,.95,0);for(const s of[-1,1]){box(.03,.03,1.5,0x7a4a2e,s*.262,.26,0);box(.015,.22,.26,0xf2d65c,s*.255,.36,0)}for(let i=0;i<4;i++)ball(.03,0xe0b03c,(i%2?1:-1)*.33,.66,(i<2?1:-1)*.38);wheels(.2,.22,.07)},
-rick(){for(const s of[-1,1]){const q=ring(.21,.02,0x33404d,s*.24,.22,-.12);q.rotation.y=1.571;box(.02,.02,.7,0x7a4a2e,s*.17,.28,.35)}box(.38,.06,.34,0xb4472e,0,.28,-.12);box(.38,.3,.05,0xb4472e,0,.32,-.28);const d=dome(.26,0x33404d,0,.5,-.18);d.scale.z=.7},
+rick(){for(const s of[-1,1]){const q=ring(.21,.02,0x33404d,s*.24,.22,-.12);q.rotation.y=1.571;box(.02,.02,.7,0x7a4a2e,s*.17,.28,.35)}box(.38,.06,.34,0xb4472e,0,.28,-.12);box(.38,.38,.05,0xb4472e,0,.32,-.28);const d=dome(.26,0x33404d,0,.68,-.14);d.scale.z=.85},
 teacup(){cyl(.42,.42,.04,0xfdfaf6,0,.12,0,24);cyl(.33,.22,.32,0x9fd0e6,0,.16,0,24);cyl(.335,.33,.05,0xf48fa8,0,.4,0,24);cyl(.29,.29,.02,0x9a5a34,0,.45,0,22);const h=ring(.1,.03,0x9fd0e6,.36,.32,0);wheels(.2,.22,.08)},
 bookcar(){box(.62,.07,1.05,0x3f7fc4,0,.12,0);box(.56,.2,.98,0xfdf8ea,.02,.19,0);box(.62,.07,1.05,0x3f7fc4,0,.39,0);box(.06,.34,1.05,0x3f7fc4,-.31,.12,0);box(.34,.2,.36,0xf5c542,0,.46,-.06);box(.28,.13,.02,0x9fd0e6,0,.5,.13);wheels(.28,.32)},
 banana(){for(let i=0;i<7;i++){const a=(i-3)*.28;ball(.15-Math.abs(i-3)*.018,0xf7d23c,0,.24+(i-3)*(i-3)*.028,Math.sin(a)*.6)}for(const s of[-1,1])ball(.045,0x5a3a22,0,.52,s*.52);box(.18,.1,.2,0x9fd0e6,0,.36,.02);wheels(.16,.26,.08)},
