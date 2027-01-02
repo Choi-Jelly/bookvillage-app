@@ -7,7 +7,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='4274493827';if(!V)return;
+(()=>{const V='112768164';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -261,7 +261,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="alive.js?v=306339708"></script>
 <script src="homes.js?v=234672625"></script>
 <script src="alley.js?v=3037989669"></script>
-<script src="cozy.js?v=2004692819"></script><script src="hood.js?v=598852865"></script><script src="bloom.js?v=3949130788"></script>
+<script src="cozy.js?v=3717039812"></script><script src="hood.js?v=598852865"></script><script src="bloom.js?v=3949130788"></script>
 <script src="halls.js?v=758829769"></script>
 <script src="civic.js?v=2766876047"></script>
 <script src="sea.js?v=2671158374"></script>
@@ -856,13 +856,30 @@ function doAct(a,dt){const [,,p,how]=a.act,n=a.g.userData.inner,t=a.ph+=dt;if(a.
 // 누르면 나를 보고 손을 흔들며 인사합니다
 let hiT=0;
 function greet(a){a.hi=4.2;a.ph=0;hiT=4.2}
-function place(a){if(a.fix){a.g.position.set(a.fix[0],a.sit?a.g.userData.kay?(a.sy||0)+.235-.185*a.g.scale.y*(KWHO[a.x.k]?.s||1):.13:a.jy||0,a.fix[1]);a.g.rotation.y=a.fix[2];return}const p=pathAt(a,a.t);a.g.position.set(p[0],0,p[1]);a.g.rotation.y=a.face}
+// 누른 주민은 짧게 인사한 뒤 길을 따라 자기 책 건물 앞까지 걸어갑니다. 멀수록 빨리 걷고, 화면은 카드가 떠 있는 동안 따라가다가 끌면 멈춥니다
+let fol=null;
+function goHome(a){fol=null;if(view==='all'||room||!LAY.nav||a.me1||a.npc||!a.b)return;const i=inG(pick).indexOf(a.b),s=spots.find(s=>s.b===a.b);if(i<0||!s)return;const p=a.g.position,t=s.t||0,end=[s.x+Math.sin(t)*1.35,s.z+Math.cos(t)*1.35];a.hi=hiT=1.5;
+if(a.go&&a.go.w===undefined){fol=a;return}if(Math.hypot(end[0]-p.x,end[1]-p.z)<.5)return;
+const A=nodeNear(LAY,...unwarp(pick,p.x,p.z),1),B=nodeNear(LAY,...unwarp(pick,...end),1);if(!A||!B)return;const way=[p.x,p.z],P=[...roadTo(A,B),end];
+// 바로 옆 집이면 가장 가까운 길목까지 되돌아가지 않습니다
+while(P.length>1&&Math.hypot(P[1][0]-way[0],P[1][1]-way[1])<1.3)P.shift();let L=0,q=way;for(const n of P){L+=Math.hypot(n[0]-q[0],n[1]-q[1]);q=n}
+a.go={P,t,B,i,v:Math.max(.9,Math.min(2.6,L/13))};fol=a}
+function roadTo(A,B){const from=new Map([[String(A),null]]),q=[A];for(let i=0;i<q.length;i++){const n=q[i];if(String(n)===String(B))break;for(const m of stepsOf(LAY,n))if(!from.has(String(m))){from.set(String(m),n);q.push(m)}}const p=[];let n=from.has(String(B))?B:null;while(n){p.unshift(warp(pick,(n[0]+.5)*S,(n[1]+.5)*S));n=from.get(String(n))}return p}
+function goStep(a,dt){const G=a.go,g=a.g,n=g.userData.inner,man=!!g.userData.kay,p=g.position,turn=w=>{let d=(w-g.rotation.y)%6.283;if(d>3.1416)d-=6.283;if(d<-3.1416)d+=6.283;a.face=g.rotation.y+=d*Math.min(1,dt*8)};
+if(!G.on){G.on=1;idle(a);a.sit=a.job=a.jy=a.f1=a.fix=null;a.read=a.want=false;a.todo=0;g.userData.book.visible=false;p.y=0;a.rg=LAY;a.home=lotP(pick,LAY[G.i]).map(v=>v/S-.5);a.at=a.to=G.B;a.t=1;a.pause=3;a.ph=0}
+n.rotation.x=n.rotation.y=n.rotation.z=n.position.y=0;
+if(G.P.length){const [x,z]=G.P[0],dx=x-p.x,dz=z-p.z,l=Math.hypot(dx,dz);if(l<(G.P.length>1?.25:.03)){G.P.shift();if(!G.P.length&&G.w===0)a.go=null}else{const v=Math.min(l,G.v*dt),run=G.v>1.9;p.x+=dx/l*v;p.z+=dz/l*v;turn(Math.atan2(dx,dz));a.ph+=dt*stepRate(G.v,g,run?.62:.36);pose(g,man?run?'Run':'Walking_A':'walk',a.ph/6.283)}}
+else if(G.w===undefined){G.w=6;a.ph=0}
+// 문 앞에 닿으면 돌아서서 손을 흔들고, 조금 뒤 집 둘레를 다시 거닙니다
+else{G.w-=dt;turn(G.t);pose(g,G.w>3.4?'wave':'Idle',a.ph+=dt*(G.w>3.4?.8:.4));if(G.w<=0){G.w=0;G.v=.8;G.P=[pathAt(a,1)];a.ph=0}}
+if(fol===a&&!mode&&!still.matches){if($('card').hidden||G.w<3)fol=null;else{const e=1-Math.exp(-dt*3);pan=[pan[0]+(p.x-mid[0]-pan[0])*e,pan[1]+(p.z-mid[1]-pan[1])*e];if(Math.hypot(pan[0]-wildAt[0],pan[1]-wildAt[1])>reach*.35)wilds()}}}
+function place(a){if(a.go&&a.go.on)return;if(a.fix){a.g.position.set(a.fix[0],a.sit?a.g.userData.kay?(a.sy||0)+.235-.185*a.g.scale.y*(KWHO[a.x.k]?.s||1):.13:a.jy||0,a.fix[1]);a.g.rotation.y=a.fix[2];return}const p=pathAt(a,a.t);a.g.position.set(p[0],0,p[1]);a.g.rotation.y=a.face}
 // 때에 맞춰 표정이 바뀌고 눈을 깜박입니다
 const FEEL={낮:'기본 기본 웃음 웃음 활짝 궁금 신남 부끄 놀람 뾰로통 윙크 메롱 눈웃음',밤:'기본 기본 웃음 웃음 궁금 활짝 졸림 부끄 놀람',책:'기본 웃음 궁금 놀람 감동 활짝 신남 사랑 기본 슬픔',일:'기본 웃음 활짝 궁금 신남 뾰로통'};for(const k in FEEL)FEEL[k]=FEEL[k].split(' ');
 function mood(a,dt){const k=a.g.userData.kay;if(!k||!k.faces)return;a.bl=(a.bl??1+Math.random()*4)-dt;if(a.bl<-.12)a.bl=2.5+Math.random()*4;a.ft=(a.ft??0)-dt;const w=a.job?'일':a.sit||a.read?'책':env.night?'밤':'낮';if(!(a.ft>0)||a.fw!==w){const L=FEEL[w];a.fi=((a.fi??Math.random()*L.length|0)+1+(Math.random()*(L.length-1)|0))%L.length;a.fw=w;a.ft=4+Math.random()*6}setFace(a.g,sel===a?'활짝':a.see?'눈웃음':a.bl<0?'감음':k.e!=='기본'?k.e:FEEL[w][a.fi])}
 function step(dt){if(hiT>0)hiT-=dt;for(const a of actors){const fly='SQGI'.includes(a.x.k),inn=a.g.userData.inner;
 const man=!!a.g.userData.kay;mood(a,dt);if(yayStep(a,dt)||notice(a,dt))continue;if(sel===a&&a.hi!==undefined&&(a.hi-=dt)<=0){a.hi=undefined;sel=null;if(a.act)a.ph=0}if(sel===a){if(a.act)inn.rotation.y=0;if(a.fix&&!a.f1)a.f1=a.fix.slice();if(man){const r0=a.g.rotation.y;let d=(angle-r0)%6.283;if(d>3.1416)d-=6.283;if(d<-3.1416)d+=6.283;pose(a.g,'wave',(a.ph+=dt*.8));inn.position.y=0;inn.rotation.z=0;place(a);a.face=a.g.rotation.y=r0+d*Math.min(1,dt*10);continue}a.face=angle;inn.position.y=(1-Math.cos(a.ph+=dt*6))*.015;place(a);continue}
-if(a.pw){stroll(a,dt);continue}if(a.fix){a.ph+=dt;if(man){if(a.job)pose(a.g,a.job==='farm'?'work':'hold',a.ph*.55);else if(a.act&&!a.sit){a.ph-=dt;doAct(a,dt);place(a);inn.rotation.x=0;continue}else if(a.npc)pose(a.g,'Idle',a.ph*.4);else pose(a.g,a.sit?'sitread':'read');inn.rotation.x=0;inn.position.y=0;continue}inn.rotation.x=.04+Math.sin(a.ph*1.3)*.03;inn.position.y=0;continue}
+if(a.go){goStep(a,dt);continue}if(a.pw){stroll(a,dt);continue}if(a.fix){a.ph+=dt;if(man){if(a.job)pose(a.g,a.job==='farm'?'work':'hold',a.ph*.55);else if(a.act&&!a.sit){a.ph-=dt;doAct(a,dt);place(a);inn.rotation.x=0;continue}else if(a.npc)pose(a.g,'Idle',a.ph*.4);else pose(a.g,a.sit?'sitread':'read');inn.rotation.x=0;inn.position.y=0;continue}inn.rotation.x=.04+Math.sin(a.ph*1.3)*.03;inn.position.y=0;continue}
 if(a.t>=1){a.pause-=dt;inn.position.y=fly?Math.sin(a.ph+=dt*2)*.05+.05:0;inn.rotation.z=0;if(a.pause>0&&a.act){doAct(a,dt);place(a);continue}if(a.pause>0){pose(a.g,a.read?'read':a.g.userData.umb.visible&&man?'hold':'Idle',man?(a.ph+=dt*.45):0);place(a);continue}if(a.read){a.read=false;a.g.userData.book.visible=false}
 const o=stepsOf(a.rg,a.to).filter(p=>Math.abs(p[0]-a.home[0])<5&&Math.abs(p[1]-a.home[1])<4.2);
 a.at=a.to;if(!o.length){a.pause=9;continue}a.to=o[Math.random()*o.length|0];a.t=0;a.pause=Math.random()<.5?1+Math.random()*3:0;idle(a);if(a.pause){a.pause+=5;if(canRead(a.x)&&Math.random()<.12)a.want=true;else a.todo=1}}
@@ -1922,7 +1939,7 @@ if(mode==='deco'&&edMove(e))return;
 const dx=e.clientX-down.px,dy=e.clientY-down.py;down.px=e.clientX;down.py=e.clientY;
 if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)down.moved=true;if(!down.moved)return;
 if(mode==='walk'&&!room){const jx=(e.clientX-down.x)/46,jy=(e.clientY-down.y)/46,l=Math.max(1,Math.hypot(jx,jy));joy=[jx/l,jy/l];return}
-const k=.0022*reach*zoom,c=Math.cos(angle),n=Math.sin(angle);pan[0]-=(dx*c+dy*n*1.5)*k;pan[1]-=(-dx*n+dy*c*1.5)*k;
+const k=.0022*reach*zoom,c=Math.cos(angle),n=Math.sin(angle);fol=null;pan[0]-=(dx*c+dy*n*1.5)*k;pan[1]-=(-dx*n+dy*c*1.5)*k;
 if(room){pan=[Math.max(-4.6,Math.min(4.6,pan[0])),Math.max(-1.5,Math.min(5,pan[1]))];soon();return}
 const lim=span/2+20;pan=pan.map(v=>view==='all'?v:Math.max(-lim,Math.min(lim,v)));soon()};
 $('stage').addEventListener('click',feTap);
@@ -2009,7 +2026,7 @@ if(yOn(b))txt.append(yMark(b));box.append(coverEl(b),txt);$('card').replaceChild
 if(b.memo){const m=el('p',b.memo,'bmemo');$('card').append(m);if(m.scrollHeight>m.clientHeight+2){const q=btn('더 보기',()=>{const on=m.classList.toggle('all');q.textContent=on?'접기':'더 보기';q.setAttribute('aria-expanded',on)},'mopen');q.setAttribute('aria-expanded',false);$('card').append(q)}}
 const main=st==='완독'?['들어가기',()=>enterRoom(b)]:st==='읽고 싶음'&&!visit?['읽기 시작',()=>startRead(b)]:null;
 if(main)$('card').append(btn(...main,'go bgo'));if(more.firstChild)$('card').append(more)}
-function meet(a){sel=a;render();greet(a);const x=a.x;if(a.me1){const b=a.bk;card(x.n||'나',[b?`『${b.title}』 읽는 중`:'',visit?'':ptText(points().left)],[...(visit?[]:[['꾸미기',shopOpen,'go']]),['산책하기',()=>setMode('walk')],...(b?[['이 책 보기',()=>showBook(b)]]:[])]);return}if(a.npc){card(a.npc,[],[]);return}card(x.n||`${KINDS[x.k]} 주민`,[x.guest?`『${a.b.title}』 집에 놀러 온 손님`:`『${a.b.title}』에 사는 ${KINDS[x.k]}`,!visit&&!x.guest&&a.b.memo?`“${short(a.b.memo.replace(/\s+/g,' '),70)}” 이 말을 아직 기억해요.`:'',a.act?'지금 '+a.act[0]:a.sit||a.read&&a.fix?'지금 책을 읽고 있어요':'',x.f],visit||room?[]:[['이 책 보기',()=>showBook(a.b),'go']])}
+function meet(a){sel=a;render();greet(a);goHome(a);const x=a.x;if(a.me1){const b=a.bk;card(x.n||'나',[b?`『${b.title}』 읽는 중`:'',visit?'':ptText(points().left)],[...(visit?[]:[['꾸미기',shopOpen,'go']]),['산책하기',()=>setMode('walk')],...(b?[['이 책 보기',()=>showBook(b)]]:[])]);return}if(a.npc){card(a.npc,[],[]);return}card(x.n||`${KINDS[x.k]} 주민`,[x.guest?`『${a.b.title}』 집에 놀러 온 손님`:`『${a.b.title}』에 사는 ${KINDS[x.k]}`,!visit&&!x.guest&&a.b.memo?`“${short(a.b.memo.replace(/\s+/g,' '),70)}” 이 말을 아직 기억해요.`:'',x.f],visit||room?[]:[['이 책 보기',()=>showBook(a.b),'go']])}
 
 // ---------- 인물 그림 ----------
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=(t,tag)=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/\s/g,'').match(new RegExp(tag+'\\.([A-Za-z0-9+/=]+)'))[1]))));
