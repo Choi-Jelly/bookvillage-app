@@ -46,7 +46,7 @@ g.traverse(o=>{if(!o.isMesh)return;dress(o.material,'심은것',q=>{Object.assig
 if(uShk.z!=0.&&distance(o.xz,uShk.xy)<.3)d.x+=sin(uT*34.)*h*uShk.z;
 if(uMe.z>0.){vec2 q=o.xz-uMe.xy;float r=length(q);d.xz+=q/max(r,.05)*(1.-smoothstep(.15,.62,r))*min(uSway,.8)*h*1.1;}
 transformed+=vec3(dot(instanceMatrix[0].xyz,d),0.,dot(instanceMatrix[2].xyz,d))/max(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),1e-4);}`)});if(cut)seeThrough(o.material)});PROTO.set(pk,g)}
-g.traverse(o=>{if(!o.isMesh)return;const n=new THREE.InstancedMesh(o.geometry,o.material,e.M.length);e.M.forEach((M,i)=>n.setMatrixAt(i,M));n.castShadow=o.castShadow;n.receiveShadow=true;n.frustumCulled=false;n.userData.keep=true;n.userData.inst=1;parent.add(n)})}}
+g.traverse(o=>{if(!o.isMesh)return;const n=new THREE.InstancedMesh(o.geometry,o.material,e.M.length);e.M.forEach((M,i)=>n.setMatrixAt(i,M));n.castShadow=o.castShadow&&!id.startsWith('꽃덤');n.receiveShadow=true;n.frustumCulled=false;n.userData.keep=true;n.userData.inst=1;parent.add(n)})}}
 // ---------- 종이 오리기 ----------
 // 팝업북처럼 오린 종이 여러 장을 가운데에서 엇갈려 세웁니다. 장마다 뒤에 조금 큰 흰 종이를 대어 잘린 단면이 보입니다
 const cutG=(P,d)=>{const s=new THREE.Shape();P.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);return g};
@@ -81,7 +81,7 @@ if(t==='튤'){const cup=(R,a,b,H,Y,col,o)=>{const m=mesh(new THREE.CylinderGeome
 else if(t==='코'){at3(0,h,0,()=>{world.rotation.x=.55;for(let i=0;i<7;i++){const a=i*.8976,g=new THREE.CircleGeometry(.042*k,5),m=mesh(g,i%2?c:blend(c,0xf3d9e4,.3),Math.sin(a)*.062*k,0,Math.cos(a)*.062*k);m.material.side=2;m.rotation.order='YXZ';m.rotation.y=a;m.rotation.x=-1.42;m.scale.y=1.3}mesh(puffG(.03*k,0),0xf5c542,0,.008,0).scale.y=.6})}
 else{const m=mesh(puffG(.088*k,1),c,0,h+.03*k,0);m.scale.y=.8;for(let i=0;i<6;i++){const a=i*2.4,q=.03+.05*Math.sqrt(i/6);const f=mesh(puffG(.031*k,0),i%2?blend(c,0xffffff,.35):blend(c,0x6a5ac8,.12),Math.sin(a)*q*k,h+(.1-q*.45)*k,Math.cos(a)*q*k)}}})}
 // 꽃 무리: 한 가지 꽃이 모여 핍니다
-function cozyFlowers(x,z,h){const [t,c]=[['튤',0xf26b7a],['코',0xffffff],['수',0xb58be8],['튤',0xf7cf4c],['코',0xf59ac0]][h%5],n=4;plant('꽃'+t+c,x,z,h%6,1,.5,()=>{const x=0,z=0,h=0;for(let i=0;i<n;i++){const a=i*2.4+h;posy(t,x+Math.sin(a)*.12*(1+i*.35),0,z+Math.cos(a)*.12*(1+i*.35),.24+(i%2)*.05,1.25,c)}})}
+function cozyFlowers(x,z,h){if(LOWB===2&&view!=='all'){clump(x,z,h%6,h,1.1);return}const [t,c]=[['튤',0xf26b7a],['코',0xffffff],['수',0xb58be8],['튤',0xf7cf4c],['코',0xf59ac0]][h%5],n=4;plant('꽃'+t+c,x,z,h%6,1,.5,()=>{const x=0,z=0,h=0;for(let i=0;i<n;i++){const a=i*2.4+h;posy(t,x+Math.sin(a)*.12*(1+i*.35),0,z+Math.cos(a)*.12*(1+i*.35),.24+(i%2)*.05,1.25,c)}})}
 
 // ---------- 나무 흔들기 ----------
 // 나무를 누르면 잎이 흔들리고 열매가 톡 떨어집니다. 걸어가 줍거나 그냥 두면 사라집니다. 포인트나 기록과는 상관없습니다

@@ -29,20 +29,22 @@ top.append(coverEl(b),x);li.append(top);
 // 한 번에 더하기. 다 읽게 되는 숫자는 내놓지 않습니다(완독은 단추로만)
 const st=el('div','','nstep');for(const k of[10,20,50])if(!pg||at+k<pg){const q=el('button',`+${k}쪽`);q.onclick=()=>addPages(b,k);st.append(q)}
 const inp=el('input','');inp.type='number';inp.min=0;inp.inputMode='numeric';inp.placeholder='몇 쪽까지?';inp.setAttribute('aria-label',`${b.title} 읽은 쪽수`);const sv=el('button','저장'),save=()=>{if(inp.value!=='')setPage(b,Math.floor(+inp.value))};sv.onclick=save;inp.onkeydown=e=>{if(e.key==='Enter')save()};const box=el('div','','npage');box.append(inp,sv);
-const t=el('button',on?`${clock(Date.now()-timer.s)} 그만 읽기`:'타이머 시작',on?'on':'');if(on)t.id='ticking';t.onclick=()=>on?stopTimer(b):startTimer(b);const f=el('button','다 읽었어요','go');f.onclick=()=>finish(b);n.append(t,f);
+const t=el('button',on?`${clock(Date.now()-timer.s)} 그만 읽기`:'타이머 시작',on?'on':'');if(on)t.id='ticking';t.onclick=()=>on?stopTimer(b):startTimer(b);const f=el('button','다 읽었어요','go');f.onclick=()=>finish(b);n.append(f,t);
 if(st.children.length)li.append(st);li.append(box,n);moreNow(b,li);if(nowNote.b===b)li.append(el('small',nowNote.t,'nnote'));return li}
 function addPages(b,k){const was=String(b.page||''),l=JSON.stringify(logs);setPage(b,(+b.page||0)+k);tip(`${k}쪽을 더했어요.`,()=>{b.page=was;logs=JSON.parse(l);saveLogs();nowNote={};store();list();draw();stats();nowList()})}
 
 // ---------- 오늘의 목표 ----------
 // 시간이나 쪽수 가운데 하나만 채워도 됩니다. 정한 숫자(cfg.day)는 분과 쪽에 같이 씁니다. 창이나 알림은 띄우지 않습니다
 const DAYN=[10,20,30,60],dayN=()=>DAYN.includes(cfg.day)?cfg.day:20,dayOf=d=>logs.filter(l=>l.d===d).reduce((a,l)=>[a[0]+l.m,a[1]+l.p],[0,0]),dayStr=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-function dayView(){const q=$('dayb');if(!q||visit)return;const N=dayN(),[m,p]=dayOf(today()),k=Math.min(1,Math.max(m,p)/N),ok=k>=1,s=streak(),C=2*Math.PI*30;
-const ring=el('div','','dring'+(ok?' ok':''));ring.innerHTML=`<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30"/><circle cx="36" cy="36" r="30" class="on" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-k)}"/>${ok?'<path d="M24 37l8.500 8.500L49 28.500"/>':''}</svg>`;if(!ok)ring.append(el('b',`${Math.round(k*100)}%`));
-const t=el('div','','dtx');t.append(el('b',ok?'오늘 목표를 채웠어요':m||p?[p?`${p}쪽`:'',m?hm(m):''].filter(Boolean).join(', ')+' 읽었어요':'오늘은 아직 읽지 않았어요'),...(s>1?[el('small',`${s}일째 이어 읽는 중`)]:[]));
+let dayOpen=false;
+function dayView(){const q=$('dayb');if(!q||visit)return;const N=dayN(),[m,p]=dayOf(today()),k=Math.min(1,Math.max(m,p)/N),ok=k>=1,s=streak();
+// 평소에는 한 줄: 오늘 읽은 양과 막대. 누르면 이번 주와 하루 목표 고르기가 펼쳐집니다
+const say=ok?'오늘 목표를 채웠어요':m||p?[p?`${p}쪽`:'',m?hm(m):''].filter(Boolean).join(', ')+' 읽었어요':'오늘은 아직 읽지 않았어요';q.className='hit';
+const line=el('button','','dline'+(ok?' ok':'')),bar=el('span','','meter'),fill=el('i','');fill.style.width=k*100+'%';bar.append(fill);line.append(el('b',say),bar);line.setAttribute('aria-expanded',dayOpen);line.onclick=()=>{dayOpen=!dayOpen;dayView()};if(!dayOpen){q.replaceChildren(line);return}
 const w=el('ol','','dweek'),now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-(now.getDay()+6)%7);
 '월화수목금토일'.split('').forEach((n,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const ds=dayStr(d),[a,b]=dayOf(ds),r=a||b||logs.some(l=>l.d===ds),li=el('li','',(Math.max(a,b)>=N?'full':r?'some':'')+(ds===today()?' now':''));li.append(el('i',''),el('span',n));li.setAttribute('aria-label',`${n} ${Math.max(a,b)>=N?'목표 채움':r?'읽음':'기록 없음'}`);w.append(li)});
-const g=el('label','','dgoal'),se=el('select','');se.setAttribute('aria-label','하루 목표');DAYN.forEach(n=>se.add(new Option(`하루 ${n}분이나 ${n}쪽`,n)));se.value=N;se.onchange=()=>{cfg.day=+se.value;keep();dayView()};g.append(se);t.append(g);
-const top=el('div','','dtop');top.append(ring,t);q.className='hit';q.replaceChildren(top,w)}
+const g=el('label','','dgoal'),se=el('select','');se.setAttribute('aria-label','하루 목표');DAYN.forEach(n=>se.add(new Option(`하루 ${n}분이나 ${n}쪽`,n)));se.value=N;se.onchange=()=>{cfg.day=+se.value;keep();dayView()};g.append(se);
+q.replaceChildren(line,w,...(s>1?[el('small',`${s}일째 이어 읽는 중`)]:[]),g)}
 
 // ---------- 업적 ----------
 // 기록에서 늘 다시 셉니다. 따로 저장하지 않으므로 지우면 줄고, 다시 넣어도 두 번 받지 않습니다. 보상 포인트는 points()가 더합니다
