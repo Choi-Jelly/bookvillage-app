@@ -75,7 +75,7 @@ const RESTACT={공터:[[.2,.45,.6,'공놀이를 하고 있어요',null,'Cheer','
 // 낚시터는 칸이 넓어진 만큼 물가로 당겨 놓습니다
 const restX=r=>r.x+(r.s||0)*(1-.79/AK);
 const restOf=(g,r)=>[...warp(g,restX(r)*S,r.z*S),tiltOf(g,r.x*S,r.z*S)];
-function restMeshes(g,L){for(const r of L.rests){const [x,z,t]=restOf(g,r);if(feClear(x,z))continue;at3(x,0,z,()=>{world.rotation.y=t;REST[r.k](hash(g+r.z),r)})}}
+function restMeshes(g,L){for(const r of L.rests){const [x,z,t]=restOf(g,r);if(feClear(x,z))continue;at3(x,0,z,()=>{world.rotation.y=t;REST[r.k](hash(g+r.z),r)})}tagMeshes(g,L)}
 // 쉼터에 사람을 보냅니다. 한 마을에 몇 명만 가고 나머지는 골목을 거닙니다
 function restPeople(g,L){const free=actors.filter(a=>!a.fix&&!a.sit&&MAN(a.x.k)&&a.b);let left=Math.floor(free.length*.4);for(const r of L.rests){const [X,Z,t]=restOf(g,r),c=Math.cos(t),n=Math.sin(t),put=(x,z)=>[X+x*c+z*n,Z-x*n+z*c];
 if(r.k==='낚시터'&&left-->0){const a=free.shift(),s=r.s,p=put(s*1.42,.12);if(!a)return;const P=a.g.parent;P.remove(a.g);a.g=person({...a.x,t:'낚싯대'},dye(a.b,a.i,a.x));P.add(a.g);a.fix=[...p,t+s*1.571];a.job='fish';a.jy=.14;place(a)}

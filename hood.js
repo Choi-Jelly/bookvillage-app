@@ -61,7 +61,10 @@ for(const g of out)if(g.kind==='작가')g.a.sort((i,j)=>{const x=baseOf(bs[i].ti
 take(puKey,'출판사');
 const tie=i=>real(bs[i])?ALLEYH[storyOf(bs[i]).a??'']||'~':'~~',R=[...left].sort((i,j)=>tie(i)<tie(j)?-1:tie(i)>tie(j)?1:i-j);if(R.length)out.push({a:R,kind:'이웃'});return out}
 // 무리를 동네에 나누어 담습니다. 여덟 권부터는 나란한 두 동네에 고르게 나누고, 세 권까지의 작은 무리는 한 동네에 함께 삽니다(무리를 쪼개지는 않습니다)
-function hoodBins(G){const bins=[];for(const g of G){const n=Math.ceil(g.a.length/(g.kind==='이웃'?6:HMAX));let k=0;for(let i=0;i<n;i++){const m=Math.ceil((g.a.length-k)/(n-i)),a=g.a.slice(k,k+m);k+=m;const sm=n===1&&m<4&&g.kind!=='시리즈',o=sm&&bins.find(b=>b.small&&b.kind===g.kind&&b.a.length+m<=6);if(o)o.a.push(...a);else bins.push({a,kind:g.kind,small:sm,g,part:i})}}return bins}
+function hoodBins(G){const bins=[];for(const g of G){const n=Math.ceil(g.a.length/(g.kind==='이웃'?6:HMAX));let k=0;for(let i=0;i<n;i++){const m=Math.ceil((g.a.length-k)/(n-i)),a=g.a.slice(k,k+m);k+=m;
+// 책이 두세 권인 작가는 마당 왼쪽과 오른쪽에 한 작가씩, 저마다 팻말을 두고 삽니다(2027-01-02 요청)
+if(n===1&&m<4&&g.kind==='작가'){const o=bins.find(b=>b.half&&b.half.length<2);if(o)o.half.push(a);else bins.push({a,kind:g.kind,half:[a],g,part:i});continue}
+const sm=n===1&&m<4&&g.kind!=='시리즈',o=sm&&bins.find(b=>b.small&&b.kind===g.kind&&b.a.length+m<=6);if(o)o.a.push(...a);else bins.push({a,kind:g.kind,small:sm,g,part:i})}}return bins}
 function layout(bs,g){g=g||bs[0]?.genre||pick;const yard=new Set(!visit&&cfg.yard&&cfg.yard[g]||[]),key=g+'\n'+[...yard].join(';')+'\n'+bs.map(b=>[b.title,b.author,b.pu,b.anon?1:0,visit?b.lot:b.am,storyOf(b).a].join('|')).join('\n');LAYC=LAYC||new Map();const old=LAYC.get(key);if(old)return old;
 const H=bendOf(g).s,out=[],pinOf=b=>{const p=visit?b.lot:b.am;return Array.isArray(p)&&p.length===2&&p.every(Number.isInteger)&&p[0]!==AX&&Math.abs(p[0])<60&&Math.abs(p[1])<60?p:null};
 // 가까운 동네부터 차례로 엽니다. 앞쪽을 조금 먼저 엽니다
@@ -75,7 +78,9 @@ for(const exact of[1,0])for(const [i,[p,o]] of pins){if(out[i])continue;const q=
 // 옮긴 집이 있으면 같은 무리의 새 책은 먼저 그 동네의 빈자리로 갑니다
 const G=neighbors(bs,bs.map((_,i)=>i)),GN=new Map();for(const q of G)if(q.name)for(const i of q.a)GN.set(i,q);
 if(pins.size)for(const q of G){if(q.kind!=='이웃')for(const o of new Set(q.a.filter(i=>out[i]).map(i=>ord.find(o=>o.own.includes(i)))))for(const i of q.a)if(!out[i]){const s=free(o)[0];if(s)put(i,s,o)}q.a=q.a.filter(i=>!out[i])}
-const last=new Map();for(const q of hoodBins(G.filter(q=>q.a.length))){let todo=q.a;while(todo.length){const was=q.kind!=='이웃'&&last.get(q.g),L=ord.filter(o=>o.all.length&&!o.own.length&&free(o).length),o=was?L.filter(o=>free(o).length>=Math.min(5,todo.length)).sort((a,b)=>Math.hypot(a.x-was.x,a.z-was.z)+a.d*.6-Math.hypot(b.x-was.x,b.z-was.z)-b.d*.6)[0]||L[0]:L.find(o=>free(o).length>=todo.length)||L[0];if(!o)break;
+const last=new Map();for(const q of hoodBins(G.filter(q=>q.a.length))){let todo=q.half?q.half.flat():q.a;
+if(q.half?.length===2){const pick2=o=>{if(!o.all.length||o.own.length)return null;const F=new Set(free(o).map(String)),side=s=>LRING.filter(p=>p[0]===s).map(p=>[colN(o.b)+p[0],rowN(g,o.b,o.c)+p[1]]).filter(p=>F.has(String(p))&&o.all.some(a=>String(a)===String(p))).sort((a,b)=>Math.abs(hoodOf(g,...a)[3]+.4)-Math.abs(hoodOf(g,...b)[3]+.4));const A=side(-1),B=side(1),[x,y]=q.half;return A.length>=x.length&&B.length>=y.length?[A.slice(0,x.length),B.slice(0,y.length)]:A.length>=y.length&&B.length>=x.length?[B.slice(0,x.length),A.slice(0,y.length)]:null};let w,o=ord.find(o=>w=pick2(o));if(o){w.forEach((l,h)=>l.forEach((s,i)=>put(q.half[h][i],s,o)));continue}}
+while(todo.length){const was=q.kind!=='이웃'&&last.get(q.g),L=ord.filter(o=>o.all.length&&!o.own.length&&free(o).length),o=was?L.filter(o=>free(o).length>=Math.min(5,todo.length)).sort((a,b)=>Math.hypot(a.x-was.x,a.z-was.z)+a.d*.6-Math.hypot(b.x-was.x,b.z-was.z)-b.d*.6)[0]||L[0]:L.find(o=>free(o).length>=todo.length)||L[0];if(!o)break;
 const F=free(o),n=Math.min(todo.length,F.length),want=F.length===HMAX?LFILL[n].map(k=>o.all[k]):F.slice(0,n);want.forEach((s,k)=>put(todo[k],s,o));todo=todo.slice(n);last.set(q.g,o)}}
 // 자리가 모자라면(꾸민 물건이 많을 때) 남은 어느 자리든 씁니다
 bs.forEach((b,i)=>{if(out[i])return;for(const o of ord){const s=o.all.find(s=>!taken.has(String(s)));if(s){put(i,s,o);return}}});
@@ -88,6 +93,8 @@ for(const o of B)for(const s of o.all)out.cells.set(String(s),o.k);
 out.rests=[{k:'낚시터',x:1,z:front.z,s:1}];out.parks=[];let yk=H%YARDK.length,pk=H%3;for(const o of B){if(o.park){out.parks.push({k:PARKK[pk++%3],x:o.x,z:o.z});continue}// 한 작가나 한 시리즈의 책만 모인 동네의 마당에는 그 이름을 적은 책 조각상이 섭니다. 여러 작가나 출판사로 모인 동네에는 이름을 적지 않습니다(2027-01-02 요청)
 const q=GN.get(o.own[0]);if(o.own.length>1&&q&&o.own.every(i=>GN.get(i)===q)){out.rests.push({k:o.yk='책동상',x:o.x,z:o.z,s:0,nm:q.name});continue}
 out.rests.push({k:o.yk=YARDK[yk++%YARDK.length],x:o.x,z:o.z,s:0})}
+// 한쪽에 같은 작가의 집이 둘 이상이면 그 앞에 작은 팻말을 둡니다. [칸 좌표]
+out.tags=[];for(const o of B)if(!o.park&&o.yk!=='책동상')for(const s of[-1,1]){const a=o.own.filter(i=>hoodOf(g,...out[i])[2]===s),q=GN.get(a[0]);if(a.length>1&&q&&a.every(i=>GN.get(i)===q))out.tags.push({nm:q.name,x:o.x+s*1.04,z:o.z-.3})}
 // 다리는 마을마다 둘입니다
 out.br=[1,-3];
 // 빈자리는 나무와 꽃으로. 네모난 마을 안에서 아직 열리지 않은 동네는 작은 숲이 됩니다
@@ -121,7 +128,7 @@ const doorOf=(L,p)=>{const q=L.g?lotP(L.g,p):null;return q&&nodeNear(L,q[0]+Math
 // ---------- 땅의 쓰임 ----------
 const restR=r=>r.k==='낚시터'?[.85,.8]:[.98,.84];
 function landUse(g,L,x,z,pad=.3){const cx=creekX(g,z);if(Math.abs(x-cx)*AK<.72+pad*.8)return'개울';
-for(const r of L.rests){const R=restR(r);if(Math.abs(x-restX(r)*S)*AK<R[0]+pad*.6&&Math.abs(z-r.z*S)<R[1]+pad*.6)return'쉼터'}for(const r of L.parks)if(Math.hypot((x-r.x*S)*AK,z-r.z*S)<4.2+pad*.6)return'쉼터';
+for(const r of L.rests){const R=restR(r);if(Math.abs(x-restX(r)*S)*AK<R[0]+pad*.6&&Math.abs(z-r.z*S)<R[1]+pad*.6)return'쉼터'}for(const r of L.tags)if(Math.hypot((x-r.x*S)*AK,z-r.z*S)<.5+pad*.6)return'쉼터';for(const r of L.parks)if(Math.hypot((x-r.x*S)*AK,z-r.z*S)<4.2+pad*.6)return'쉼터';
 const w=nearWay(L,x,z);if(w&&w[0]<w[1]*.47+pad*.65)return'골목길';
 if(hasRoad()&&offLine(roadLine(g,L),...warp(g,x,z))<.75+pad*.8)return'찻길';return''}
 // 처음부터 있는 가로등과 벤치. [x, z, 크기]
@@ -189,15 +196,19 @@ const treeIn=(g,r,a,b)=>{const p=warp(g,r.x*S+a*1.35,r.z*S+b*1.35);if(!feClear(.
 // ---------- 작가 이름을 적은 책 조각상(2027-01-02 네 가지 가운데 고른 모양) ----------
 // 마당 가운데에 펼친 책이 비스듬히 기대어 섭니다. 글자는 bookNames가 한 장에 모아 그립니다
 const BSTAT={r:.5,k:1.22,y:1,z:.1,tilt:-.62,open:.2,w:.92,h:1.12},BCLOTH=[0xa8453f,0x2f5d62,0x3f4f7f,0xb07a35,0x56713a];
-REST['책동상']=(h,r)=>at3(0,0,0,()=>{const B=BSTAT,a=BCLOTH[hash(r.nm)%5];world.rotation.y=B.r;cyl(.78,.86,.16,snowy(0xd8cdb6,.5),0,0,0,24);cyl(.5,.62,.3,snowy(0xe8dec9,.4),0,.16,0,20);at3(0,B.y,B.z,()=>{world.rotation.x=B.tilt;for(const s of[-1,1])at3(0,0,0,()=>{world.rotation.y=-s*B.open;box(.98,1.2,.05,a,s*.49,-.6,-.07);box(B.w,B.h,.1,0xfff6e0,s*B.w/2,-B.h/2,0);if(view==='all')for(let i=0;i<4;i++)box(.66,i?.05:.12,.02,i?0xc4b596:0x6a5440,s*B.w/2,.3-i*.2,.05)});box(.07,.62,.02,0xd9534f,.3,-.86,.075)})},BSTAT.k);
+// 작은 팻말은 같은 책을 줄여 기둥 위에 올린 것입니다
+const TAGK=.74,tagAt=(g,r)=>[...warp(g,r.x*S,r.z*S),tiltOf(g,r.x*S,r.z*S)];
+function tagMeshes(g,L){for(const r of L.tags){const [x,z,t]=tagAt(g,r);if(feClear(x,z))continue;at3(x,0,z,()=>{world.rotation.y=t;bookStat(r,TAGK)})}}
+REST['책동상']=(h,r)=>bookStat(r,BSTAT.k);
+const bookStat=(r,k)=>at3(0,0,0,()=>{const B=BSTAT,a=BCLOTH[hash(r.nm)%5];world.rotation.y=B.r;if(k<1){cyl(.3,.36,.1,snowy(0xd8cdb6,.5),0,0,0,14);cyl(.07,.08,.8,snowy(0x9a6a42,.3),0,.08,-.02,8)}else{cyl(.78,.86,.16,snowy(0xd8cdb6,.5),0,0,0,24);cyl(.5,.62,.3,snowy(0xe8dec9,.4),0,.16,0,20)}at3(0,B.y,B.z,()=>{world.rotation.x=B.tilt;for(const s of[-1,1])at3(0,0,0,()=>{world.rotation.y=-s*B.open;box(.98,1.2,.05,a,s*.49,-.6,-.07);box(B.w,B.h,.1,0xfff6e0,s*B.w/2,-B.h/2,0);if(view==='all')for(let i=0;i<4;i++)box(.66,i?.05:.12,.02,i?0xc4b596:0x6a5440,s*B.w/2,.3-i*.2,.05)});box(.07,.62,.02,0xd9534f,.3,-.86,.075)})},k);
 RESTACT['책동상']=[[-1,.85,2.4,'책 조각상을 바라보고 있어요',null,'hold','둘러보기']];
-function bookNames(g,L){const A=L.rests.filter(r=>r.nm);for(let i=0;i<A.length;i+=40)bookNames1(g,A.slice(i,i+40))}
-function bookNames1(g,A){const B=BSTAT,cw=400,ch=244,co=5,c=document.createElement('canvas');c.width=cw*co;c.height=ch*Math.ceil(A.length/co);const t=c.getContext('2d'),P=[],N=[],U=[],X=[],font='"책마을 제목",sans-serif';
+function bookNames(g,L){const A=[...L.rests.filter(r=>r.nm).map(r=>({nm:r.nm,k:BSTAT.k,at:restOf(g,r)})),...L.tags.map(r=>({nm:r.nm,k:TAGK,at:tagAt(g,r)}))];for(let i=0;i<A.length;i+=40)bookNames1(g,A.slice(i,i+40))}
+function bookNames1(g,A){const B=BSTAT,cw=400,ch=244,co=5,c=document.createElement('canvas');sc=A.length>15?.8:1;c.width=cw*co*sc;c.height=ch*Math.ceil(A.length/co)*sc;const CW=c.width/sc,CH=c.height/sc,t=c.getContext('2d'),P=[],N=[],U=[],X=[],font='"책마을 제목",sans-serif';
 // 긴 이름은 띄어 쓴 곳에서 두 줄로 나눕니다
 const two=n=>{if(n.length<6||!n.includes(' '))return[n];const w=n.split(' ');let b=null;for(let i=1;i<w.length;i++){const q=[w.slice(0,i).join(' '),w.slice(i).join(' ')],m=Math.max(q[0].length,q[1].length);if(!b||m<b[0])b=[m,q]}return b[1]};
-const draw=()=>{t.clearRect(0,0,c.width,c.height);t.textAlign='center';t.textBaseline='middle';A.forEach((r,i)=>{t.save();t.translate(i%co*cw,(i/co|0)*ch);if(env.night){t.fillStyle='#f6e9c8';t.fillRect(0,0,cw,ch)}t.fillStyle='#4a3526';const put=(s,x,y,w,z)=>{t.font=z+'px '+font;const q=t.measureText(s).width;if(q>w)t.font=z*w/q+'px '+font;t.fillText(s,x,y)},l=two(r.nm),n=l.length;l.forEach((s,j)=>put(s,cw/2,(n===1?78:62)+j*84,cw*.86,n===1?98:76));
+const draw=()=>{t.setTransform(sc,0,0,sc,0,0);t.clearRect(0,0,CW,CH);t.textAlign='center';t.textBaseline='middle';A.forEach((r,i)=>{t.save();t.translate(i%co*cw,(i/co|0)*ch);if(env.night){t.fillStyle='#f6e9c8';t.fillRect(0,0,cw,ch)}t.fillStyle='#4a3526';const put=(s,x,y,w,z)=>{t.font=z+'px '+font;const q=t.measureText(s).width;if(q>w)t.font=z*w/q+'px '+font;t.fillText(s,x,y)},l=two(r.nm),n=l.length;l.forEach((s,j)=>put(s,cw/2,(n===1?78:62)+j*84,cw*.86,n===1?98:76));
 t.strokeStyle='rgba(90,70,40,.3)';t.lineWidth=5;for(const [a,b] of[[.07,.43],[.57,.93]])for(let j=n===1?0:2;j<4;j++){const y=ch*(.56+j*.11);t.beginPath();t.moveTo(cw*a,y);t.lineTo(cw*(j===3?(a+b)/2:b),y);t.stroke()}t.restore()})};draw();
-const M=new THREE.Matrix4(),R=new THREE.Matrix4(),v=new THREE.Vector3();A.forEach((r,i)=>{const [x,z,q]=restOf(g,r),u0=i%co*cw,v0=(i/co|0)*ch;if(feClear(x,z))return;for(const s of[-1,1]){M.makeTranslation(x,0,z).multiply(R.makeRotationY(q+B.r)).multiply(R.makeScale(B.k,B.k,B.k)).multiply(R.makeTranslation(0,B.y,B.z)).multiply(R.makeRotationX(B.tilt)).multiply(R.makeRotationY(-s*B.open));const k=P.length/3;for(const [a,b] of[[0,0],[1,0],[1,1],[0,1]]){const e=s<0?a-1:a;v.set(e*B.w,(b-.5)*B.h,.062).applyMatrix4(M);P.push(v.x,v.y,v.z);N.push(0,0,1);U.push((u0+(e+1)/2*cw)/c.width,1-(v0+(1-b)*ch)/c.height)}X.push(k,k+1,k+2,k,k+2,k+3)}});if(!X.length)return;
+const M=new THREE.Matrix4(),R=new THREE.Matrix4(),v=new THREE.Vector3();A.forEach((r,i)=>{const [x,z,q]=r.at,u0=i%co*cw,v0=(i/co|0)*ch;if(feClear(x,z))return;for(const s of[-1,1]){M.makeTranslation(x,0,z).multiply(R.makeRotationY(q+B.r)).multiply(R.makeScale(r.k,r.k,r.k)).multiply(R.makeTranslation(0,B.y,B.z)).multiply(R.makeRotationX(B.tilt)).multiply(R.makeRotationY(-s*B.open));const k=P.length/3;for(const [a,b] of[[0,0],[1,0],[1,1],[0,1]]){const e=s<0?a-1:a;v.set(e*B.w,(b-.5)*B.h,.062).applyMatrix4(M);P.push(v.x,v.y,v.z);N.push(0,0,1);U.push((u0+(e+1)/2*cw)/CW,1-(v0+(1-b)*ch)/CH)}X.push(k,k+1,k+2,k,k+2,k+3)}});if(!X.length)return;
 const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(X);const T=new THREE.CanvasTexture(c);T.anisotropy=4;const m=new THREE.Mesh(G,new THREE.MeshBasicMaterial({map:T,transparent:true,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.userData.own=true;world.add(m);
 // 제목 글꼴이 아직 없으면 받은 뒤 다시 적습니다
 const f='40px '+font,s=A.map(r=>r.nm).join('');if(document.fonts&&!document.fonts.check(f,s))document.fonts.load(f,s).then(()=>{if(m.parent){draw();T.needsUpdate=true;render()}},()=>{})}
