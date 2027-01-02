@@ -10,22 +10,11 @@ function unwarp(g,X,Z){const b=bendOf(g);let x=X/AK,z=Z;for(let i=0;i<9;i++){z=Z
 const reachOf=(g,r)=>r*1.08;
 // 개울 가운데 줄의 x (칸 좌표). 마을 밖으로 나가면 크게 굽이칩니다
 const creekX=(g,z)=>{const b=bendOf(g);return AX*S+.36*Math.sin(z*.42+b.q)+Math.max(0,Math.abs(z)-60)*.35*Math.sin(z*.11+b.p)};
-// ---------- 골목 묶기: 같은 시리즈, 같은 작가, 비슷한 이야기, 만난 계절, 두께 순서로 묶습니다. 이름은 화면에 적지 않습니다 ----------
+// ---------- 이야기와 작가 이름 읽기: 동네를 묶는 규칙은 hood.js의 neighbors에 있습니다. 작가 이름은 마을에 적지 않습니다 ----------
 const ALLEYH={마법학교:'마법',우물집:'마법',감옥:'마법',깃발경기장:'마법',모임회관:'마법',마법약공방:'마법',떠돌이천막:'마법',마법탑:'마법',등대:'바다',바닷가오두막:'바다',배집:'바다',천문대:'별빛',우주기지:'별빛',온실:'숲속',풍차:'숲속',농장:'숲속',산장:'숲속',풀지붕집:'숲속',12:'숲속',탐정사무소:'수수께끼',대저택:'수수께끼',흉가:'으스스한',편의점:'동네 가게',서점:'책방',빵집:'맛있는',식당:'맛있는',학교:'학교',11:'옛이야기',초가집:'옛이야기',신전:'옛이야기',13:'왕국',요새:'왕국',기차역:'기차',호텔:'불빛',회사:'일하는 사람들'};
 const SEASON=['겨울','겨울','봄','봄','봄','여름','여름','여름','가을','가을','가을','겨울'];
 const auOf=b=>String(b.author||'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').split(/[,;·/|&]|\s외\s?\d*|\s(지음|글|저|옮김|그림)\b/)[0].replace(/\s*(지은이|지음|글쓴이|글|저|외)\s*:?\s*$/,'').replace(/^(지은이|글|저)\s*:\s*/,'').trim();
 const headOf=t=>String(t||'').replace(/[(\[（【].*$/,'').split(/\s*[:：]\s*|\s+[-–—]\s*/)[0].trim(),baseOf=t=>headOf(t).replace(/\s*(제?\s*\d{1,3}\s*(권|부|편)?|상|중|하)$/,'').trim();
-function alleyGroups(bs,idx){const out=[],left=new Set(idx),by=(f,min)=>{const m=new Map();for(const i of left){const k=f(bs[i]);if(!k)continue;m.has(k)?m.get(k).push(i):m.set(k,[i])}for(const a of m.values())if(a.length>=min){a.forEach(i=>left.delete(i));out.push({a})}};
-const real=b=>!b.anon&&b.title;
-by(b=>real(b)&&/\d|상$|하$/.test(headOf(b.title).slice(-3))&&norm(baseOf(b.title)).length>1&&norm(baseOf(b.title)),2);
-by(b=>real(b)&&norm(auOf(b)),2);
-const tie=b=>{if(!real(b))return'';return ALLEYH[storyOf(b).a??'']||''};by(tie,2);
-const day=b=>{const m=String(b.start||b.end||b.date||'').match(/^(\d{4})-(\d\d)/);return m?[+m[1],+m[2]]:null},thick=b=>{const n=pagesOf(b);return!n?'이웃':n<=200?'얇은 책':n<=350?'도톰한 책':'두꺼운 책'};
-const rest=[...left].filter(i=>real(bs[i])),days=new Set(rest.map(i=>{const d=day(bs[i]);return d?d.join():''}));
-// 만난 날이 여러 달에 걸쳐 있을 때만 계절로 묶습니다. 한꺼번에 등록한 책은 날짜가 뜻이 없어 두께로 묶습니다
-if(days.size>2)by(b=>{const d=real(b)&&day(b);return d?`${d[1]===12?d[0]+1:d[0]}${SEASON[d[1]-1]}`:''},2);
-by(b=>real(b)&&thick(b),2);if(left.size)out.push({a:[...left]});
-return out}
 // 마을 둘레: 모서리가 둥근 모양을 m만큼 넓혀 그립니다
 // 모서리를 일정한 반지름으로만 둥글립니다. 마을이 커져도 모서리가 더 깎이지 않아 골목길이 늘 이 안에 들어옵니다
 function outline(g,L,m=0,n=96){const x0=(L.i0+.22)*S-m/AK,x1=(L.i1+.78)*S+m/AK,z0=(L.j0-.52)*S-m,z1=(L.j1+1)*S+m,r=2.3+m,k=Math.max(4,Math.round(n/12)),P=[],

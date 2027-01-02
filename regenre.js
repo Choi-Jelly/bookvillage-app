@@ -25,9 +25,9 @@ await Promise.all([lane(),lane(),lane(),lane()]);if(run!==regN)return;regL.sort(
 $('regp').textContent=regL.length?`소설 ${A.length}권 가운데 ${regL.length}권은 다른 마을에 어울려요.`:'옮길 책을 찾지 못했어요.';$('regok').hidden=!regL.length;regRows()}
 function regShow(){const ok=store();list();redraw();stats();regRow();bookcase();return ok}
 // 장르와 그 마을에서의 자리만 바꿉니다. 집 모양, 인물, 감상, 벽, 주운 물건은 그대로입니다
-function regMove(){const m=regL.filter(o=>o.on&&o.to!=='소설'&&books.includes(o.b)&&o.b.genre==='소설');if(!m.length)return;regU=m.map(({b})=>[b,b.genre,b.lot,b.al]);for(const o of m){o.b.genre=o.to;delete o.b.lot;delete o.b.al}
+function regMove(){const m=regL.filter(o=>o.on&&o.to!=='소설'&&books.includes(o.b)&&o.b.genre==='소설');if(!m.length)return;regU=m.map(({b})=>[b,b.genre,b.lot,b.al,b.am]);for(const o of m){o.b.genre=o.to;delete o.b.lot;delete o.b.al;delete o.b.am}
 if(!regShow()){regBack();$('regp').textContent='저장 공간 문제로 옮기지 못했어요.';return}
 $('regl').replaceChildren();$('regok').hidden=true;$('regun').hidden=false;$('regp').textContent=`${m.length}권을 옮겼어요.`;$('regh').focus()}
-function regBack(){for(const [b,g,lot,al] of regU||[]){if(!books.includes(b))continue;b.genre=g;if(lot!==undefined)b.lot=lot;else delete b.lot;if(al!==undefined)b.al=al;else delete b.al}regU=null;regShow();$('regun').hidden=true}
+function regBack(){for(const [b,g,lot,al,am] of regU||[]){if(!books.includes(b))continue;b.genre=g;if(lot!==undefined)b.lot=lot;else delete b.lot;if(al!==undefined)b.al=al;else delete b.al;if(am!==undefined)b.am=am;else delete b.am}regU=null;regShow();$('regun').hidden=true}
 $('reggo').onclick=regOpen;$('regx').onclick=()=>$('regd').close();$('regok').onclick=regMove;$('regun').onclick=()=>{regBack();$('regp').textContent='되돌렸어요.'};
 $('regd').addEventListener('close',()=>{if($('regd').open)return;regN++;regL=[];regU=null});$('vtool').addEventListener('click',regRow);

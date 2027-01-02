@@ -7,7 +7,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='826237049';if(!V)return;
+(()=>{const V='1580302537';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -260,8 +260,8 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="people.js?v=1428200043"></script>
 <script src="alive.js?v=306339708"></script>
 <script src="homes.js?v=234672625"></script>
-<script src="alley.js?v=1617627723"></script>
-<script src="cozy.js?v=2100352168"></script><script src="hood.js?v=1833791132"></script>
+<script src="alley.js?v=3264436106"></script>
+<script src="cozy.js?v=2100352168"></script><script src="hood.js?v=3422828714"></script>
 <script src="halls.js?v=758829769"></script>
 <script src="civic.js?v=2766876047"></script>
 <script src="sea.js?v=2671158374"></script>
@@ -281,7 +281,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="cover.js?v=340718327"></script>
 <script src="foreign.js?v=3377581899"></script>
 <script src="festival.js?v=2135519968"></script>
-<script src="decor.js?v=3641969373"></script>
+<script src="decor.js?v=4292044518"></script>
 <script src="premium.js?v=3088065551"></script>
 <script src="film.js?v=395438881"></script>
 <script src="snap.js?v=3769249802"></script>
@@ -836,7 +836,7 @@ const S=2.7,RING=[];
 function lot(i){for(let r=2;RING.length<=i;r++){const a=[];for(let x=-r;x<=r;x++)for(let z=-r;z<=r;z++)if(Math.max(Math.abs(x),Math.abs(z))===r)a.push([x,z]);a.sort((p,q)=>q[1]-p[1]||Math.abs(p[0])-Math.abs(q[0]));if(RING.length<=i&&(!RING.length||RING.r<r)){RING.push(...a);RING.r=r}}return RING[i]}
 const ringsFor=n=>{let r=2,c=16;while(c<n){r++;c+=8*r}return r};
 function lotOK(p){return Array.isArray(p)&&p.length===2&&p.every(Number.isInteger)&&Math.max(...p.map(Math.abs))>=2&&Math.max(...p.map(Math.abs))<=8}
-const rgOf=a=>a.reduce((m,p)=>Math.max(m,Math.abs(p[0]),Math.abs(p[1])),2);
+const rgOf=a=>a.j1!==undefined?Math.max(-a.i0,a.i1,-a.j0,a.j1,2):a.reduce((m,p)=>Math.max(m,Math.abs(p[0]),Math.abs(p[1])),2);
 function textPlane(lines,w,h,o){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const t=c.getContext('2d'),r=c.height*.22;
 t.fillStyle=o.bg;t.beginPath();t.moveTo(r,0);t.arcTo(512,0,512,c.height,r);t.arcTo(512,c.height,0,c.height,r);t.arcTo(0,c.height,0,0,r);t.arcTo(0,0,512,0,r);t.fill();
 t.fillStyle=o.ink;t.textAlign='center';t.textBaseline='middle';const s=c.height/(lines.length+.7);lines.forEach((l,i)=>{t.font=`${i?'':'bold '}${s*(i?.72:.86)}px sans-serif`;t.fillText(l,256,c.height*(i+.5+.2*(lines.length>1))/(lines.length+(lines.length>1?.4:0)),480)});
@@ -848,7 +848,7 @@ let actors=[],spots=[],wild=null,wildAt=null,sel=null,moving=false,reach=20;
 function addActor(b,x,j,opt,parent){const g=person(x,dye(b,j,x)),a={g,b,x,i:j,home:[0,0],at:[0,0],to:[0,0],t:1,pause:9,lane:0,speed:.5,ph:Math.random()*6,face:0,fix:opt.fix,read:true};g.userData.book.visible=canRead(x);parent.add(g);place(a);actors.push(a);return a}
 const canRead=x=>!'SQGIAX'.includes(x.k)&&!KWHO[x.k]?.sit;
 let rgN=2;
-function spawn(b,i,at,parent,off){const list=castOf(b);list.forEach((x,j)=>{if(actors.length>=(view==='all'?48:120))return;CROWD=view!=='all'&&actors.length>=12;const c=dye(b,j,x),g=person(x,c),h=[at[0],at[1]],n=rgN.nav?doorOf(rgN,at):h,a={g,b,x,i:j,rg:rgN,home:h,at:n,to:n,t:1,pause:Math.random()*3,lane:((j%3)-1)*.28,speed:.45+Math.random()*.25,ph:Math.random()*6,face:Math.random()*6};parent.add(g);if(env.w==='비'&&!'SQGLlU'.includes(x.k))g.userData.umb.visible=true;place(a);actors.push(a);mood(a,0);CROWD=false})}
+function spawn(b,i,at,parent,off){const list=castOf(b);list.forEach((x,j)=>{if(actors.length>=(view==='all'?48:120))return;CROWD=view!=='all'&&actors.length>=12;const c=dye(b,j,x),g=person(x,c),h=rgN.nav?lotP(rgN.g,at).map(v=>v/S-.5):[at[0],at[1]],n=rgN.nav?doorOf(rgN,at):h,a={g,b,x,i:j,rg:rgN,home:h,at:n,to:n,t:1,pause:Math.random()*3,lane:((j%3)-1)*.28,speed:.45+Math.random()*.25,ph:Math.random()*6,face:Math.random()*6};parent.add(g);if(env.w==='비'&&!'SQGLlU'.includes(x.k))g.userData.umb.visible=true;place(a);actors.push(a);mood(a,0);CROWD=false})}
 // 벤치 자리에 앉아 책 읽는 주민
 function seat(list){const pick2=actors.filter(a=>canRead(a.x)&&a.b!==null).filter((a,i)=>i%6===0);list.slice(0,14).forEach((s,i)=>{const a=pick2[i];if(!a)return;a.sit=s;a.sy=s.sy;a.fix=[s.x,s.z,s.r];a.g.userData.book.visible=true;place(a)})}
 const pathAt=(a,e)=>{const dx=a.to[0]-a.at[0],dz=a.to[1]-a.at[1];return warp(a.b?a.b.genre:pick,(a.at[0]+.5+dx*e)*S+a.lane*(dz?1:.4),(a.at[1]+.5+dz*e)*S+a.lane*(dx?1:.4))};
@@ -873,7 +873,7 @@ function step(dt){if(hiT>0)hiT-=dt;for(const a of actors){const fly='SQGI'.inclu
 const man=!!a.g.userData.kay;mood(a,dt);if(yayStep(a,dt)||notice(a,dt))continue;if(sel===a&&a.hi!==undefined&&(a.hi-=dt)<=0){a.hi=undefined;sel=null;if(a.act)a.ph=0}if(sel===a){if(a.act)inn.rotation.y=0;if(a.fix&&!a.f1)a.f1=a.fix.slice();if(man){a.face=angle;pose(a.g,'wave',(a.ph+=dt*1.1));inn.position.y=0;inn.rotation.z=0;place(a);a.g.rotation.y=angle;continue}a.face=angle;inn.position.y=Math.abs(Math.sin(a.ph+=dt*6))*.12;place(a);continue}
 if(a.pw){stroll(a,dt);continue}if(a.fix){a.ph+=dt;if(man){if(a.job)pose(a.g,a.job==='farm'?'work':'hold',a.ph*.55);else if(a.act&&!a.sit){a.ph-=dt;doAct(a,dt);place(a);inn.rotation.x=0;continue}else if(a.npc)pose(a.g,'Idle',a.ph*.4);else pose(a.g,a.sit?'sitread':'read');inn.rotation.x=0;inn.position.y=0;continue}inn.rotation.x=.04+Math.sin(a.ph*1.3)*.03;inn.position.y=0;continue}
 if(a.t>=1){a.pause-=dt;inn.position.y=fly?Math.sin(a.ph+=dt*2)*.05+.05:0;inn.rotation.z=0;if(a.pause>0&&a.act){doAct(a,dt);place(a);continue}if(a.pause>0){pose(a.g,a.read?'read':a.g.userData.umb.visible&&man?'hold':'Idle',man?(a.ph+=dt*.45):0);place(a);continue}if(a.read){a.read=false;a.g.userData.book.visible=false}
-const o=stepsOf(a.rg,a.to).filter(p=>Math.abs(p[0]-a.home[0])<5&&Math.abs(p[1]-a.home[1])<2.6);
+const o=stepsOf(a.rg,a.to).filter(p=>Math.abs(p[0]-a.home[0])<5&&Math.abs(p[1]-a.home[1])<4.2);
 a.at=a.to;if(!o.length){a.pause=9;continue}a.to=o[Math.random()*o.length|0];a.t=0;a.pause=Math.random()<.5?1+Math.random()*3:0;idle(a);if(a.pause){a.pause+=5;if(canRead(a.x)&&Math.random()<.12)a.want=true;else a.todo=1}}
 a.t=Math.min(1,a.t+dt*a.speed/S*1.5/Math.max(.12,Math.hypot(a.to[0]-a.at[0],a.to[1]-a.at[1])));if(a.t>=1&&a.todo){a.todo=0;a.ph=0;busy(a)}if(a.t>=1&&a.want){a.want=false;a.read=true;a.g.userData.book.visible=true;a.face=.3}const p0=pathAt(a,a.t-.04),p1=pathAt(a,a.t+.04),want=Math.atan2(p1[0]-p0[0],p1[1]-p0[1]);let d=(want-a.face)%6.283;if(d>3.1416)d-=6.283;if(d<-3.1416)d+=6.283;a.face+=d*Math.min(1,dt*8);
 a.ph+=dt*9;pose(a.g,man?'Walking_A':'walk',a.ph/6.283);if(man){inn.position.y=Math.abs(Math.sin(a.ph))*.035;inn.rotation.z=Math.sin(a.ph)*.035;place(a);continue}inn.position.y=fly?.06+Math.sin(a.ph*.3)*.06:Math.abs(Math.sin(a.ph))*.05;inn.rotation.z=fly?0:Math.sin(a.ph)*.06;place(a)}}
@@ -960,7 +960,7 @@ blob(Array.from({length:48},(_,i)=>{const a=i*.1309,s=Math.sin(a),c=Math.cos(a),
 const old=pick;pick=g;build(g,l);garden(l);pick=old;
 if(!l){cyl(.9,1,.12,0xcfc8b8,0,0,0,24);cyl(.04,.04,1.2,0x7a5233,0,.1,0,7);box(.9,.4,.06,0xfff6dd,0,.95,.02)}
 if(!ck)houses(g,bs,lay,parent);
-const dc=decoOf(g);for(const p of lay.free){const i=p.join();if(dc.some(d=>Math.abs(d[1]*Q-p[0]*S)<1.3&&Math.abs(d[2]*Q-p[1]*S)<1.1))continue;const [x,z]=lotAt(g,p),h=hash(g+i)%4;if(feClear(x,z))continue;if(h===0)tree(x,z);else if(h===2)leafy(x,z,hash(g+i+'t'));else if(view!=='all'&&h===1&&th())th().small(x,z,hash(g+i+'s'));else if(view!=='all'&&h===1){flower(x-.3,0,z,0xf48fb1,true);flower(x+.3,0,z+.2,0xf5c542)}else if(view!=='all'&&h===3&&cozyOn()){const q=hash(g+i+'덤');cozyBush(x-.35,z+.1,q);cozyFlowers(x+.35,z+.15,q);tuft(x+.1,z-.4,q)}}
+const dc=decoOf(g);for(const p of lay.free){const i=p.join();const at0=lotP(g,p);if(dc.some(d=>Math.abs(d[1]*Q-at0[0])<1.3&&Math.abs(d[2]*Q-at0[1])<1.1))continue;const [x,z]=lotAt(g,p),h=hash(g+i)%4;if(feClear(x,z))continue;if(h===0)tree(x,z);else if(h===2)leafy(x,z,hash(g+i+'t'));else if(view!=='all'&&h===1&&th())th().small(x,z,hash(g+i+'s'));else if(view!=='all'&&h===1){flower(x-.3,0,z,0xf48fb1,true);flower(x+.3,0,z+.2,0xf5c542)}else if(view!=='all'&&h===3&&cozyOn()){const q=hash(g+i+'덤');cozyBush(x-.35,z+.1,q);cozyFlowers(x+.35,z+.15,q);tuft(x+.1,z-.4,q)}}
 for(const x of[-1,1])for(const z of[-1,1]){const p=W(x*(1.5*S-.85),z*(1.5*S-.75));lampAt(...p)}
 if(view!=='all')for(const q of lay.lamps){const p=W(...q);if(!feClear(...p))lampAt(...p)}
 for(const x of[-1.3,1.3]){const w=world,q=new THREE.Group();q.position.set(x,0,2.75);w.add(q);world=q;benchHere();world=w}
@@ -978,7 +978,7 @@ inside(g,bs,l,rg,world,LAY);decoVillage();
 const lab=[];bs.forEach((b,i)=>{const [x,z]=lotAt(g,LAY[i]),t=lotTurn(g,LAY[i]);spots.push({b,x,z,t,r:S*.4});if(!b.anon)lab.push([short(b.title,13),x+Math.sin(t)*.87,.2,z+Math.cos(t)*.87,t])});labels(lab);
 rgN=LAY;[...bs.keys()].reverse().forEach(i=>spawn(bs[i],i,LAY[i],world));for(const a of actors)a.g.scale.multiplyScalar(1.22); /* 집과 나무에 견준 사람 크기 */
 seat([...decoSeats(g),{x:-1.45,z:2.8,r:0},{x:-1.12,z:2.8,r:0},...(mode!=='walk'&&heroBook()?[]:[{x:1.3,z:2.8,r:0}])]);jobs(g,world);restPeople(g,LAY);if(th()&&th().cats&&bs.length)for(let i=0;i<th().cats;i++){const a=i*.9+.4,q=1.4+(i%3)*.6,x=Math.sin(a)*q*S,z=Math.cos(a)*q*S;if(spots.some(s=>Math.hypot(s.x-x,s.z-z)<1.05))continue;const n=person({k:'C'},['#e39a45','#f0912f','#f4b266','#d97a2b'][i%4]);n.position.set(x,0,z);world.add(n);const w=[x,z,a];actors.push({g:n,x:{k:'C'},b:null,npc:'고양이 마을의 고양이',fix:w,ph:i,pw:[[x,z,a],[x*.8+.3,z*.8,a+2],[x*.95-.4,z*.9+.2,a+4]],pi:0,wait:i%4,sp:.5})}
-if(hasRoad()&&bs.length)drive([roadLine(g,LAY)],Math.min(3,1+Math.floor(rides().filter(l=>l[2]==='길').length/4)),1,names.indexOf(g));if(bs.length){if(mode!=='deco')fly(...mid,Math.min(rad*.75,9),4.3,1.15);wildlife(...mid,rad*.9,1,4.6)}}
+if(hasRoad()&&bs.length)drive([roadLine(g,LAY)],Math.min(3,1+Math.floor(rides().filter(l=>l[2]==='길').length/4)),1,names.indexOf(g));if(hasRoad()&&bs.length){const q=carLoops(g,LAY,Math.min(8,Math.ceil(LAY.hoods.length/3)));drive(q,q.length,.62,names.indexOf(g)+1,true)}if(bs.length){if(mode!=='deco')fly(...mid,Math.min(rad*.75,9),4.3,1.15);wildlife(...mid,rad*.9,1,4.6)}}
 // 농사와 낚시: 그 일을 하는 주민을 보냅니다
 function jobs(g,parent){const free=actors.filter(a=>!a.fix&&MAN(a.x.k)&&a.b);decoOf(g).forEach(d=>{const j=DECO[d[0]]&&DECO[d[0]].job;if(!j)return;const [t,ox,oz,face,h=0]=j;const at=warp(g,d[1]*Q,d[2]*Q),r=d[3]*1.5708,c=Math.cos(r),n=Math.sin(r),x=at[0]+ox*c+oz*n,z=at[1]-ox*n+oz*c;
 if(t==='소'){for(const [i,[a,b,k]] of[[-.3,.1,'소'],[.35,-.25,'염']].entries()){if(!PETK(k))return;const q=person({k},NATURAL[k]);q.position.set(at[0]+a*c+b*n,0,at[1]-a*n+b*c);q.rotation.y=r+i*2;q.scale.setScalar(.8);parent.add(q);actors.push({g:q,x:{k},b:null,npc:'목장에 사는 '+KINDS[k],fix:[q.position.x,q.position.z,r+i*2],ph:i*3})}return}
@@ -986,7 +986,7 @@ const a=free.shift(),item=t==='farm'?'괭이':t==='fish'?'낚싯대':'';let who=
 who.fix=[x,z,r+face];who.job=t;who.jy=h;place(who)})}
 // ---------- 길을 달리는 자동차 ----------
 let cars=[];
-function drive(loops,n,size,seed=0){cars=[];const kinds=rides().filter(l=>l[2]==='길').map(l=>l[0]);if(!kinds.length||!thOn())return;for(let i=0;i<n;i++){const k=kinds[(kinds.length-1-i+seed*7+kinds.length*20)%kinds.length],p=loops[i%loops.length],len=[0];for(let j=1;j<=p.length;j++){const a=p[j-1],b=p[j%p.length];len.push(len[j-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
+function drive(loops,n,size,seed=0,more){if(!more)cars=[];if(!loops.length)return;const kinds=rides().filter(l=>l[2]==='길').map(l=>l[0]);if(!kinds.length||!thOn())return;for(let i=0;i<n;i++){const k=kinds[(kinds.length-1-i+seed*7+kinds.length*20)%kinds.length],p=loops[i%loops.length],len=[0];for(let j=1;j<=p.length;j++){const a=p[j-1],b=p[j%p.length];len.push(len[j-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
 const rd=rideD(k),g=bake(()=>rideMesh(k));g.traverse(o=>{o.castShadow=false});const sd=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.004,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.26,depthWrite:false}));sd.scale.set(rd[0]*.6,1,rd[2]*.58);sd.position.set(.05,.006,-.03);g.add(sd);g.scale.setScalar(size);world.add(g);cars.push({g,p,len,at:len[len.length-1]*(i/n+seed*.13),v:(k==='tractor'||k==='bike'||k==='shovel'||k==='coach'?.8:1.5+(hash(k)%4)*.2)*size})}rollCars(0)}
 // 찻길: 주민은 찻길에 나가지 않고, 차는 앞에 사람이나 차가 있으면 속도를 줄여 멈춥니다
 function brake(c,dt){const s=c.g.scale.x,x=c.g.position.x,z=c.g.position.z,fx=Math.sin(c.f||0),fz=Math.cos(c.f||0),T=c.len[c.len.length-1];let go=1;const see=(X,Z)=>{const dx=X-x,dz=Z-z,f=dx*fx+dz*fz,w=Math.abs(dx*fz-dz*fx);if(f>-.2*s&&f<2.3*s&&w<.62*s)go=Math.min(go,Math.max(0,(f-1.05*s)/(1.25*s)))};
@@ -2146,8 +2146,15 @@ async function kdFill(){if(!WEB||visit)return 0;let T={},n=0;try{T=JSON.parse(lo
 const id=b=>norm(b.title)+'|'+norm(b.author),L=books.filter(b=>!b.kd&&kdHead(b).length>1&&!T[id(b)]&&!catOf(b)?.look).slice(0,20);
 for(const b of L){const k=id(b);try{await libRows(kdHead(b))}catch(e){break}if(!books.includes(b)||id(b)!==k)continue;T[k]=1;n+=kdSet(b)}
 if(L.length)try{localStorage.setItem('kdtry',JSON.stringify(T))}catch(e){}if(n&&store()&&calm())redraw();return n}
+// 출판사(pu): 작가가 한 권뿐이거나 비어 있는 책을 마을에서 출판사끼리 모을 때 씁니다. 화면에는 적지 않습니다. 한 번 찾은 책은 다시 찾지 않습니다
+async function puFill(){if(!WEB||visit)return 0;let T={},n=0;try{T=JSON.parse(localStorage.getItem('putry'))||{}}catch(e){}const id=b=>norm(b.title)+'|'+norm(b.author),C={},ck=b=>b.genre+'|'+norm(auKey(b));for(const b of books)if(auKey(b))C[ck(b)]=(C[ck(b)]||0)+1;
+const L=books.filter(b=>!b.pu&&!T[id(b)]&&kdHead(b).length>1&&!(C[ck(b)]>1)).slice(0,400);
+const save=()=>{try{localStorage.setItem('putry',JSON.stringify(T))}catch(e){}return!n||store()};
+for(const [i,b] of L.entries()){const k=id(b);let R;if(i%25===24)save();L.slice(i+1,i+4).forEach(x=>libRows(kdHead(x)).catch(()=>{}));try{R=await libRows(kdHead(b))}catch(e){break}if(!books.includes(b)||id(b)!==k)continue;T[k]=1;const t=norm(b.title),q=kdHead(b),by=c=>b.author?c.author&&(auOK(c,b)||likeB(c,{...b,title:c.title})):true,A=R.filter(c=>c.publisher&&(c.t===t||c.t===q)&&by(c)).sort((x,y)=>(y.t===t)-(x.t===t)||y.n-x.n);
+if(A.length&&(b.author||new Set(A.map(c=>norm(c.author))).size===1)){b.pu=String(A[0].publisher).slice(0,60);n++}}
+if(L.length&&save()&&n&&calm())redraw();return n}
 async function libFill(){if(!WEB||visit)return 0;let tried={},n=0;try{tried=JSON.parse(localStorage.getItem('libtry'))||{}}catch(e){}
-const id=b=>norm(b.title)+'|'+norm(b.author),L=books.filter(b=>(!ptPages(b)||!b.author)&&!(+b.vols>1)&&norm(b.title).length>1&&!tried[id(b)]).slice(0,20);
+const id=b=>norm(b.title)+'|'+norm(b.author),L=books.filter(b=>(!ptPages(b)||!b.author)&&!(+b.vols>1)&&norm(b.title).length>1&&!tried[id(b)]).slice(0,200);
 for(const b of L){let a;const k=id(b),t=norm(b.title),pg=+b.pages||0;try{a=(await libRows(t)).filter(c=>c.t===t&&(b.author?c.author&&(auOK(c,b)||likeB(c,b)):true))}catch(e){break}
 if(!books.includes(b)||editing===b||id(b)!==k||(+b.pages||0)!==pg)continue;tried[k]=1;
 if(a.length!==1)continue;const c=a[0];let did=false;if(!b.author&&c.author){b.author=c.author;did=true}if(!ptPages(b)&&c.pages&&!(BYKEY.get(t)||[]).some(x=>likeB(x,b))){b.pages=String(c.pages);if(b.status==='완독')b.page=b.pages;did=true}n+=did}
@@ -2155,7 +2162,7 @@ if(L.length)try{localStorage.setItem('libtry',JSON.stringify(tried))}catch(e){}
 if(n&&store()){list();stats();if(calm())redraw()}return n}
 fetch('books.json?v=570559013').then(r=>r.ok?r.json():Promise.reject()).then(a=>{
 CAT=index(a.filter(x=>Array.isArray(x)&&x[0]).map(([title,author,genre,publisher,pages,cast,look])=>({cast,look,title:String(title),author:String(author||''),genre:Object.hasOwn(G,genre)?genre:'',publisher:publisher||'',pages:pages||0})).concat(LBOOKS));
-keyed();draw();if($('title').value&&!editing&&!finding)$('title').oninput()}).catch(()=>{}).then(()=>{if(sync().life.length)redraw();setTimeout(()=>libFill().then(kdFill),4000)});
+keyed();draw();if($('title').value&&!editing&&!finding)$('title').oninput()}).catch(()=>{}).then(()=>{if(sync().life.length)redraw();setTimeout(()=>libFill().then(puFill).then(kdFill),4000)});
 function store(){ySoon();uiSoon();try{localStorage.setItem('books',JSON.stringify(books));return true}catch(e){return false}}
 let cover='';
 $('photo').onchange=()=>{const f=$('photo').files[0];cover='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
@@ -2272,7 +2279,7 @@ if(b.status!=='읽고 싶음'){const late=b.start>today()?'시작한 날이':b.e
 if(b.status!=='읽고 싶음'&&b.start&&b.end&&b.end<b.start){$('msg').textContent='끝낸 날이 시작한 날보다 빨라요.';return}
 if(b.pages&&+b.page>+b.pages){$('msg').textContent='읽은 페이지가 전체보다 많아요.';return}
 if(b.status==='완독'&&b.pages)b.page=b.pages;
-b.star=formStar;if(b.memo)b.pb=$('memolk').checked?0:1;if(b.status==='읽고 싶음')b.start=b.end='';const pd=(+b.page||0)-(+editing?.page||0);if(b.status!=='읽고 싶음'&&pd>0&&(editing||b.status==='읽는 중'))addLog(b,0,pd);b.cover=cover||editing?.cover||'';if(editing?.lot&&editing.genre===b.genre)b.lot=editing.lot;if(editing?.al&&editing.genre===b.genre)b.al=editing.al;if(editing?.cast)b.cast=editing.cast;if(editing?.who>=0)b.who=editing.who;if(editing?.rm>=0)b.rm=editing.rm;for(const k of['rc','wc','hs','g0','nw','re','gv','hx','ho','hb','cv','isbn','cvt','it','itd','wp','stk'])if(editing?.[k])b[k]=editing[k];if(editing?.kd&&norm(editing.title)===norm(b.title))b.kd=editing.kd;if(editing?.yg&&norm(editing.title)===norm(b.title)&&norm(editing.author)===norm(b.author))b.yg=editing.yg;kdSet(b);if(+b.re>1&&$('renum').value){const n=Math.max(1,Math.min(99,Math.floor(+$('renum').value)||1)),cut=b.re-n;setRe(b,n);if(cut>0)unread(editing.title,editing.end,cut,+editing.pages||0)}const fin1=b.status!=='완독'||editing&&(editing.status||'완독')==='완독'?0:editing?1:2,fresh=!editing||editing.status==='읽고 싶음'&&b.status!=='읽고 싶음';
+b.star=formStar;if(b.memo)b.pb=$('memolk').checked?0:1;if(b.status==='읽고 싶음')b.start=b.end='';const pd=(+b.page||0)-(+editing?.page||0);if(b.status!=='읽고 싶음'&&pd>0&&(editing||b.status==='읽는 중'))addLog(b,0,pd);b.cover=cover||editing?.cover||'';if(editing?.lot&&editing.genre===b.genre)b.lot=editing.lot;if(editing?.al&&editing.genre===b.genre)b.al=editing.al;if(editing?.am&&editing.genre===b.genre)b.am=editing.am;if(editing?.pu&&norm(editing.title)===norm(b.title)&&norm(editing.author)===norm(b.author))b.pu=editing.pu;if(editing?.cast)b.cast=editing.cast;if(editing?.who>=0)b.who=editing.who;if(editing?.rm>=0)b.rm=editing.rm;for(const k of['rc','wc','hs','g0','nw','re','gv','hx','ho','hb','cv','isbn','cvt','it','itd','wp','stk'])if(editing?.[k])b[k]=editing[k];if(editing?.kd&&norm(editing.title)===norm(b.title))b.kd=editing.kd;if(editing?.yg&&norm(editing.title)===norm(b.title)&&norm(editing.author)===norm(b.author))b.yg=editing.yg;kdSet(b);if(+b.re>1&&$('renum').value){const n=Math.max(1,Math.min(99,Math.floor(+$('renum').value)||1)),cut=b.re-n;setRe(b,n);if(cut>0)unread(editing.title,editing.end,cut,+editing.pages||0)}const fin1=b.status!=='완독'||editing&&(editing.status||'완독')==='완독'?0:editing?1:2,fresh=!editing||editing.status==='읽고 싶음'&&b.status!=='읽고 싶음';
 const was=editing;if(books.includes(was))books[books.indexOf(was)]=b;else books.push(b);
 if(b.status==='완독'||!b.due)delete b.due;pick=b.genre;const ok=store();clear();$('found').replaceChildren();say('');
 if(was){editEnd(was,b);tip(ok?'수정했어요.':'저장 공간 문제로 이 브라우저에 남지 않아요.')}else{list();draw();stats()}
@@ -2356,10 +2363,10 @@ if(!Array.isArray(d.books))throw'이 백업에는 책 기록이 없어요.';d.cf
 if(!d.old){d.covers=Object.fromEntries(Object.entries(bkObj(d.covers)).filter(([,v])=>bkPic(v)));d.friends=(Array.isArray(d.friends)?d.friends:[]).filter(f=>f&&f.name&&(f.c||f.id)).slice(0,20)}return d}
 const bkPic=v=>/^(data:image\/|https:\/\/)/.test(v);
 // 책 한 권을 알맞은 값만 남겨 옮깁니다. 여기 없는 이름의 값은 그대로 둡니다
-const BKK=new Set('title author kd genre status start end date page pages memo cover vol vols due re rm star who rc wc hs nw gv hx cv yg isbn ho g0 lot al cast wp stk'.split(' '));
+const BKK=new Set('title author kd genre status start end date page pages memo cover vol vols due re rm star who rc wc hs nw gv hx cv yg isbn ho g0 lot al am pu cast wp stk'.split(' '));
 function bkBook(x,c){const day=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'',num=v=>/^\d{1,5}$/.test(v)?String(v):'';
 const b={title:String(x?.title||'').slice(0,200),author:String(x?.author||'').slice(0,200),genre:Object.hasOwn(G,x?.genre)?x.genre:'소설',status:STATUS.includes(x?.status)?x.status:'완독',start:day(x?.start),end:day(x?.end||x?.date),page:num(x?.page),pages:num(x?.pages),memo:String(x?.memo||'').slice(0,5000),cover:bkPic(x?.cover)?x.cover:''};
-for(const k of['vol','vols'])if(num(x?.[k]))b[k]=num(x[k]);if(day(x?.due))b.due=x.due;if(+x?.re>1)b.re=Math.min(99,Math.floor(+x.re));if(Number.isInteger(x?.rm)&&ROOMS[x.rm])b.rm=x.rm;b.star=[1,2,3,4,5].includes(x?.star)?x.star:0;if([0,1,2,3,4].includes(x?.who))b.who=x.who;for(const k of['rc','wc'])if(/^#[0-9a-f]{6}$/i.test(x?.[k]))b[k]=x[k];if(styleOK(x?.hs))b.hs=x.hs;if(Object.hasOwn(KINDS,x?.nw))b.nw=x.nw;if(gvOK(x?.gv))b.gv=x.gv;if(x?.hx===1)b.hx=1;if(/^https:\/\/[^\s"'<>\\]+$/.test(x?.cv))b.cv=x.cv;if(yOK(x?.yg))b.yg=x.yg;if(/^\d{10,13}$/.test(x?.isbn))b.isbn=x.isbn;if(KDOK(x?.kd))b.kd=x.kd;if(x?.g0||c.jobs!==1)b.g0=1;if(lotOK(x?.lot))b.lot=x.lot;if(wpOK(x?.wp))b.wp=x.wp;if(stkOK(x?.stk).length)b.stk=stkOK(x.stk);if(Array.isArray(x?.al)&&x.al.length===2&&x.al.every(n=>Number.isInteger(n)&&Math.abs(n)<40))b.al=x.al;if(Array.isArray(x?.cast))b.cast=x.cast.map(cleanOne).filter(Boolean).slice(0,5);
+for(const k of['vol','vols'])if(num(x?.[k]))b[k]=num(x[k]);if(day(x?.due))b.due=x.due;if(+x?.re>1)b.re=Math.min(99,Math.floor(+x.re));if(Number.isInteger(x?.rm)&&ROOMS[x.rm])b.rm=x.rm;b.star=[1,2,3,4,5].includes(x?.star)?x.star:0;if([0,1,2,3,4].includes(x?.who))b.who=x.who;for(const k of['rc','wc'])if(/^#[0-9a-f]{6}$/i.test(x?.[k]))b[k]=x[k];if(styleOK(x?.hs))b.hs=x.hs;if(Object.hasOwn(KINDS,x?.nw))b.nw=x.nw;if(gvOK(x?.gv))b.gv=x.gv;if(x?.hx===1)b.hx=1;if(/^https:\/\/[^\s"'<>\\]+$/.test(x?.cv))b.cv=x.cv;if(yOK(x?.yg))b.yg=x.yg;if(/^\d{10,13}$/.test(x?.isbn))b.isbn=x.isbn;if(KDOK(x?.kd))b.kd=x.kd;if(x?.g0||c.jobs!==1)b.g0=1;if(lotOK(x?.lot))b.lot=x.lot;if(wpOK(x?.wp))b.wp=x.wp;if(stkOK(x?.stk).length)b.stk=stkOK(x.stk);if(Array.isArray(x?.al)&&x.al.length===2&&x.al.every(n=>Number.isInteger(n)&&Math.abs(n)<40))b.al=x.al;if(Array.isArray(x?.am)&&x.am.length===2&&x.am.every(n=>Number.isInteger(n)&&Math.abs(n)<60))b.am=x.am;if(typeof x?.pu==='string'&&x.pu)b.pu=x.pu.slice(0,60);if(Array.isArray(x?.cast))b.cast=x.cast.map(cleanOne).filter(Boolean).slice(0,5);
 for(const k of Object.keys(bkObj(x)))if(!BKK.has(k)&&k!=='__proto__')b[k]=x[k];return b}
 // 같은 책 찾기: 제목이 똑같은 것부터 봅니다
 function bkFind(l){const m=new Map();for(const b of l){const k=norm(b.title);m.has(k)?m.get(k).push(b):m.set(k,[b])}return b=>(m.get(norm(b.title))||[]).find(o=>same(o,b))||l.find(o=>same(o,b))}
@@ -3122,5 +3129,5 @@ setInterval(()=>{if(!document.hidden)askWx()},60000);document.addEventListener('
 <script src="pets.js?v=2624700437"></script>
 <script src="things.js?v=61042018"></script>
 <script src="cloud.js?v=2376938913"></script>
-<script src="regenre.js?v=245153852"></script>
+<script src="regenre.js?v=4256632646"></script>
 <script>uiStart();modelsReady();bkAfter()</script></body></html>

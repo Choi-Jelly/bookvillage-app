@@ -177,9 +177,9 @@ const T=new THREE.WebGLRenderTarget(n*2,n*2);R.setRenderTarget(T);const cc=R.get
 const o=canv(n),I=new ImageData(n,n),a=I.data;for(let y=0;y<n;y++)for(let i=0;i<n;i++){let r0=0,g0=0,b0=0,a0=0;for(const [dx,dy] of[[0,0],[1,0],[0,1],[1,1]]){const p=((n*2-1-y*2-dy)*n*2+i*2+dx)*4;r0+=px[p];g0+=px[p+1];b0+=px[p+2];a0+=px[p+3]}const t=(y*n+i)*4,f=a0?255/a0:0;a[t]=r0*f;a[t+1]=g0*f;a[t+2]=b0*f;a[t+3]=a0/4}o.getContext('2d').putImageData(I,0,0);EDPIC[id]=o;x.drawImage(o,0,0)}
 
 // ---------- 놓기, 끌기, 그리기 ----------
-const edState=()=>JSON.stringify([cfg.deco&&cfg.deco[pick]||[],cfg.way&&cfg.way[pick]||0,inG(pick).map(b=>b.al||0)]);
+const edState=()=>JSON.stringify([cfg.deco&&cfg.deco[pick]||[],cfg.way&&cfg.way[pick]||0,inG(pick).map(b=>b.am||0)]);
 function edMark(s=edState()){if(ED.old[ED.old.length-1]!==s)ED.old.push(s);if(ED.old.length>40)ED.old.shift();palette()}
-function edUndo(){edDrop(false);const s=ED.old.pop();if(!s)return;const [d,w,l]=JSON.parse(s);cfg.deco={...cfg.deco,[pick]:d};cfg.way={...cfg.way};if(w)cfg.way[pick]=w;else delete cfg.way[pick];inG(pick).forEach((b,i)=>{if(l[i])b.al=l[i];else delete b.al});store();keep();redraw();palette()}
+function edUndo(){edDrop(false);const s=ED.old.pop();if(!s)return;const [d,w,l]=JSON.parse(s);cfg.deco={...cfg.deco,[pick]:d};cfg.way={...cfg.way};if(w)cfg.way[pick]=w;else delete cfg.way[pick];inG(pick).forEach((b,i)=>{if(l[i])b.am=l[i];else delete b.am});store();keep();redraw();palette()}
 function edRay(e){const r=$('c').getBoundingClientRect(),q=new THREE.Raycaster();q.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);return q.ray}
 function edGround(e){const h=new THREE.Vector3();return edRay(e).intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),h)?[h.x,h.z]:null}
 const EDBOX={};function edBox(k){if(EDBOX[k])return EDBOX[k];const g=bake(DECO[k].f),b=new THREE.Box3().setFromObject(g);drop(g);return EDBOX[k]={r:Math.max(.26,Math.min(b.max.x-b.min.x,b.max.z-b.min.z)/2*.85),h:Math.max(.3,b.max.y)}}
@@ -234,14 +234,14 @@ function edMove(e){const p=ED.press;if(!p)return mode==='deco'&&!!ED.brush&&fing
 if(p.brush){if(p.at&&edPaint(...p.at))edWay()}else if(p.drag){const g=edGround({clientX:p.x,clientY:p.y});if(p.drag!==ED.sel)edSelect({d:p.drag.d});p.drag=ED.sel;p.s=p.drag.trial?null:edState();if(p.drag.d)p.from=p.drag.d.slice();const a=ED.grp.position;p.off=p.drag.b||!g?[0,0]:[a.x-g[0],a.z-g[1]];ED.grp.inn.position.y=.12;ED.anim=[];ED.grp.inn.scale.set(1,1,1)}else{ED.press=null;return false}}
 const g=edGround(e);if(!g)return true;if(p.brush){const c=edCell(g);if(p.at&&(c[0]!==p.at[0]||c[1]!==p.at[1])){if(edLine(p.at,c))edWay();p.at=c}else if(!p.at)p.at=c;return true}
 edDrag(p,[g[0]+p.off[0],g[1]+p.off[1]]);return true}
-function edDrag(p,at){const s=p.drag,u=unwarp(pick,...at);if(s.b){const l=[Math.round(u[0]/S),Math.round(u[1]/S)];if(alleyLot(LAY,l)&&String(l)!==String(s.to)){s.to=l;edAt();render()}return}
+function edDrag(p,at){const s=p.drag,u=unwarp(pick,...at);if(s.b){const l=slotNear(pick,u[0],u[1],3);if(l&&alleyLot(LAY,l)&&String(l)!==String(s.to)){s.to=l;edAt();render()}return}
 const i=Math.round(u[0]/Q),j=Math.round(u[1]/Q);if(i===s.d[1]&&j===s.d[2]&&p.moved)return;p.moved=1;s.d[1]=i;s.d[2]=j;edAt();edWhere();render()}
 // 그리는 동안에는 길만 다시 그립니다
 function edWay(){waySave(pick,ED.map);drawDeco()}
 function edEnd(p,cancel){if(p.brush){const now=edState();if(now!==p.s){edMark(p.s);keep();ED.map=null}return}
 const s=p.drag;if(!s||!p.go)return;if(s.b){const to=s.to;s.to=null;const bs=inG(pick),old=LAY[bs.indexOf(s.b)];if(cancel||!to||String(to)===String(old)){edAt();render();return}edMark(p.s);edLot(s.b,to);return}
 ED.grp.inn.position.y=0;if(cancel||!edOK(s.d)){s.d[1]=p.from[1];s.d[2]=p.from[2]}else if(!s.trial&&p.s){edMark(p.s);keep();edYay(s.d)}edAt();edPop(ED.grp.inn,.25);R.shadowMap.needsUpdate=true;render();edWhere()}
-function edLot(b,p){const bs=inG(pick);bs.forEach((o,i)=>{o.al=LAY[i].slice()});const other=bs.find(o=>o!==b&&String(o.al)===String(p));if(other)other.al=b.al;b.al=p;store();edDrop(null);keep();redraw();edSelect({b})}
+function edLot(b,p){const bs=inG(pick);bs.forEach((o,i)=>{o.am=LAY[i].slice()});const other=bs.find(o=>o!==b&&String(o.am)===String(p));if(other)other.am=b.am;b.am=p;store();edDrop(null);keep();redraw();edSelect({b})}
 function edUp(e){const p=ED.press;ED.press=null;if(!p)return!!ED.brush;if(p.go){edEnd(p);edWhere();if(ED.sel)edUI.bar.style.visibility='';return true}
 if(p.brush){if(p.at&&(ED.map=null,ED.map=wayMap(pick),(ED.brush!=='지우개'&&ED.map.get(wkey(...p.at))===ED.brush?ED.map.delete(wkey(...p.at)):edPaint(...p.at)))){edWay();edEnd(p)}return true}
 const h=p.hit,s=ED.sel;if(h&&s&&(h.d?h.d===s.d:h.b===s.b))return true;if(h)edSelect(h,!!h.d);else if(s){edDrop(true);render()}return true}
