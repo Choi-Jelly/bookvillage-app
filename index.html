@@ -7,7 +7,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='4051030175';if(!V)return;
+(()=>{const V='2934249578';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -30,7 +30,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)touched=fal
 addEventListener('pageshow',back);addEventListener('focus',back);look()})();
 </script>
 <script src="i18n.js?v=4186691787"></script>
-<script>{const f={en:'lang/en.js?v=3332870561',ja:'lang/ja.js?v=3321342753',zh:'lang/zh.js?v=2421458710'}[LANG];if(f)document.write('<script src="'+f+'"><\/script>')}</script>
+<script>{const f={en:'lang/en.js?v=2519235817',ja:'lang/ja.js?v=2027702668',zh:'lang/zh.js?v=1755266362'}[LANG];if(f)document.write('<script src="'+f+'"><\/script>')}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -266,7 +266,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="civic.js?v=2766876047"></script>
 <script src="sea.js?v=2671158374"></script>
 <script src="towns.js?v=3913843090"></script>
-<script src="stories.js?v=19205424"></script>
+<script src="stories.js?v=1393703627"></script>
 <script src="marks.js?v=2755911398"></script>
 <script src="places.js?v=3272790540"></script>
 <script src="about.js?v=819753004"></script>
@@ -287,7 +287,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="premium.js?v=3088065551"></script>
 <script src="claysets.js?v=22571401"></script>
 <script src="clayhats.js?v=60623366"></script>
-<script src="dress.js?v=2094431581"></script>
+<script src="dress.js?v=3577493405"></script>
 <script src="film.js?v=395438881"></script>
 <script src="snap.js?v=3806539322"></script>
 <script>
@@ -593,26 +593,33 @@ for(const q of['c','h'])if(color(x[q]))o[q]=x[q];return o}
 const fromKinds=s=>[...String(s||'')].filter(k=>Object.hasOwn(KINDS,k)).slice(0,5).map(k=>({k}));
 // ---------- 책 내용 찾기 (자료는 stories.js) ----------
 const STORY_L=STORY_T.trim().split('\n').map(l=>{const [t,a,h,c,m]=l.split('|');return{t,a,m,h:/^\d+$/.test(h)?+h:h,c:c?c.split(',').map(x=>{const m=x.match(/^(\S+)(?: (.*?))?(?: (#[0-9a-f]{6}))?$/),o={k:m[1]};if(m[2])o.n=m[2];if(m[3])o.c=m[3];return o}):null}});
+// 앱 목록에 없는 이름난 이야기책의 주인공. 짧은 제목은 작가까지 맞아야 같은 책으로 봅니다
+const WHO_L=new Map();for(const l of WHO_T.trim().split('\n')){const [t,a,c]=l.split('|');WHO_L.set(t,(WHO_L.get(t)||[]).concat([{a,c}]))}
+const whoBook=(n,n2,au)=>{const l=WHO_L.get(n)||WHO_L.get(n2);if(!l)return null;const r=au?l.find(x=>au.includes(x.a)):n.length>4?l[0]:null;return r?fromKinds(r.c):null};
 // 앱 목록에서 같은 책 찾기. 판 이름이나 권수만 다른 책도 같은 책으로 봅니다
 function catOf(b,n=norm(b.title)){const of=k=>{const l=BYKEY.get(k)||[];return l.find(x=>same(x,b))||l.find(x=>likeB(x,b))},r=of(n);if(r)return r;const s=n.replace(/제?\d+권?$|[상중하]권?$/,'');if(s!==n&&s.length>1){const l=(BYKEY.get(s)||[]).filter(x=>norm(b.author)&&auOK(x,b));if(l.length)return l[0]}
 if(!BYT1){BYT1=new Map();for(const c of CAT){const k=T1(c.title).c;BYT1.has(k)?BYT1.get(k).push(c):BYT1.set(k,[c])}}return(BYT1.get(T1(b.title).c)||[]).find(x=>same(x,b))||null}
 // 책 한 권의 이야기: h 집, m 마당에 서는 소재, t 색 분위기, c 인물. sure는 책을 알아본 것이고, 아니면 제목이나 분야로 짐작한 것
 // a는 골목을 묶을 때만 쓰는 옛 기준입니다. 집 모양이 바뀌어도 집의 자리는 그대로 있습니다
-function storyOf(b){const id=[b.title,b.author,b.genre,b.kd].join('\n');let r=STORY_M.get(id);if(r)return r;r={h:null,c:null,m:'',t:'',a:null,sure:false};
+function storyOf(b){const id=[b.title,b.author,b.genre,b.kd].join('\n');let r=STORY_M.get(id);if(r)return r;r={h:null,c:null,m:'',t:'',a:null,sure:false,cs:false};
 if(!b.anon&&b.title){const n=norm(b.title),n2=n.replace(/\d+권?$/,''),au=norm(b.author),okA=l=>!l.a||!au||au.includes(norm(l.a)),hit=STORY_L.find(l=>okA(l)&&(n===l.t||n2===l.t||l.t.length>=4&&!/^\d+$/.test(l.t)&&n.includes(l.t))),hp=/해리포터/.test(n)?STORY_L.filter(l=>l.t.startsWith('해리포터')&&l.t.length>4).find(l=>n.includes(l.t.slice(4))):null,L=hp||hit;
 const cat=catOf(b,n),tale=taleOf(b.title),w=STORY_W.find(x=>x[0].test(b.title)),told=STORY.includes(b.genre),look=cat&&cat.look?cat.look.split(','):null,g=about(b);
 r.a=L&&L.h?L.h:w?w[1]:null;
-if(L&&L.c)r.c=L.c;else if(tale.length)r.c=tale.map(k=>({k}));else if(cat&&cat.cast)r.c=fromKinds(cat.cast);else if(w&&told&&w[2]){const l=[...w[2]].filter(k=>KINDS[k]),i=hash(b.title)%Math.min(2,l.length);r.c=[l[i],...l.filter((_,j)=>j!==i)].slice(0,5).map(k=>({k}))}
+// cs는 그 책의 주인공을 아는 것이고, 아니면 제목의 말로 짐작한 것
+const known=L&&L.c||(tale.length?tale.map(k=>({k})):cat&&cat.cast?fromKinds(cat.cast):whoBook(n,n2,au));
+if(known&&known.length){r.c=known;r.cs=true}else if(w&&told&&w[2]){const l=[...w[2]].filter(k=>KINDS[k]),i=hash(b.title)%Math.min(2,l.length);r.c=[l[i],...l.filter((_,j)=>j!==i)].slice(0,5).map(k=>({k}))}
 if(look){r.h=/^\d+$/.test(look[0])?+look[0]:look[0];r.m=look[1]||'';r.t=look[2]||'';r.sure=true}else if(L){r.h=L.h||g.h;r.m=L.m||g.m;r.sure=true}else{r.h=g.h;r.m=g.m;r.sure=g.sure}
 if(typeof r.h==='string'&&!SH[r.h])r.h=g.h}
 if(STORY_M.size>3000)STORY_M=new Map();STORY_M.set(id,r);return r}
-const storyCast=b=>storyOf(b).c,
+const storyCast=b=>storyOf(b).c,storySure=b=>storyOf(b).cs,
+// 주인공을 모르는 책에 사는 보통 사람은 성별과 나이를 말하지 않고 이웃이라고만 부릅니다
+whoName=(b,x)=>x.n||('bgmwoh'.includes(x.k)&&!Array.isArray(b.cast)&&!storySure(b)?'이웃 주민':KINDS[x.k]),
 // 책에 맞는 집. 모양을 직접 고른 책(hx)과 테마 마을은 그대로 둡니다
 storyHouse=b=>b.hx||b.anon||th()?null:storyOf(b).h,
 storyMark=b=>{if(b.anon||th())return'';const m=storyOf(b).m;return MARK[m]?m:''},mkLow=b=>view!=='rail'&&inG(view).length>24?2:false,
 storyLook=b=>{const h=storyHouse(b);return h!==null&&SH[h]?SH[h]:null},
-// 등록할 때 이사 온 이웃. 책의 인물을 아는 책에서는 그 책의 인물일 때만, 우주인은 우주 이야기에서만 씁니다
-nwOf=b=>{if(!KINDS[b.nw])return'';const s=storyCast(b);if(s)return s.some(x=>x.k===b.nw)?b.nw:'';return'우월'.includes(b.nw)&&!spaceB(b)?'':b.nw},
+// 등록할 때 이사 온 이웃. 주인공을 아는 책에서는 쓰지 않고, 제목으로 짐작한 책에서는 짐작한 인물일 때만, 우주인은 우주 이야기에서만 씁니다
+nwOf=b=>{if(!KINDS[b.nw])return'';const s=storyCast(b);if(s)return!storySure(b)&&s.some(x=>x.k===b.nw)?b.nw:'';return'우월'.includes(b.nw)&&!spaceB(b)?'':b.nw},
 spaceB=b=>{const s=storyOf(b);return s.sure&&(s.h==='우주기지'||s.h==='천문대')};
 // 내가 정한 인물이 있으면 그대로, 없으면 책 내용에 맞는 인물, 그것도 없으면 이야기책만 주인공 한 명
 // 책 한 권에는 한 명만 삽니다. 나머지는 후보로 남습니다. 전에 고른 인물(b.who)은 그대로 삽니다
@@ -622,7 +629,7 @@ function allCast(b){if(b.anon)return Array.isArray(b.cast)&&b.status!=='읽고 �
 function allCast0(b){
 const s=storyCast(b);if(s)return dressCast(b,s);
 if(!b.g0&&JOBG[b.genre]&&!STORY.includes(b.genre)){const s=JOBG[b.genre],k=s[hash(b.title+'일')%s.length];return[{k:k==='우'&&!spaceB(b)?'과':k}]}
-return STORY.includes(b.genre)?dressCast(b,[{k:'bgmw'[hash(b.title)%4]}]):[{k:GUEST[hash(b.title)%GUEST.length],guest:1}]}
+return STORY.includes(b.genre)?dressCast(b,[{k:(['소설','추리'].includes(b.genre)?'mwmw':'bgmw')[hash(b.title)%4]}]):[{k:GUEST[hash(b.title)%GUEST.length],guest:1}]}
 const NATURAL=new Proxy({C:'#e39a45',D:'#c98b52',F:'#e0692c',P:'#f0a5a8',R:'#e9e2d8',B:'#7b5236',M:'#9a9aa2',H:'#8a5a34',E:'#b9783f',l:'#6fae5a',L:'#c9b06a',N:'#f4ead8',U:'#f2c94c',I:'#7fb2d9',Y:'#33404d',A:'#5a3a2a',X:'#6b5a74',S:'#ef8354',Q:'#4f7fb0',V:'#4b9e63',t:'#4f9a4a',r:'#8fb3c7',a:'#7ccf7a'},{get:(t,k)=>t[k]||KWHO[k]?.c||(ZNAT[k]&&'#'+ZNAT[k].toString(16).padStart(6,'0'))});
 const dye=(b,i,x)=>x.c||NATURAL[x.k]||DYE[(hash(b.title)+i*3)%DYE.length];
 const inG=g=>{if(!visit)return books.filter(b=>b.genre===g);const a=(visit.books||[]).filter(b=>b.genre===g),done=a.filter(b=>b.status==='완독').length;
@@ -1304,6 +1311,8 @@ const CLOTH2={'티셔츠와 청바지':W1('Hand','Arm','Short','Tee',['Pants',JE
 '우주복':W1('Hand',['Puff',0xf2f4f8],['Puffer',0xf2f4f8],'Space',['Jog',0xf2f4f8],['Rubber',2]),
 '털코트':W1('Hand','Long','Fur','Coat','FurHem','FurLine',['Pants',INK],'Dark')};
 Object.assign(CLOTHES,CLOTH2);
+// 옷장에는 나오지 않는 차림: 청재킷에 치마 대신 바지
+Object.defineProperty(CLOTHES,'청재킷 바지',{value:W1('Hand',['Long',0x5a86bd],['Cuff',0x3f6aa0],['Jacket',0x5a86bd],'Shirt',['Lapel',0x3f6aa0],['Pants',KHAKI],'Shoe')});
 NEW.xo=Object.keys(CLOTH2);
 // ---------- 탈것: 완독한 책의 선물 ----------
 const RIDE=[['taxi','택시','길'],['bike','자전거','길'],['delivery','배달차','길'],['sail','돛단배','물'],['sedan','빨간 승용차','길'],['plane','비행기','하늘'],['police','경찰차','길'],['tractor','트랙터','길'],['speedb','모터보트','물'],['suv','가족 자동차','길'],['heli','헬리콥터','하늘'],['firetruck','소방차','길'],['scooter','스쿠터','길'],['garbage','청소차','길'],['tug','예인선','물'],['ambulance','구급차','길'],['sport','스포츠카','길'],['airship','비행선','하늘'],['kart','꼬마 경주차','길'],['truck','트럭','길'],['fishboat','고깃배','물'],['bus','마을버스','길'],['race','경주차','길'],['ufo','비행접시','하늘'],['van','캠핑 밴','길'],['houseb','물 위의 집','물'],['icecart','아이스크림차','길'],['suvlux','고급 승용차','길'],['rocket','로켓','하늘'],['shovel','굴착기','길'],['flat','짐차','길'],['cargo','화물선','물'],['futurecar','미래 자동차','길'],['liner','유람선','물'],['coach','호박 마차','길']];
@@ -1810,6 +1819,8 @@ Object.assign(ITEMS,CITEM);Object.assign(JOBF,CBODY);Object.assign(OWNACT,CACT);
 // 색에 .5를 더하면 흰색으로 정해진 조각(앞치마, 도복, 조끼, 신발)도 그 색으로 물듭니다
 for(const [k,v] of Object.entries(CKIND)){if(KINDS[k])console.error('겹친 글자',k);KINDS[k]=v[0];const o='만화 '+k;Object.defineProperty(CLOTHES,o,{value:v[1].map(p=>Array.isArray(p)?p.length>1&&typeof p[1]==='string'?p:['Wear',p[0],p[1]+.5]:['Wear',p])});KWHO[k]={y:'짧은 머리',o,fit:[1,1],...v[2]}}
 {const o=Object.entries(KGROUP);for(const [k] of o)delete KGROUP[k];o.forEach(([k,v])=>{KGROUP[k]=v;if(k==='마법 이야기')KGROUP['만화 이야기']=Object.keys(CKIND).join('')})}
+// 이름난 책의 주인공 가운데 새로 그린 사람. 앉은 사람은 sit이고 곁의 물건은 CGROUND에 있습니다
+KINDS.륜='휠체어 탄 작가';KWHO.륜={y:'긴 머리',o:'무늬 스웨터',sit:1,up:.03,fit:[1,1,1],c:'#7f8fb8',d:'#efe6d6',hair:0x2b211c,skin:0xf1c9a5};KGROUP['사람']+='륜';OWNACT.륜=['글을 쓰고 있어요',null,'hold'];CGROUND.륜=powerChair;
 clayKinds();
 for(const k in SH)HX[k]=SH[k].f;Object.assign(FIT,SFIT);
 // 새로 생긴 것을 그 책의 마을 둘레 빈터에 놓습니다
@@ -2026,7 +2037,7 @@ if(yOn(b))txt.append(yMark(b));box.append(coverEl(b),txt);$('card').replaceChild
 if(b.memo){const m=el('p',b.memo,'bmemo');$('card').append(m);if(m.scrollHeight>m.clientHeight+2){const q=btn('더 보기',()=>{const on=m.classList.toggle('all');q.textContent=on?'접기':'더 보기';q.setAttribute('aria-expanded',on)},'mopen');q.setAttribute('aria-expanded',false);$('card').append(q)}}
 const main=st==='완독'?['들어가기',()=>enterRoom(b)]:st==='읽고 싶음'&&!visit?['읽기 시작',()=>startRead(b)]:null;
 if(main)$('card').append(btn(...main,'go bgo'));if(more.firstChild)$('card').append(more)}
-function meet(a){sel=a;render();greet(a);goHome(a);const x=a.x;if(a.me1){const b=a.bk;card(x.n||'나',[b?`『${b.title}』 읽는 중`:'',visit?'':ptText(points().left)],[...(visit?[]:[['꾸미기',shopOpen,'go']]),['산책하기',()=>setMode('walk')],...(b?[['이 책 보기',()=>showBook(b)]]:[])]);return}if(a.npc){card(a.npc,[],[]);return}card(x.n||`${KINDS[x.k]} 주민`,[x.guest?`『${a.b.title}』 집에 놀러 온 손님`:`『${a.b.title}』에 사는 ${KINDS[x.k]}`,!visit&&!x.guest&&a.b.memo?`“${short(a.b.memo.replace(/\s+/g,' '),70)}” 이 말을 아직 기억해요.`:'',x.f],visit||room?[]:[['이 책 보기',()=>showBook(a.b),'go']])}
+function meet(a){sel=a;render();greet(a);goHome(a);const x=a.x;if(a.me1){const b=a.bk;card(x.n||'나',[b?`『${b.title}』 읽는 중`:'',visit?'':ptText(points().left)],[...(visit?[]:[['꾸미기',shopOpen,'go']]),['산책하기',()=>setMode('walk')],...(b?[['이 책 보기',()=>showBook(b)]]:[])]);return}if(a.npc){card(a.npc,[],[]);return}const kn=whoName(a.b,{k:x.k});card(x.n||(kn==='이웃 주민'?kn:`${kn} 주민`),[x.guest?`『${a.b.title}』 집에 놀러 온 손님`:`『${a.b.title}』에 사는 ${kn}`,!visit&&!x.guest&&a.b.memo?`“${short(a.b.memo.replace(/\s+/g,' '),70)}” 이 말을 아직 기억해요.`:'',x.f],visit||room?[]:[['이 책 보기',()=>showBook(a.b),'go']])}
 
 // ---------- 인물 그림 ----------
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=(t,tag)=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/\s/g,'').match(new RegExp(tag+'\\.([A-Za-z0-9+/=]+)'))[1]))));
@@ -2200,7 +2211,7 @@ if(!books.includes(b)||editing===b||id(b)!==k||(+b.pages||0)!==pg)continue;tried
 if(a.length!==1)continue;const c=a[0];let did=false;if(!b.author&&c.author){b.author=c.author;did=true}if(!ptPages(b)&&c.pages&&!(BYKEY.get(t)||[]).some(x=>likeB(x,b))){b.pages=String(c.pages);if(b.status==='완독')b.page=b.pages;did=true}n+=did}
 if(L.length)try{localStorage.setItem('libtry',JSON.stringify(tried))}catch(e){}
 if(n&&store()){list();stats();if(calm())redraw()}return n}
-fetch('books.json?v=570559013').then(r=>r.ok?r.json():Promise.reject()).then(a=>{
+fetch('books.json?v=741252607').then(r=>r.ok?r.json():Promise.reject()).then(a=>{
 CAT=index(a.filter(x=>Array.isArray(x)&&x[0]).map(([title,author,genre,publisher,pages,cast,look])=>({cast,look,title:String(title),author:String(author||''),genre:Object.hasOwn(G,genre)?genre:'',publisher:publisher||'',pages:pages||0})).concat(LBOOKS));
 keyed();CATOK=true;plKept();draw();if($('title').value&&!editing&&!finding)$('title').oninput()}).catch(()=>{}).then(()=>{if(sync().life.length)redraw();setTimeout(()=>libFill().then(auFill).then(puFill).then(kdFill),4000)});
 function store(){ySoon();uiSoon();try{localStorage.setItem('books',JSON.stringify(books));return true}catch(e){return false}}
@@ -2544,9 +2555,9 @@ function wallClockAt(){const w=world,g=new THREE.Group();g.position.set(2.62,-2.
 // 물건 하나를 크기에 맞춰 찍습니다
 function shot(v,fn,lawn){const s=new THREE.Scene(),g=bake(fn),cm=new THREE.PerspectiveCamera(30,1,.1,80);let m=.4,top=.5;g.children.forEach(o=>{const p=o.geometry.attributes.position.array;for(let i=0;i<p.length;i+=3){m=Math.max(m,Math.abs(p[i]),Math.abs(p[i+2]));top=Math.max(top,p[i+1])}});m=Math.max(m*1.15,top*.62);s.add(new THREE.HemisphereLight(0xe6f1ff,0x77705c,.7));const l=new THREE.DirectionalLight(0xffeccb,.56);l.position.set(-3.5,6,5);s.add(l);g.rotation.y=.4;s.add(g);
 if(lawn){const c=new THREE.Mesh(new THREE.CylinderGeometry(m*1.12,m*1.16,.1,48),new THREE.MeshStandardMaterial({color:0x93c98d,roughness:1}));c.position.y=-.07;const d=new THREE.Mesh(new THREE.CircleGeometry(m*.92,40),new THREE.MeshBasicMaterial({color:0x2d5b3c,transparent:true,opacity:.2,depthWrite:false}));d.rotation.x=-1.571;d.position.set(.35,-.015,-.1);s.add(c,d)}cm.position.set(0,m*1.9+top*.4,m*4.2);cm.lookAt(0,top*.46,0);picDraw(v,s,cm);drop(g)}
-function party(b,who,got,many){reels=[];const box=$('pbody'),out=[],ext=[],fresh1=b&&hasGift(b,'인');if(many){out.push(el('h2',`${many.length}권을 등록했어요!`),el('p',`${[...new Set(many.map(x=>x.genre))].slice(0,3).join(', ')} 마을에 건물이 들어섰어요.`));if(got.kinds.length){const row=el('div','','cast');out.push(row,el('p',`새 인물 ${got.kinds.length}명이 이사 왔어요.`));ext.push(()=>got.kinds.slice(0,3).forEach(k=>{const v=canv(300);row.append(v);reel(v,{k,c:NATURAL[k]||DYE[hash(k)%8],z:1})}))}b=many[many.length-1]}const nm=x=>x.n||KINDS[x.k];
+function party(b,who,got,many){reels=[];const box=$('pbody'),out=[],ext=[],fresh1=b&&hasGift(b,'인');if(many){out.push(el('h2',`${many.length}권을 등록했어요!`),el('p',`${[...new Set(many.map(x=>x.genre))].slice(0,3).join(', ')} 마을에 건물이 들어섰어요.`));if(got.kinds.length){const row=el('div','','cast');out.push(row,el('p',`새 인물 ${got.kinds.length}명이 이사 왔어요.`));ext.push(()=>got.kinds.slice(0,3).forEach(k=>{const v=canv(300);row.append(v);reel(v,{k,c:NATURAL[k]||DYE[hash(k)%8],z:1})}))}b=many[many.length-1]}const nm=x=>{const n=whoName(b,x);return n==='이웃 주민'?'새 이웃':n};
 if(many);else if(who.length){const row=el('div','','cast');out.push(row);const names1=who.map(nm);ext.push(()=>who.slice(0,3).forEach((x,i)=>{const v=canv(300);row.append(v);reel(v,{...x,c:dye(b,i,x),z:1})}));
-out.push(el('h2',b.gv&&!fresh1&&!storyCast(b)?`${josa(names1[0],'이','가')} 새 집에 살아요!`:who[0].guest?`마을에 ${josa(names1[0],'이','가')} 놀러 왔어요!`:`마을에 ${josa(names1.slice(0,3).join(', '),'이','가')} 찾아왔어요!`));out.push(el('p',`『${b.title}』 ${who[0].guest?'집을 구경하러 온 손님이에요.':storyCast(b)?'속에서 걸어 나왔어요.':b.gv&&!fresh1?'이미 만난 이웃이 이 집을 골랐어요.':JOB[who[0].k]||who[0].k===b.nw?'덕분에 새 이웃이 이사 왔어요.':'속에서 걸어 나왔어요.'}`))}
+out.push(el('h2',b.gv&&!fresh1&&!storyCast(b)?`${josa(names1[0],'이','가')} 새 집에 살아요!`:who[0].guest?`마을에 ${josa(names1[0],'이','가')} 놀러 왔어요!`:`마을에 ${josa(names1.slice(0,3).join(', '),'이','가')} 찾아왔어요!`));out.push(el('p',`『${b.title}』 ${who[0].guest?'집을 구경하러 온 손님이에요.':storySure(b)?KWHO[who[0].k]?.sit?'속에서 나왔어요.':'속에서 걸어 나왔어요.':b.gv&&!fresh1&&!storyCast(b)?'이미 만난 이웃이 이 집을 골랐어요.':'덕분에 새 이웃이 이사 왔어요.'}`))}
 else out.push(el('h2',b.status==='완독'?'건물이 완성됐어요!':'마을에 새 터가 생겼어요!'),el('p',`『${b.title}』`));
 if(!many&&b.gv){const l=[...b.gv].filter(t=>t!=='인'),fin=(b.status||'완독')==='완독';if(!fin)out.push(el('p',`다 읽으면 ${l.map(t=>GV[t]).join('과 ').replace('꾸미기과','꾸미기와')} 선물이 열려요.`,'gt0'))}
 gifts(got,out,ext);
@@ -2557,8 +2568,8 @@ function confetti(){const c=$('conf');c.replaceChildren();if(still.matches)retur
 // 등록하거나 다 읽었을 때
 // 새 책에는 아직 만나지 않은 인물이 옵니다. 그 책의 인물을 먼저 고르고, 모두 만났으면 직업인이 이웃으로 이사 옵니다
 function newcomer(b){const g0=b.gv;drawGift(b);if(b.status==='읽고 싶음'||Array.isArray(b.cast)||b.who>=0||nwOf(b)||b.anon)return;const seen=new Set();for(const o of books)if(o!==b)for(const x of castOf(o))seen.add(x.k);const own1=storyCast(b);
-// 책 내용을 아는 책에는 그 책의 인물이 옵니다. 따로 적어 둔 책은 늘 주인공, 나머지는 아직 만나지 않은 인물부터
-if(own1){const i=own1[0].n?0:Math.max(0,own1.findIndex(x=>!seen.has(x.k)));if(i)b.who=i;if(!seen.has(own1[i].k)&&(!g0||g0.includes('인'))&&b.gv&&!b.gv.includes('인'))b.gv='인'+b.gv[1];return}
+// 주인공을 아는 책에는 늘 그 주인공이 옵니다. 제목으로 짐작한 책에는 짐작한 인물 가운데 아직 만나지 않은 인물부터
+if(own1){const i=storySure(b)?0:Math.max(0,own1.findIndex(x=>!seen.has(x.k)));if(i)b.who=i;if(!seen.has(own1[i].k)&&(!g0||g0.includes('인'))&&b.gv&&!b.gv.includes('인'))b.gv='인'+b.gv[1];return}
 // 내용을 모르는 책에는 그 분야에 어울리는 인물만 부릅니다. 인물 선물이 뽑히지 않았으면 이미 만난 이웃 가운데서 찾습니다
 const a=allCast0(b),h=hash(b.title),pool=[...(STORY_N[b.genre]||JOBG[b.genre]||'')].filter(k=>KINDS[k]&&(k!=='우'||spaceB(b))),old=b.gv&&!b.gv.includes('인');
 if(old){if(a.some(x=>seen.has(x.k)))return;const u=pool.filter(k=>seen.has(k));if(u.length){b.nw=u[h%u.length];return}b.gv='인'+b.gv[0]}

@@ -33,9 +33,11 @@ const DRESS=[
 DRESSG={추리:12,어린이:[['bk',{tn:'새싹'}],['gk',{tn:'곰'}],['k',{o:'멜빵바지',t:'풍선'}],['k',{tn:'체크'}],['k',{o:'줄무늬 티',p:'모자',t:'비눗방울'}],['gk',{tn:'노랑'}],['k',{o:'공룡 옷'}]]},
 DRESS0=[['gw',{tn:'체크'}],['bm',{tn:'파랑'}],['gw',{tn:'노랑'}],['bm',{tn:'초록'}],['gw',{tn:'보라'}],['bk',{tn:'운동'}],['gwk',{tn:'음악'}],['ka',{o:'후드티',t:'책'}],['ka',{o:'청재킷',t:'커피'}],['ka',{o:'줄무늬 티',p:'베레모'}],['as',{o:'무늬 스웨터',p:'둥근 안경',t:'커피'}],['as',{o:'트렌치코트',t:'책'}],['ka',{o:'멜빵바지',p:'모자'}],['s',{o:'무늬 스웨터',p:'베레모',t:'지팡이'}],['s',{o:'청재킷',p:'모자',t:'꽃'}]],
 DRHAIR={b:['짧은 머리','단정한 머리','곱슬머리','넘긴 머리'],m:['짧은 머리','단정한 머리','넘긴 머리','곱슬머리'],g:['양갈래','긴 머리','포니테일','올림머리','곱슬머리'],w:['긴 머리','올림머리','포니테일','단정한 머리']},DRCOL=['#4f3226','#33241f','#3a2620','#2b211c','#6b4528','#7d5030'],DRMEMO=new Map(),
+// 치마가 든 옷은 소년, 신사, 할아버지가 입을 때 바지 차림으로 바꿉니다
+NOSKIRT={원피스:'무늬 스웨터','앞치마 원피스':'멜빵바지',청재킷:'청재킷 바지'},
 WHOG={b:'bk',g:'gk',m:'ma',w:'wa',o:'os',h:'hs'};
 function dressOne(b,x,i){const G=WHOG[x.k];if(!G||x.o||x.y||x.tn||x.p&&x.p!=='없음')return x;const t=String(b.title||''),h=hash(t+'옷'+i),fit=a=>a.filter(([w])=>[...G].some(c=>w.includes(c))),hit=b.anon?null:DRESS.find(([r,a])=>r.test(t)&&fit(a).length);let L=hit?fit(hit[1]):[];if(!L.length){const g=DRESSG[b.genre];L=g?fit(typeof g==='number'?DRESS[g][1]:g):[]}if(!L.length)L=fit(DRESS0);if(!L.length)return x;
-const q={...L[h%L.length][1]},H=DRHAIR[x.k];if(x.t)delete q.t;if(H&&!q.tn){q.y=q.y||H[(h>>3)%H.length];if(!x.h)q.h=q.h||DRCOL[(h>>5)%DRCOL.length]}
+const q={...L[h%L.length][1]},H=DRHAIR[x.k];if('bmo'.includes(x.k)&&NOSKIRT[q.o])q.o=NOSKIRT[q.o];if(x.t)delete q.t;if(H&&!q.tn){q.y=q.y||H[(h>>3)%H.length];if(!x.h)q.h=q.h||DRCOL[(h>>5)%DRCOL.length]}
 // 그림 속 차림도 어른이 입을 때는 머리 모양을 바꿔 아이와 구분합니다
 if(q.tn&&'mw'.includes(x.k))q.y=H[(h>>3)%2];return{...x,...q}}
 function dressCast(b,a){const k=b.title+'|'+b.genre+'|'+(b.g0||'')+'|'+a.map(x=>x.k).join('');let v=DRMEMO.get(k);if(!v){if(DRMEMO.size>900)DRMEMO.clear();v=a.map((x,i)=>dressOne(b,x,i));DRMEMO.set(k,v)}return v}
