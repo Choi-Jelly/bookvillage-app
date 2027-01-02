@@ -8,11 +8,13 @@ const live=(o,k,q={})=>{o.userData.mv={k:LV[k],p:q.p||[o.position.x,o.position.y
 // uT 시각(초), uW 바람 세기, uC 시침과 분침의 각도, uN 밤이면 1, uHop 방금 누른 집 (x, z, 눌린 정도)
 const LIVE={uT:{value:0},uW:{value:1},uC:{value:new THREE.Vector2()},uN:{value:0},uHop:{value:new THREE.Vector3()}};
 const LIVE_HEAD=`
-attribute vec4 aP;attribute vec4 aQ;uniform float uT,uW,uN;uniform vec2 uC;varying float vWin;
+attribute vec4 aP;attribute vec4 aQ;uniform float uT,uW,uN;uniform vec2 uC;uniform vec3 uShk,uMe;varying float vWin;
 vec3 lvTurn(vec3 v,vec3 a,float r){float c=cos(r),s=sin(r);return v*c+cross(a,v)*s+a*dot(a,v)*(1.-c);}
 `,LIVE_MOVE=`
 vWin=1.;{float K=floor(aP.w+.001),H=fract(aP.w+.001)*6.2832,M=length(aQ.xyz),t=uT*aQ.w;vec3 A=aQ.xyz/max(M,1e-5),d=transformed-aP.xyz;
-if(K<1.5){float h=max(0.,d.y),g=.6+.4*sin(uT*.43+aP.x*.35);transformed.x+=sin(t*1.7+H+aP.x*.6)*h*h*M*uW*g;transformed.z+=cos(t*1.2+H+aP.z*.6)*h*h*M*.6*uW*g;}
+if(K<1.5){float h=max(0.,d.y),g=.6+.4*sin(uT*.43+aP.x*.35);transformed.x+=sin(t*1.7+H+aP.x*.6)*h*h*M*uW*g;transformed.z+=cos(t*1.2+H+aP.z*.6)*h*h*M*.6*uW*g;
+if(uShk.z!=0.&&distance(aP.xz,uShk.xy)<.3)transformed.x+=sin(uT*34.)*h*uShk.z;
+if(uMe.z>0.){vec2 q=aP.xz-uMe.xy;float r=length(q);transformed.xz+=q/max(r,.05)*(1.-smoothstep(.15,.62,r))*min(M,.8)*h*1.1;}}
 else if(K<2.5)transformed=aP.xyz+lvTurn(d,A,t+H);
 else if(K<3.5){float s=max(0.,dot(d,A));vec3 n=normalize(cross(A,vec3(0.,1.,0.)));if(abs(A.y)>.9)n=vec3(0.,0.,1.);transformed+=n*sin(s*13.-t*6.*uW+H)*s*.34*M;transformed.y-=s*s*.35*(1.-abs(A.y))*(1.5-min(uW,1.4));}
 else if(K<4.5){float f=fract(t+H/6.2832),z=smoothstep(0.,.14,f)*(.55+f*1.1)*(1.-smoothstep(.62,1.,f));transformed=aP.xyz+d*z+vec3(sin(f*4.+H)*.05+f*f*.42*uW,f*M,cos(f*3.+H*2.)*.05);}
