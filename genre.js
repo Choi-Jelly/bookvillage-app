@@ -39,6 +39,6 @@ if(n===325&&(/^21|^04|^2$|^211/.test(d)||/성공|습관|자기|일하는|직장|
 if(x===32)return'경제/경영';if(k.startsWith('331.18'))return'자기계발';if(x===38)return'인문·역사';if(h===3)return'사회·정치';
 if(h===4)return'과학';
 if(x===51)return/간호|임상|학$/.test(t)?'전문서적':'건강';if(n===594)return'요리';if(x===59)return'취미/실용/스포츠';
-if(k.startsWith('539.9'))return'과학';if(n===540)return'예술';if(h===5)return'전문서적';
+if(k.startsWith('539.9'))return'과학';if(n===540)return'예술';if(n>524&&n<528)return'취미/실용/스포츠';if(h===5)return'전문서적';
 if(x===69)return'취미/실용/스포츠';if(h===6)return'예술';if(x===98)return'여행';return'인문·역사'}
 return{kind,words}})();

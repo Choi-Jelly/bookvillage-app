@@ -172,3 +172,9 @@ body[data-t="마을"] #tip:not([hidden]){bottom:calc(var(--tabh) + var(--dock,0p
 .soon>.go{display:block;width:calc(100% - 36px);min-height:48px;margin:12px 18px 0}
 #casemsg:empty{display:none}
 #guide #gview{display:block;width:190px;height:190px;border-radius:24px}
+
+/* 장르 다시 정하기 */
+#regd{width:min(520px,calc(100% - 20px));max-height:86dvh;border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:16px;overflow-y:auto}
+#regd .dh{gap:10px}#regd h2{flex:1;outline:none;margin:0}#regl h3{margin:18px 0 0;font-size:1.05rem}
+#toolh+.rows{margin-bottom:10px}#regok{position:sticky;bottom:0;width:100%;min-height:50px;box-shadow:0 18px 0 6px var(--bg)}#regun{width:100%;min-height:48px}
+.rg{grid-template-columns:minmax(0,1fr) 7.6em;align-items:center;margin:8px 0}.rg label{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;min-height:44px;align-items:center;margin:0}.rg select{margin:0;padding:8px}
