@@ -66,7 +66,7 @@ for(const [k,l] of ACH){const ul=el('ul','','achl');for(const x of L.filter(x=>x
 // 새로 이룬 업적은 아래에 한 줄로만 알립니다. 여러 권을 한꺼번에 넣어 많이 이뤘으면 개수만 적습니다
 let achHad=null,uiT=0;
 function achTell(){const now=new Set(achNow().filter(x=>x.ok).map(x=>x.n)),add=achHad?[...now].filter(n=>!achHad.has(n)):[];if(add.length&&(FE||document.querySelector('dialog[open]')||!$('tip').hidden)){uiSoon(1200);return}achHad=now;if(add.length){tip(add.length>1?`업적 ${add.length}개를 이뤘어요`:`업적 '${add[0]}'`);clearTimeout(tipT);tipT=setTimeout(()=>$('tip').hidden=true,4000)}}
-function uiSoon(ms=60){clearTimeout(uiT);uiT=setTimeout(()=>{if(visit||!$('dayb'))return;dayView();uiSync();achTell();if(!$('achbox').hidden)achView()},ms)}
+function uiSoon(ms=60){clearTimeout(uiT);uiT=setTimeout(()=>{if(visit||!$('dayb'))return;dayView();uiSync();achTell();plTell();if(!$('achbox').hidden)achView()},ms)}
 
 // ---------- 계절 ----------
 // 저절로: 오늘 날짜의 계절. 완독 권수가 차면 계절을 직접 고를 수 있고, 고른 계절은 땅빛, 나무, 날리는 잎에 나타납니다
@@ -95,7 +95,7 @@ function guidePic(v,x){if(typeof x!=='string'){drawFigure(v,{h:undefined,p:'없�
 shot(v,()=>{if(x==='도서관')libraryHouse();else if(x==='집')bookHouse(b('완독'));else if(x==='공사')bookHouse(b('읽는 중'));else if(x==='나무'){thing('treeA',-.9,0,-.4,1.9,.4);thing('pine',.7,0,-.7,2.1,1);thing('treeB',.95,0,.6,1.3,2);lampAt(-.1,.5);for(const [a,c,k] of[[-.7,.7,0xf48fb1],[-.4,1,0xf5c542],[.3,1,0xe8574a],[-1.1,.4,0xffffff]])flower0(a,0,c,k,false)}else{pick=x;build(x,1)}},true);pick=old}
 
 // ---------- 시작 ----------
-function uiStart(){$('menub').onclick=$('hname').onclick=menuOpen;$('vmx').onclick=()=>$('vmenu').close();$('vmenu').addEventListener('click',e=>{if(e.target===$('vmenu'))$('vmenu').close()});$('hback').onclick=()=>openTile($('genres').firstElementChild);$('hpt').onclick=shopOpen;
+function uiStart(){$('menub').onclick=$('hname').onclick=menuOpen;$('vmx').onclick=()=>$('vmenu').close();$('vmenu').addEventListener('click',e=>{if(e.target===$('vmenu'))$('vmenu').close()});$('hback').onclick=()=>openTile($('genres').firstElementChild);$('hpt').onclick=shopOpen;plStart();
 $('status').addEventListener('change',stSync);
 // 잠깐 뜨는 안내는 몇 초 뒤에 사라집니다. 산책, 마을 옮기기, 여행 중의 안내는 남습니다
 let t=0;new MutationObserver(()=>{clearTimeout(t);if($('info').textContent)t=setTimeout(()=>{if(!moving&&!TR)$('info').textContent=''},mode==='walk'?7000:4500)}).observe($('info'),{childList:true,characterData:true,subtree:true});
