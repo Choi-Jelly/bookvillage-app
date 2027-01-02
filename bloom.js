@@ -3,7 +3,7 @@
 // 기록에서 늘 다시 셉니다. 저장하는 것은 이 휴대폰에서 이미 피는 모습을 본 쪽수(localStorage의 'bloom')뿐이고, 새로 읽은 만큼만 눈앞에서 피어납니다.
 // 다음에 무엇이 피는지, 얼마나 남았는지는 어디에도 적지 않습니다(성장 미리보기 금지).
 // 이 파일은 index.html의 본문보다 먼저 읽히고, index.html의 함수는 불릴 때 찾아 씁니다.
-const BLP=20,BLH=15,BLCRANE=500; // 꽃 한 무더기의 쪽수, 한 집의 가장 많은 무더기, 종이학 한 마리의 쪽수
+const BLP=20,BLH=15,BLCRANE=[500,3000,10000,25000,50000]; // 꽃 한 무더기의 쪽수, 한 집의 가장 많은 무더기, 종이학이 한 마리씩 느는 쪽수
 // 이 책으로 마을이 물드는 쪽수. 쪽수를 모르는 완독 책은 200쪽으로 봅니다
 const blPages=b=>{const s=b.status||'완독';if(s==='읽고 싶음')return 0;const p=Math.max(0,Math.floor(+b.page)||0);return Math.min(3000,s==='완독'?ptPages(b)||p||200:p)};
 const blId=b=>hash(b.genre+'\n'+b.title+'\n'+(b.author||'')).toString(36);
@@ -99,10 +99,10 @@ function blDone(){const L=BL.new;BL.new=[];BL.t=0;let ch=false;const s=blSeen();
 function blGo(){const b=BL.go;BL.go=null;if(!b||!R||BOOT||visit||room||mode||TR||FE||!books.includes(b))return;goVillage(b.genre);const i=inG(b.genre).indexOf(b);if(i<0)return;pan=lotAt(b.genre,LAY[i]).map((v,k)=>v-mid[k]);zoom=.5;render()}
 
 // ---------- 종이학 ----------
-// 500쪽마다 한 마리. 종이를 접은 학이 마을 위를 천천히 돕니다. 한 덩어리로 그려 물체 하나 값만 듭니다
+// 첫 500쪽에 한 마리가 오고 그 뒤로는 드물게 늘어 많아야 다섯 마리(BLCRANE). 더 늘리면 하늘이 어수선해집니다. 종이를 접은 학이 마을 위를 천천히 돕니다. 한 덩어리로 그려 물체 하나 값만 듭니다
 let CRG=null;
 function craneG(){if(CRG)return CRG;const V={h:[0,.11,.34],k:[0,.15,.2],n:[0,0,.1],t:[0,.15,-.34],b:[0,-.05,0],u:[0,.045,0],l:[-.4,.06,-.03],r:[.4,.06,-.03],f:[0,.02,.13],e:[0,.02,-.13]},F='f u l,e l u,f r u,e u r,f l b,e b l,f b r,e r b,n k h,f k n,e t u,e b t,f b k'.split(','),P=[];for(const t of F)for(const k of t.split(' '))P.push(...V[k]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.computeVertexNormals();return CRG=g}
-function birds(v,x,z,rad,y,k){const n=Math.min(160,Math.floor(v/BLCRANE));if(!n)return;const mat=new THREE.MeshStandardMaterial({color:0xffffff,side:2,roughness:1,emissive:env.night?0x30303c:0x3a3834});dress(mat,'종이학',q=>{q.uniforms.uT=LIVE.uT;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>','#include <begin_vertex>\n{float H=fract(instanceMatrix[1].y*97.3)*6.2832;float gl=smoothstep(-.5,.4,sin(uT*.5+H));transformed.y+=abs(transformed.x)*(.25+sin(uT*6.5+H)*.75*gl);}')});
+function birds(v,x,z,rad,y,k){const n=BLCRANE.filter(q=>v>=q).length;if(!n)return;const mat=new THREE.MeshStandardMaterial({color:0xffffff,side:2,roughness:1,emissive:env.night?0x30303c:0x3a3834});dress(mat,'종이학',q=>{q.uniforms.uT=LIVE.uT;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>','#include <begin_vertex>\n{float H=fract(instanceMatrix[1].y*97.3)*6.2832;float gl=smoothstep(-.5,.4,sin(uT*.5+H));transformed.y+=abs(transformed.x)*(.25+sin(uT*6.5+H)*.75*gl);}')});
 const m=new THREE.InstancedMesh(craneG(),mat,n);m.frustumCulled=false;m.castShadow=false;const C=[0xfffdf6,0xf9c6d2,0xffe3a0,0xbfe0f2,0xd8ccf6,0xc9e8cf],c=new THREE.Color(),L=[];for(let i=0;i<n;i++){const r=(Math.sin(i*12.9898)*43758.5453%1+1)%1,q=(Math.sin(i*78.233)*12543.123%1+1)%1;m.setColorAt(i,c.setHex(C[i%6]));L.push({a:i*2.39996,r:rad*(.28+.72*Math.sqrt((i+.5)/Math.max(n,12))),y:y*(1+.55*q),v:(.1+.07*r),k:k*(.8+.35*q),w:r*6.28})}
 world.add(m);BL.birds={m,L,x,z,t:LIVE.uT.value};birdTick(0)}
 const bM=new THREE.Matrix4(),bQ=new THREE.Quaternion(),bE=new THREE.Euler(0,0,0,'YXZ'),bP=new THREE.Vector3(),bS=new THREE.Vector3();
