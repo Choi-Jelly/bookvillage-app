@@ -7,7 +7,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='2929431743';if(!V)return;
+(()=>{const V='4231243711';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -262,7 +262,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="alive.js?v=306339708"></script>
 <script src="homes.js?v=234672625"></script>
 <script src="alley.js?v=3264436106"></script>
-<script src="cozy.js?v=2216303972"></script><script src="hood.js?v=643582915"></script><script src="bloom.js?v=3692731530"></script>
+<script src="cozy.js?v=2489706435"></script><script src="hood.js?v=643582915"></script><script src="bloom.js?v=3692731530"></script>
 <script src="halls.js?v=758829769"></script>
 <script src="civic.js?v=2766876047"></script>
 <script src="sea.js?v=2671158374"></script>
@@ -273,7 +273,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="about.js?v=819753004"></script>
 <script src="comics.js?v=2618849411"></script>
 <script src="clay.js?v=27383626"></script>
-<script src="folk.js?v=1314647657"></script>
+<script src="folk.js?v=1502323736"></script>
 <script src="clayzoo.js?v=374941286"></script>
 <script src="softpic.js?v=471183153"></script>
 <script src="ui.js?v=938494397"></script>
@@ -497,7 +497,7 @@ const PETK=k=>Object.hasOwn(ZOO,k);
 // 자세 고르기: t는 0~1 사이 되풀이
 function pose(g,act,t=0){const k=g.userData.kay;if(k&&k.skip&&k.f>=0)return;if(k&&k.body){k.g=g;if(k.hr)folkMove(k,k.sit?'sitread':act,t)}if(!k){const w=g.userData.walk;if(w){const i=act==='walk'||act==='Walking_A'||act==='Run'?Math.round(Math.sin(t*6.283)*2)+2:2;if(w.at!==i){w.at=i;const n=w.make(i);w.mesh.children.forEach((m,j)=>{if(n.children[j])m.geometry=n.children[j].geometry})}}return}
 if(k.L.pet){act={Walking_A:'walk',Run:'walk',read:'Idle',sitread:'Idle',work:'Cheer',hold:'Idle',wave:'Cheer'}[act]||act;const [s,n]=k.L.pet.f[act],hf=still.matches||k.far?1:2,f=s+Math.floor((t%1+1)%1*n*hf)/hf%n;if(k.f!==f){k.f=f;k.mesh.geometry=kayGeo(k.L,f,k.far)}return}
-if(k.sit)act='sitread';const [s,n]=PEOPLE.f[act],hf=n<2||still.matches?1:k.smooth?4:k.far?1:2,f=s+Math.floor((t%1+1)%1*n*hf)/hf%n;if(k.f===f)return;k.f=f;k.mesh.geometry=kayGeo(k.L,f,k.far);const a=bonePose(f);k.top.position.set(a.at[0]*k.fit[1],a.at[1]*k.fit[2],a.at[2]*k.fit[1]);k.top.rotation.set(...a.hr);if(k.body&&!k.hr){k.hr=a.hr;folkMove(k,act,t)}k.hr=a.hr;if(k.fit){k.top.position.y+=k.up;k.mesh.position.y=k.up}if(k.item){k.item.position.set(...a.hand);if(k.fit){k.item.position.x*=k.fit[1];k.item.position.y*=k.fit[2]||1;k.item.position.y+=k.up}if(k.item.userData.turn)k.item.rotation.set(...a.gr)}}
+if(k.sit)act='sitread';const [s,n]=PEOPLE.f[act],hf=n<2||still.matches?1:k.smooth||act==='wave'&&!k.far?4:k.far?1:2,f=s+Math.floor((t%1+1)%1*n*hf)/hf%n;if(k.f===f)return;k.f=f;k.mesh.geometry=kayGeo(k.L,f,k.far);const a=bonePose(f);k.top.position.set(a.at[0]*k.fit[1],a.at[1]*k.fit[2],a.at[2]*k.fit[1]);k.top.rotation.set(...a.hr);/* 자세가 바뀐 그 순간에도 고개 각도에 몸짓을 얹습니다. 빼면 자세가 바뀔 때마다 고개가 덜덜 떨립니다 */k.hr=a.hr;if(k.body)folkMove(k,act,t);if(k.fit){k.top.position.y+=k.up;k.mesh.position.y=k.up}if(k.item){k.item.position.set(...a.hand);if(k.fit){k.item.position.x*=k.fit[1];k.item.position.y*=k.fit[2]||1;k.item.position.y+=k.up}if(k.item.userData.turn)k.item.rotation.set(...a.gr)}}
 const kept=g=>{g.traverse(o=>{o.userData.keep=true;o.castShadow=false});return g};
 // 표정: 눈, 눈썹, 입을 따로 그려 바꿔 끼웁니다
 function faceMesh(e,hair,brow,iris){const k='face'+HDQ+[e,hair,brow,iris].join();if(FIG[k])return FIG[k].clone();return(FIG[k]=kept(bake(()=>{const D=0x1c1c24,X=.082,Y=EYEY+.002,Z=fz(.082,EYEY)+.003,DY=-.012,Z0=fz(0,.06)+.001,arc=(x,y,r,up,c,w)=>{const m=x===0,q=mesh(new THREE.TorusGeometry(r,w||(m?.0054:.0062),HDQ?12:6,HDQ?36:12,2.44),c||(m?0x9a3c33:0x2c1c17),x,y+(m?DY:0),m?Z0+.001:Z-.001);q.rotation.z=up?.35:3.49;q.scale.set(1,.9,.6);if(!m){const g=new THREE.Group();world.add(g);g.add(q)}},eye=(s,k=1,dx=0,dy=0)=>{const q=fkBall(.0222*k,.0318*k,.0128,0x2c1c17,s*X+dx,Y+dy-.002,Z-.0045);q.rotation.y=s*.36;const h=fkBall(.0052*k,.0066*k,.002,0x6e5a50,s*X+dx-.0055,Y+dy+.0135*k,Z+.0078);h.rotation.y=s*.3},eyes=(k,dx,dy)=>{eye(-1,k,dx,dy);eye(1,k,dx,dy)},one=(s,y,t)=>{if(!brow)return;bw(s,y,t)},bw=(s,y,t)=>{const x=s*X*1.02,Y1=y+.014,q=mesh(new THREE.TorusGeometry(.03,.0046,HDQ?12:5,HDQ?24:8,1.3),blend(hair,0xc98a68,.4),0,0,0);q.geometry.rotateZ(.946);q.geometry.translate(0,-.03,0);q.scale.set(.85,.75,.9);q.rotation.set(-.22,s*.36,t);q.position.set(x,Y1,fz(x,Y1)+.0015)},
@@ -863,7 +863,7 @@ function place(a){if(a.fix){a.g.position.set(a.fix[0],a.sit?a.g.userData.kay?(a.
 const FEEL={낮:'기본 기본 웃음 웃음 활짝 궁금 신남 부끄 놀람 뾰로통 윙크 메롱 눈웃음',밤:'기본 기본 웃음 웃음 궁금 활짝 졸림 부끄 놀람',책:'기본 웃음 궁금 놀람 감동 활짝 신남 사랑 기본 슬픔',일:'기본 웃음 활짝 궁금 신남 뾰로통'};for(const k in FEEL)FEEL[k]=FEEL[k].split(' ');
 function mood(a,dt){const k=a.g.userData.kay;if(!k||!k.faces)return;a.bl=(a.bl??1+Math.random()*4)-dt;if(a.bl<-.12)a.bl=2.5+Math.random()*4;a.ft=(a.ft??0)-dt;const w=a.job?'일':a.sit||a.read?'책':env.night?'밤':'낮';if(!(a.ft>0)||a.fw!==w){const L=FEEL[w];a.fi=((a.fi??Math.random()*L.length|0)+1+(Math.random()*(L.length-1)|0))%L.length;a.fw=w;a.ft=4+Math.random()*6}setFace(a.g,sel===a?'활짝':a.see?'눈웃음':a.bl<0?'감음':k.e!=='기본'?k.e:FEEL[w][a.fi])}
 function step(dt){if(hiT>0)hiT-=dt;for(const a of actors){const fly='SQGI'.includes(a.x.k),inn=a.g.userData.inner;
-const man=!!a.g.userData.kay;mood(a,dt);if(yayStep(a,dt)||notice(a,dt))continue;if(sel===a&&a.hi!==undefined&&(a.hi-=dt)<=0){a.hi=undefined;sel=null;if(a.act)a.ph=0}if(sel===a){if(a.act)inn.rotation.y=0;if(a.fix&&!a.f1)a.f1=a.fix.slice();if(man){a.face=angle;pose(a.g,'wave',(a.ph+=dt*1.1));inn.position.y=0;inn.rotation.z=0;place(a);a.g.rotation.y=angle;continue}a.face=angle;inn.position.y=(1-Math.cos(a.ph+=dt*6))*.015;place(a);continue}
+const man=!!a.g.userData.kay;mood(a,dt);if(yayStep(a,dt)||notice(a,dt))continue;if(sel===a&&a.hi!==undefined&&(a.hi-=dt)<=0){a.hi=undefined;sel=null;if(a.act)a.ph=0}if(sel===a){if(a.act)inn.rotation.y=0;if(a.fix&&!a.f1)a.f1=a.fix.slice();if(man){const r0=a.g.rotation.y;let d=(angle-r0)%6.283;if(d>3.1416)d-=6.283;if(d<-3.1416)d+=6.283;pose(a.g,'wave',(a.ph+=dt*.8));inn.position.y=0;inn.rotation.z=0;place(a);a.face=a.g.rotation.y=r0+d*Math.min(1,dt*10);continue}a.face=angle;inn.position.y=(1-Math.cos(a.ph+=dt*6))*.015;place(a);continue}
 if(a.pw){stroll(a,dt);continue}if(a.fix){a.ph+=dt;if(man){if(a.job)pose(a.g,a.job==='farm'?'work':'hold',a.ph*.55);else if(a.act&&!a.sit){a.ph-=dt;doAct(a,dt);place(a);inn.rotation.x=0;continue}else if(a.npc)pose(a.g,'Idle',a.ph*.4);else pose(a.g,a.sit?'sitread':'read');inn.rotation.x=0;inn.position.y=0;continue}inn.rotation.x=.04+Math.sin(a.ph*1.3)*.03;inn.position.y=0;continue}
 if(a.t>=1){a.pause-=dt;inn.position.y=fly?Math.sin(a.ph+=dt*2)*.05+.05:0;inn.rotation.z=0;if(a.pause>0&&a.act){doAct(a,dt);place(a);continue}if(a.pause>0){pose(a.g,a.read?'read':a.g.userData.umb.visible&&man?'hold':'Idle',man?(a.ph+=dt*.45):0);place(a);continue}if(a.read){a.read=false;a.g.userData.book.visible=false}
 const o=stepsOf(a.rg,a.to).filter(p=>Math.abs(p[0]-a.home[0])<5&&Math.abs(p[1]-a.home[1])<4.2);

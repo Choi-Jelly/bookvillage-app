@@ -150,7 +150,7 @@ else if(act==='wave'){z=Math.sin(w)*.012;hz=.07+Math.sin(w)*.025}
 else if(act==='work'){s=1+Math.sin(w)*.01;x=.04+Math.sin(w)*.03}
 else if(act==='read'||act==='sitread'){const u=LIVE.uT.value*1.7+k.sd;s=1+Math.sin(u)*.012;hx=.05+Math.sin(u*.5)*.03;hz=Math.sin(u*.31)*.05}
 else{s=1+Math.sin(w)*.01;z=0;hz=Math.sin(LIVE.uT.value*.6+k.sd)*.03}
-b.position.y=y;b.rotation.x=x;b.rotation.z=z;b.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));const r=k.hr;h.rotation.set(r[0]+hx,r[1],r[2]+hz);
+b.position.y=y;b.rotation.x=x;b.rotation.z=z;b.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));const r=k.hr;h.rotation.set(r[0]*(act==='wave'?.4:1)+hx,r[1],r[2]+hz);
 // 가끔 눈을 깜빡입니다. 몸에 붙은 표정은 그대로 두고 눈 감은 얼굴로 잠깐 바꿉니다
 if(k.mine&&k.g&&BLINK.includes(k.fe0||k.fe)&&k.faceOn!==false&&!still.matches){const u=!CLOSE&&(LIVE.uT.value+k.sd*3)%4.3<.13;if(u&&!k.fe0){const e=k.fe;setFace(k.g,'감음');k.fe0=e}else if(!u&&k.fe0){const e=k.fe0;k.fe0='';if(k.fe==='감음')setFace(k.g,e)}}}
 const BLINK=['기본','활짝','웃음','궁금'];
