@@ -188,7 +188,7 @@ const h=houseHit(ray);if(h&&h.t<t)best={b:h.s.b};return best}
 // 물건을 놓을 수 있는 자리인지. 길, 집, 다른 물건과의 여유는 tidy와 같은 roomFor로 보아, 놓은 물건이 나중에 저절로 옮겨지지 않습니다
 // 처음부터 있는 가로등과 벤치. [x, z, 크기]
 function edFixed(){return hoodFix(pick,LAY)}
-function edOK(d){const D=DECO[d[0]],x=d[1]*Q,z=d[2]*Q;if(Math.abs(d[1])>79||Math.abs(d[2])>79||Math.max(Math.abs(x)*AK,Math.abs(z))>VSPAN(LAY)||!roomFor(pick,LAY,decoOf(pick),d,x,z))return false;
+function edOK(d){const D=DECO[d[0]],x=d[1]*Q,z=d[2]*Q;if(Math.abs(d[1])>=DMAX||Math.abs(d[2])>=DMAX||Math.max(Math.abs(x)*AK,Math.abs(z))>VSPAN(LAY)||!roomFor(pick,LAY,decoOf(pick),d,x,z))return false;
 if(!D.wet){const m=ED.map||(ED.map=wayMap(pick));if(m.get(wkey(Math.round(x/WC),Math.round(z/WC)))==='wat')return false}const R1=D.r||edBox(d[0]).r,at=warp(pick,x,z);return!edFixed().some(f=>Math.hypot(f[0]-at[0],f[1]-at[1])<f[2]+R1*.9)}
 // 화면 가운데에서 가까운 빈자리. 가운데 건물에 가려지지 않게 그 앞부터 찾습니다
 function edFree(k){const at=[mid[0]+pan[0],mid[1]+pan[1]],f=Math.max(0,3.1-Math.hypot(...at)),c=unwarp(pick,at[0]+Math.sin(angle)*f,at[1]+Math.cos(angle)*f),i0=Math.round(c[0]/Q),j0=Math.round(c[1]/Q),n=1600;for(let t=0;t<n;t++){const a=t*2.39996,r=.8*Math.sqrt(t),d=[k,Math.round(i0+Math.sin(a)*r),Math.round(j0+Math.cos(a)*r),0];if(edOK(d))return d}return null}

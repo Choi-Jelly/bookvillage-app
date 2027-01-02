@@ -90,9 +90,12 @@ const q=GN.get(o.own[0]);if(o.own.length>1&&q&&o.own.every(i=>GN.get(i)===q)){ou
 out.rests.push({k:o.yk=YARDK[yk++%YARDK.length],x:o.x,z:o.z,s:0})}
 // 다리는 마을마다 둘입니다
 out.br=[1,-3];
-// 빈자리는 나무와 꽃으로. 네모난 마을 안에서 아직 열리지 않은 동네는 작은 숲이 됩니다
-out.free=B.flatMap(o=>o.all.filter(s=>!taken.has(String(s))));for(const o of ord)if(!use.has(o)&&o.x-1.5>out.i0&&o.x+1<out.i1&&o.z-1.5>out.j0&&o.z+1<out.j1)for(const s of[[-1.3,-1.2],[.9,-1.5],[.13,.11],[-1.1,1.3],[1.4,.7]])out.free.push([o.x+s[0]+.001,o.z+s[1]+.001]);
-hoodWays(g,out,at);if(LAYC.size>60)LAYC.clear();LAYC.set(key,out);return out}
+// 집이 서지 않은 자리는 나무와 꽃으로
+out.free=B.flatMap(o=>o.all.filter(s=>!taken.has(String(s))));
+hoodWays(g,out,at);
+// 동네와 동네 사이, 둘레 안쪽에 남는 땅에도 나무와 꽃을 심습니다. 길과 집, 꾸민 물건을 피하는 일은 그릴 때 합니다(hoodOk)
+const R=rimOf(g,out);out.fill=[];for(let z=R.z0;z<R.z0+R.h*R.s;z+=2.1)for(let x=R.x0;x<R.x0+R.w*R.s;x+=2.1){const h=hash(g+Math.round(x/2.1)+'틈'+Math.round(z/2.1)),X=x+(h%100/100-.5)*1.3,Z=z+((h>>>8)%100/100-.5)*1.3;if(rimAt(R,X,Z)>-1||Math.hypot(X,Z)<5.6||B.some(o=>Math.hypot(X-o.x*S,Z-o.z*S)<(o.park?4.6:6.5)))continue;out.fill.push([X,Z,h>>>16])}
+if(LAYC.size>60)LAYC.clear();LAYC.set(key,out);return out}
 // ---------- 길 ----------
 // 길은 칸 좌표의 점을 이은 줄입니다. 그리기, 걷기, 물건 놓기가 모두 이 줄을 씁니다. w 너비, k 길의 종류
 const nk=(x,z)=>x.toFixed(2)+','+z.toFixed(2);

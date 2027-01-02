@@ -53,7 +53,7 @@ let n=0;for(let j=0;j<16&&n<m;j++){const s=(j+(h&1))%2?1:-1,[u,v]=FRONT[j>>1],x=
 if(all){for(const o of L.hoods)for(let j=0;j<8;j++){const a=j*2.4+o.k,r=(.5+.1*(j%5))*S*1.9,x=o.x*S+Math.sin(a)*r,z=o.z*S+Math.cos(a)*r;if(ok(x,z,.1))put(['h',o.k],j*200+150,()=>fl(x,z,seed+o.k+(j&1),1.9,a))}
 // 멀리서도 보이게: 동네마다 꽃나무, 마을 둘레에는 꽃 테두리가 읽은 만큼 이어집니다
 if(!T){if(!th())for(const o of L.hoods){const h=hash(g+o.b+'피어남'+o.c);for(let j=0,n=0;j<24&&n<3;j++){const a=j*2.39996+h%7,r=(.95+((j*.618)%1)*1.1)*S,x=o.x*S+Math.sin(a)*r,z=o.z*S+Math.cos(a)*r;if(!ok(x,z,.4))continue;const w=warp(g,x,z),q=(h>>>n)%4,t=[250,900,1700][n++];put(['h',o.k],t,()=>plant('큰꽃나무'+q+true,...w,h%6+j,1.45,0,()=>BIG.꽃나무[1](q,true)))}}
-const E=outline(g,L,.62,96),n=E.length;E.forEach((p,i)=>put(['v'],200+(i*37%n)*130,()=>clump(...p,i,seed+Math.floor(i/6),2)))}return out}
+const E=outline(g,L,.62,96,1),n=E.length;E.forEach((p,i)=>put(['v'],200+(i*37%n)*130,()=>clump(...p,i,seed+Math.floor(i/6),2)))}return out}
 for(const o of L.hoods){const h=hash(g+o.b+'피어남'+o.c),X=o.x*S,Z=o.z*S,used=[],
 find=(r,n,back)=>{for(let i=0;i<n;i++){const a=i*2.39996+h%7,d=(.95+((i*.618+h*.013)%1)*1.12)*S,x=X+Math.sin(a)*d,z=Z+Math.cos(a)*d*.97;if(back&&z>Z+1.4*S)continue;if(used.every(q=>Math.hypot(q[0]-x,q[1]-z)>q[2]+r+.1)&&ok(x,z,r)){used.push([x,z,r]);return[x,z]}}return null};
 // 큰 것부터 자리를 잡고, 피는 차례는 BLS를 따릅니다
