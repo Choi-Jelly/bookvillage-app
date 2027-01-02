@@ -2637,7 +2637,8 @@ window.LANG_T={"책마을":"Book Village",
 "위에서":"From above",
 "비스듬히":"At an angle",
 "산책하며":"Walking",
-"보던 화면":"My view"};
+"보던 화면":"My view",
+"넘겨 보기":"Flip"};
 window.LANG_B=[["Pride and Prejudice","Jane Austen","소설"],
 ["Nineteen Eighty-Four","George Orwell","소설"],
 ["Animal Farm","George Orwell","소설"],
