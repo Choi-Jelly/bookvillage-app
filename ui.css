@@ -2,6 +2,8 @@
    index.html 안의 스타일보다 나중에 읽혀 그 위에 덮입니다. 새 화면은 여기의 단추(.go, .seg, .rows)를 그대로 씁니다 */
 @font-face{font-family:"책마을 제목";src:url(fonts/jua-latin.woff2) format("woff2");font-display:swap;unicode-range:U+0-FF,U+2013-2014,U+2018-201D,U+2026,U+2039-203A}
 @font-face{font-family:"책마을 제목";src:url(fonts/jua-ko.woff2) format("woff2");font-display:swap;unicode-range:U+3000-303F,U+3130-318F,U+AC00-D7A3}
+@font-face{font-family:"책등 바탕";src:url(fonts/batang-latin.woff2) format("woff2");font-display:swap;unicode-range:U+0-FF,U+2013-2014,U+2018-201D,U+2026}
+@font-face{font-family:"책등 바탕";src:url(fonts/batang-ko.woff2) format("woff2");font-display:swap;unicode-range:U+3000-303F,U+3130-318F,U+AC00-D7A3}
 :root{--bg:#eaf2ec;--card:#fff;--ink:#17332b;--sub:#567067;--accent:#18765a;--deep:#0f5641;--soft2:#dfeae3;--sun:#ffc62e;--star:#c98a00;--hot:#c8472c;--line2:#cfddd5;--glass:rgba(255,255,255,.94);--lift:0 2px 10px rgba(16,48,38,.16);--tabh:calc(64px + env(safe-area-inset-bottom,0px));--head:"책마을 제목",system-ui,sans-serif;--r:18px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1f1b;--card:#1a302a;--ink:#e8f3ee;--sub:#9db8ae;--accent:#62cfa3;--deep:#2f8f6c;--soft2:#26413a;--star:#ffc62e;--hot:#ff8f73;--line2:#34524a;--glass:rgba(24,45,39,.94);--lift:0 2px 10px rgba(0,0,0,.4)}}
 :root[data-theme=dark]{--bg:#0f1f1b;--card:#1a302a;--ink:#e8f3ee;--sub:#9db8ae;--accent:#62cfa3;--deep:#2f8f6c;--soft2:#26413a;--star:#ffc62e;--hot:#ff8f73;--line2:#34524a;--glass:rgba(24,45,39,.94);--lift:0 2px 10px rgba(0,0,0,.4)}
@@ -124,6 +126,15 @@ dialog{border-radius:24px!important}
 .top1{display:flex;align-items:center;justify-content:space-between}.top1 h1{flex:1}#vtool{position:relative;display:flex;align-items:center;gap:6px;min-height:42px;padding:6px 14px 6px 10px;border-radius:21px}#vtool svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#vtool .dot{position:absolute;right:4px;top:2px;width:10px;height:10px;margin:0}
 #libseg button{font-size:.92rem}
 #casenav button,#filters button{border-radius:20px}:is(#casenav,#filters) button[aria-pressed=false]{background:var(--card)}#casenav button[aria-pressed=true],#filters button[aria-pressed=true]{background:var(--accent)}
+#caserow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;margin:6px 0 10px}#caserow p{margin:0;min-width:0;font-size:.94rem}#casemode{flex:none;margin:0}#casemode[hidden]{display:none!important}#casemode button{min-height:40px;padding:4px 10px}#casebook{scroll-margin:calc(12px + env(safe-area-inset-top,0px)) 0 calc(var(--tabh) + 30px)}
+/* 월별: 눕혀 쌓은 책. 무늬는 네 가지(s0~s3) */
+#piles section{margin:0 0 30px}#piles .rowh{align-items:baseline;margin:0 2px 10px}#piles .rowh small{color:var(--sub);font-size:.95rem}
+.pile{display:flex;flex-direction:column;align-items:center;padding:0 8px;border-bottom:12px solid #8f6238;border-radius:0 0 5px 5px}.pile #casebook{width:100%;margin:10px 0}
+.lie{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:0;padding:0 26px;border-radius:4px;text-align:left;background-image:linear-gradient(rgba(255,255,255,.26),rgba(255,255,255,.06) 22%,transparent 55%,rgba(0,0,0,.24));box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.lie:active:not(:disabled){transform:none}.lie b,.lie small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}.lie b{flex:0 1 auto;min-width:0;font-size:.92rem;font-weight:700}.lie small{flex:0 1 auto;max-width:32%;font-size:.74rem;font-weight:500;color:inherit;opacity:.85}
+.lie::before,.lie::after{content:"";position:absolute;top:0;bottom:0;width:3px;background:currentColor;opacity:.5}.lie::before{left:12px}.lie::after{right:12px}
+.s1::before,.s1::after{width:7px;background:none;border:solid currentColor;border-width:0 1.5px}.s2::before{left:0;width:14px;opacity:.28;border-radius:4px 0 0 4px}.s2::after{right:0;width:14px;opacity:.28;border-radius:0 4px 4px 0}.s3::before{width:0}.s3::after{top:50%;bottom:auto;width:8px;height:8px;margin-top:-4px;border-radius:50%}
+.pile .lie[aria-pressed=true]{outline:3px solid var(--sun);outline-offset:-1px;z-index:1}.s1 b{font-family:"책등 바탕",serif}.s3 b{font-family:var(--head);font-weight:400;font-size:1rem}
 #case .spine{border-radius:3px 3px 0 0;font-weight:600}.spine[aria-pressed=true]{outline-color:var(--sun)}
 #shelf .bk,.bk{background:none}.cell{background:var(--card);border-radius:14px;font-weight:400}.cell.off{background:var(--soft2)}
 #colnav{gap:6px}#colnav button{border-radius:14px;font-weight:600}#colnav button[aria-pressed=false]{background:var(--card)}
