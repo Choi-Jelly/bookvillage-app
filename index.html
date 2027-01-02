@@ -7,7 +7,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='1230156764';if(!V)return;
+(()=>{const V='4274493827';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -275,7 +275,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="folk.js?v=1502323736"></script>
 <script src="clayzoo.js?v=374941286"></script>
 <script src="softpic.js?v=471183153"></script>
-<script src="ui.js?v=541360615"></script>
+<script src="ui.js?v=4154785098"></script>
 <script src="wall.js?v=3901352841"></script>
 <script src="wallpack.js?v=3745209030"></script>
 <script src="finds.js?v=2133057332"></script>
@@ -1424,10 +1424,13 @@ const hasItem=id=>Object.hasOwn(cleanOwn(myCfg().own),id);
 function keepWorn(){const m=cleanOne(cfg.me);if(!m)return;const m1=premStrip(m);if(JSON.stringify(m1)!==JSON.stringify(m)){cfg.me=m1;keep()}const add=Object.entries(SLOT).map(([c,k])=>shopOf(c,m[k])).filter(i=>i&&!hasItem(i[0]));if(!add.length)return;cfg.own={...cfg.own,...Object.fromEntries(add.map(i=>[i[0],0]))};keep()}
 // 쪽수를 안 적은 책은 책 목록에 있는 쪽수로 셉니다
 const ptPages=b=>{const n=Math.floor(+b.pages)||0;if(n>0)return n;const c=(BYKEY.get(norm(b.title))||[]).find(x=>same(x,b));return Math.max(0,Math.floor(+c?.pages)||0)},ptOf=b=>Math.min(PTMAX,ptPages(b));
-// 없앤 놀이(레벨, 보물 상자, 오늘의 할 일)에서 받은 포인트. 처음 한 번 셈해 cfg.pl.b에 적어 두고 그 뒤로는 늘지도 줄지도 않습니다
-function plKept(){const p=myCfg().pl,n=x=>Number.isFinite(+x)?Math.max(0,Math.min(1e6,Math.floor(+x))):0;if(!p||typeof p!=='object'||!p.d)return 0;if(p.b!==undefined)return n(p.b);if(visit)return 0;
-const x=books.reduce((a,b)=>a+((b.status||'완독')==='완독'?Math.min(PTMAX,ptPages(b)):b.status==='읽고 싶음'?0:Math.min(PTMAX,+b.page||0)),0)+logs.reduce((a,l)=>a+l.m,0);
-cfg.pl={d:p.d,b:(Math.min(99,1+Math.floor(Math.sqrt(x/30)+1e-9))-1)*30+n(p.qn)*20+n(p.xp)};keep();return cfg.pl.b}
+// 없앤 놀이(레벨, 보물 상자, 오늘의 할 일)에서 받은 포인트. 한 번 셈해 cfg.pl.b에 적어 두고 그 뒤로는 늘지도 줄지도 않습니다
+// 쪽수를 안 적은 책은 책 목록의 쪽수로 세므로, 목록을 다 읽은 뒤(CATOK)에만 적습니다. v가 없는 b는 목록을 읽기 전에 적게 센 것이라 모자란 레벨만큼 한 번 채웁니다
+let CATOK=false;
+function plKept(){const p=myCfg().pl,n=x=>Number.isFinite(+x)?Math.max(0,Math.min(1e6,Math.floor(+x))):0;if(!p||typeof p!=='object'||!p.d)return 0;if(p.v||visit)return n(p.b);
+const lv=pg=>30*Math.min(98,Math.floor(Math.sqrt((books.reduce((a,b)=>a+((b.status||'완독')==='완독'?Math.min(PTMAX,pg(b)):b.status==='읽고 싶음'?0:Math.min(PTMAX,+b.page||0)),0)+logs.reduce((a,l)=>a+l.m,0))/30)+1e-9)),
+b=p.b===undefined?lv(ptPages)+n(p.qn)*20+n(p.xp):n(p.b)+Math.max(0,lv(ptPages)-lv(b=>Math.max(0,Math.floor(+b.pages)||0)));
+if(CATOK){cfg.pl={d:p.d,b,v:2};keep()}return b}
 function points(){const by=new Map();let got=0;for(const b of books){if((b.status||'완독')!=='완독')continue;const p=ptOf(b),k=T1(b.title).c||b.title,l=by.get(k)||[],o=l.find(x=>same(x.b,b));if(o){if(p>o.p){got+=p-o.p;o.p=p}}else{l.push({b,p});by.set(k,l);got+=p}}
 const paid=Object.values(cleanOwn(myCfg().own)).reduce((a,n)=>a+n,0);got+=achPoints()+plKept();return{got,left:Math.max(0,got-paid),lack:Math.max(0,paid-got)}}
 const ptText=n=>n.toLocaleString(LOCALE)+'pt';
@@ -2165,7 +2168,7 @@ if(L.length)try{localStorage.setItem('libtry',JSON.stringify(tried))}catch(e){}
 if(n&&store()){list();stats();if(calm())redraw()}return n}
 fetch('books.json?v=570559013').then(r=>r.ok?r.json():Promise.reject()).then(a=>{
 CAT=index(a.filter(x=>Array.isArray(x)&&x[0]).map(([title,author,genre,publisher,pages,cast,look])=>({cast,look,title:String(title),author:String(author||''),genre:Object.hasOwn(G,genre)?genre:'',publisher:publisher||'',pages:pages||0})).concat(LBOOKS));
-keyed();draw();if($('title').value&&!editing&&!finding)$('title').oninput()}).catch(()=>{}).then(()=>{if(sync().life.length)redraw();setTimeout(()=>libFill().then(puFill).then(kdFill),4000)});
+keyed();CATOK=true;plKept();draw();if($('title').value&&!editing&&!finding)$('title').oninput()}).catch(()=>{}).then(()=>{if(sync().life.length)redraw();setTimeout(()=>libFill().then(puFill).then(kdFill),4000)});
 function store(){ySoon();uiSoon();try{localStorage.setItem('books',JSON.stringify(books));return true}catch(e){return false}}
 let cover='';
 $('photo').onchange=()=>{const f=$('photo').files[0];cover='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f);

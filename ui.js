@@ -97,7 +97,7 @@ function guidePic(v,x){if(typeof x!=='string'){smallPic(()=>drawFigure(v,{h:unde
 shot(v,()=>{if(x==='도서관')libraryHouse();else if(x==='집')bookHouse(b('완독'));else if(x==='공사')bookHouse(b('읽는 중'));else if(x==='나무'){thing('treeA',-.9,0,-.4,1.9,.4);thing('pine',.7,0,-.7,2.1,1);thing('treeB',.95,0,.6,1.3,2);lampAt(-.1,.5);for(const [a,c,k] of[[-.7,.7,0xf48fb1],[-.4,1,0xf5c542],[.3,1,0xe8574a],[-1.1,.4,0xffffff]])flower0(a,0,c,k,false)}else{pick=x;build(x,1)}},true);pick=old}
 
 // ---------- 시작 ----------
-function uiStart(){$('menub').onclick=$('hname').onclick=menuOpen;$('vmx').onclick=()=>$('vmenu').close();$('vmenu').addEventListener('click',e=>{if(e.target===$('vmenu'))$('vmenu').close()});$('hback').onclick=()=>openTile($('genres').firstElementChild);$('hpt').onclick=shopOpen;plKept();
+function uiStart(){$('menub').onclick=$('hname').onclick=menuOpen;$('vmx').onclick=()=>$('vmenu').close();$('vmenu').addEventListener('click',e=>{if(e.target===$('vmenu'))$('vmenu').close()});$('hback').onclick=()=>openTile($('genres').firstElementChild);$('hpt').onclick=shopOpen;
 $('status').addEventListener('change',stSync);
 // 잠깐 뜨는 안내는 몇 초 뒤에 사라집니다. 산책, 마을 옮기기, 여행 중의 안내는 남습니다
 let t=0;new MutationObserver(()=>{clearTimeout(t);if($('info').textContent)t=setTimeout(()=>{if(!moving&&!TR)$('info').textContent=''},mode==='walk'?7000:4500)}).observe($('info'),{childList:true,characterData:true,subtree:true});
