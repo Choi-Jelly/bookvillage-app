@@ -7,7 +7,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='1912839407';if(!V)return;
+(()=>{const V='1363433684';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -261,8 +261,8 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="people.js?v=1428200043"></script>
 <script src="alive.js?v=306339708"></script>
 <script src="homes.js?v=234672625"></script>
-<script src="alley.js?v=1329695747"></script>
-<script src="cozy.js?v=310595015"></script><script src="hood.js?v=1756564795"></script><script src="bloom.js?v=3692731530"></script>
+<script src="alley.js?v=3264436106"></script>
+<script src="cozy.js?v=310595015"></script><script src="hood.js?v=643582915"></script><script src="bloom.js?v=3692731530"></script>
 <script src="halls.js?v=758829769"></script>
 <script src="civic.js?v=2766876047"></script>
 <script src="sea.js?v=2671158374"></script>
@@ -953,7 +953,7 @@ function dashes(pts,c,y,loop){let left=0,on=true,seg=[];const out=[];const a=loo
 // 마을 안쪽
 function inside(g,bs,l,rg,parent,lay){const lw0=LOWB;if(view==='all'||bs.length>(th()?24:60))LOWB=2; /* 멀리서 보거나 집이 많으면 둥근 것을 덜 잘게 나눕니다 */const E=(rg+.5)*S,road=th()?snowy(th().road,.45):SAND(),lane=th()?snowy(th().lane,.45):DIRT(),W=(x,z)=>warp(g,x,z);Object.assign(BL,blCount(bs,lay));
 // 땅, 길, 나무, 가운데 건물은 바뀐 것이 없으면 전에 그린 것을 다시 씁니다
-const ck=filmOn||FE||visit||mode==='deco'?'':'땅'+JSON.stringify([g,view==='all',env,cfg.ground,cfg.roof[g],cfg.wall[g],l,LOWB,thOn(),petOn(),lay,lay.free,lay.rests,lay.tags,lay.parks,lay.br,lay.j0,lay.j1,lay.i0,lay.i1,hasRoad(),blKey(),decoOf(g).map(d=>[d,goldL(d[0]),view==='all'&&!!cityHide&&cityHide(g,warp(g,d[1]*Q,d[2]*Q))]),cfg.way&&cfg.way[g]]),had=ck&&BLK.get(ck);
+const ck=filmOn||FE||visit||mode==='deco'?'':'땅'+JSON.stringify([g,view==='all',env,cfg.ground,cfg.roof[g],cfg.wall[g],l,LOWB,thOn(),petOn(),lay,lay.free,lay.rests,lay.parks,lay.br,lay.j0,lay.j1,lay.i0,lay.i1,hasRoad(),blKey(),decoOf(g).map(d=>[d,goldL(d[0]),view==='all'&&!!cityHide&&cityHide(g,warp(g,d[1]*Q,d[2]*Q))]),cfg.way&&cfg.way[g]]),had=ck&&BLK.get(ck);
 if(had){had.n=blkN;parent.add(had.m);if(view!=='all')TREES.push(...had.tr||[]);houses(g,bs,lay,parent);blGrow(g,bs,lay,parent);LOWB=lw0;return}
 const tr=treeTo=view==='all'?null:[],i0=instOpen();treeMid=null;const base1=bake(()=>{const gc=blend(groundColor(),G[g],th()?.04:.05),L=lay;if(cozyOn()&&view==='all'){blob(outline(g,L,.7,72),blend(gc,0x9cc08e,env.snow?.1:.8),-.012);strip(outline(g,L,.8,72),.34,snowy(PCUT,.3),.03,true)}else{const m=blob(outline(g,L,.7,72),gc,-.012);if(!th()?.dark&&view!=='all')texUV(m,th()?'결':'풀',6.4)}creek(g,L,view==='all');
 hoodGround(g,L,road,lane,gc);
