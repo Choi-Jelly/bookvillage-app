@@ -142,14 +142,14 @@ const x=new THREE.CanvasTexture(c);x.minFilter=THREE.LinearFilter;x.generateMipm
 const o=TAGT[id],s=new THREE.Sprite(o.m);s.center.set(.5,0);s.scale.set(o.w*.0026*k,o.h*.0026*k,1);s.renderOrder=5;s.userData.keep=true;return s}
 
 // ---------- 움직임 ----------
-// 뼈대 자세 위에 통통 튀고 뒤뚱거리는 몸짓을 얹습니다. 그룹 하나만 움직여 그리는 양은 늘지 않습니다
+// 뼈대 자세 위에 작은 몸짓만 얹습니다. 위아래 움직임은 뼈대 자세에 이미 있으니 더하지 않습니다. 그룹 하나만 움직여 그리는 양은 늘지 않습니다
 function folkMove(k,act,t){const b=k.body,h=k.top;if(!b)return;const w=t*6.2832;let y=0,z=0,x=0,s=1,hz=0,hx=-.1;
-if(still.matches)act='';else if(act==='Walking_A'){const q=Math.abs(Math.sin(w));y=q*.035;z=Math.sin(w)*.085;x=.05;s=.95+q*.09;hz=-Math.sin(w-.5)*.1}
-else if(act==='Cheer'){const q=Math.abs(Math.sin(w));y=q*.13;s=.9+q*.16;z=Math.sin(w*.5)*.06;hx=-.1-.1*q}
-else if(act==='wave'){const q=Math.abs(Math.sin(w*2));y=q*.03;s=.97+q*.05;z=Math.sin(w*2)*.045;hz=.12+Math.sin(w*2)*.06}
-else if(act==='work'){s=1+Math.sin(w)*.04;x=.04+Math.sin(w)*.05}
+if(still.matches)act='';else if(act==='Walking_A'||act==='Run'){z=-Math.sin(w)*.026;x=act==='Run'?.05:.025;hz=Math.sin(w-.3)*.018;hx=-.07}
+else if(act==='Cheer'){const q=(1-Math.cos(w*2))/2;y=q*.03;s=.99+q*.02;z=Math.sin(w)*.02;hx=-.1-.04*q}
+else if(act==='wave'){z=Math.sin(w)*.012;hz=.07+Math.sin(w)*.025}
+else if(act==='work'){s=1+Math.sin(w)*.01;x=.04+Math.sin(w)*.03}
 else if(act==='read'||act==='sitread'){const u=LIVE.uT.value*1.7+k.sd;s=1+Math.sin(u)*.012;hx=.05+Math.sin(u*.5)*.03;hz=Math.sin(u*.31)*.05}
-else{s=1+Math.sin(w)*.022;z=Math.sin(w*.5)*.012;hz=Math.sin(w*.5+k.sd)*.05}
+else{s=1+Math.sin(w)*.01;z=0;hz=Math.sin(LIVE.uT.value*.6+k.sd)*.03}
 b.position.y=y;b.rotation.x=x;b.rotation.z=z;b.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));const r=k.hr;h.rotation.set(r[0]+hx,r[1],r[2]+hz);
 // 가끔 눈을 깜빡입니다. 몸에 붙은 표정은 그대로 두고 눈 감은 얼굴로 잠깐 바꿉니다
 if(k.mine&&k.g&&BLINK.includes(k.fe0||k.fe)&&k.faceOn!==false&&!still.matches){const u=!CLOSE&&(LIVE.uT.value+k.sd*3)%4.3<.13;if(u&&!k.fe0){const e=k.fe;setFace(k.g,'감음');k.fe0=e}else if(!u&&k.fe0){const e=k.fe0;k.fe0='';if(k.fe==='감음')setFace(k.g,e)}}}

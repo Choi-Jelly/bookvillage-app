@@ -173,7 +173,7 @@ function feShow(q,dt){
     if(!q.go){q.go=1;for(const w of q.work)w.g.visible=false;for(const p of q.party)if(p.a){actors.splice(actors.indexOf(p.a),1);p.g.userData.book.visible=false}}
     if(k>.4)actors=actors.filter(a=>{const p=a.g.position,in1=p.z>2.2&&feFront(p.x,Math.max(5,p.z));if(in1)a.g.visible=false;return!in1});
     for(const p of q.party){const u=Math.max(0,Math.min(1,(t-F_BUILD-.15-p.i*.05)/1.05)),e=1-(1-u)**2,run=u<1,n=p.g.userData.inner,c=(t*1.35+p.i*.23)%1,man=p.g.userData.kay;p.g.visible=k>.3;p.g.position.set(p.x+p.from*(1-e)*2.4,0,p.z);p.g.rotation.y=run?-p.from*1.571*(1-e*e):Math.sin(t*1.5+p.i)*.12;
-      pose(p.g,run?'Walking_A':'Cheer',run?t*2.2+p.i*.3:c);n.rotation.x=n.rotation.z=0;n.position.y=run?0:Math.abs(Math.sin((t*1.35+p.i*.23)*Math.PI*2))*.13;if(man&&man.faces)setFace(p.g,run?'신남':'활짝')}
+      pose(p.g,run?'Walking_A':'Cheer',run?t*2.2+p.i*.3:c);n.rotation.x=n.rotation.z=0;n.position.y=0;if(man&&man.faces)setFace(p.g,run?'신남':'활짝')}
     if(!(q.sh>t)){q.sh=t+.4;R.shadowMap.needsUpdate=true}}
   // 낮이어도 불꽃이 보이게 하늘을 저녁으로
   const n=feEase((t-F_BUILD+.1)/1.1),fl=feFly(q,dt),c=blend(q.sky,0x5a4876,n*(env.night?.5:.95));

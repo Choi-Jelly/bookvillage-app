@@ -216,7 +216,7 @@ function edPop(o,k=.45){if(still.matches)return;ED.anim=ED.anim.filter(a=>a.o!==
 // 놓은 물건 가까이에 있는 주민들이 돌아보고 기뻐합니다
 function edYay(d){const p=warp(pick,d[1]*Q,d[2]*Q);actors.filter(a=>!a.sit&&!a.job&&!a.me1&&a.g.userData.kay).map(a=>[a,Math.hypot(a.g.position.x-p[0],a.g.position.z-p[1])]).filter(a=>a[1]<6).sort((a,b)=>a[1]-b[1]).slice(0,4).forEach(([a],i)=>{a.yay=2.2+i*.2;a.yp=p})}
 // step()이 부릅니다. true면 이번에는 걷지 않습니다
-function yayStep(a,dt){if(!(a.yay>0))return false;a.yay-=dt;const g=a.g,w=Math.atan2(a.yp[0]-g.position.x,a.yp[1]-g.position.z);let q=(w-g.rotation.y)%6.283;if(q>3.1416)q-=6.283;if(q<-3.1416)q+=6.283;g.rotation.y+=q*Math.min(1,dt*9);pose(g,'Cheer',a.ph+=dt*.9);const n=g.userData.inner;if(n)n.position.y=Math.abs(Math.sin(a.yay*6))*.1;setFace(g,'활짝');if(a.yay<=0&&n)n.position.y=0;return true}
+function yayStep(a,dt){if(!(a.yay>0))return false;a.yay-=dt;const g=a.g,w=Math.atan2(a.yp[0]-g.position.x,a.yp[1]-g.position.z);let q=(w-g.rotation.y)%6.283;if(q>3.1416)q-=6.283;if(q<-3.1416)q+=6.283;g.rotation.y+=q*Math.min(1,dt*9);pose(g,'Cheer',a.ph+=dt*.9);const n=g.userData.inner;if(n)n.position.y=0;setFace(g,'활짝');if(a.yay<=0&&n)n.position.y=0;return true}
 // tick()이 부릅니다: 물이 흐르고 놓은 물건이 통통 튑니다
 function decoTick(dt){for(const m of ED.water)if(m.material.map){m.material.map.offset.y-=dt*.05;m.material.map.offset.x-=dt*.03}
 for(const a of ED.anim){a.t+=dt;const t=Math.min(1,a.t/.5),e=1-Math.pow(2,-9*t)*Math.cos(t*11)*a.k*1.6;a.o.scale.set(2-e,t>=1?1:e,2-e);if(t>=1)a.o.scale.set(1,1,1)}if(ED.anim.length){ED.anim=ED.anim.filter(a=>a.t<.5);if(!ED.anim.length)R.shadowMap.needsUpdate=true}}

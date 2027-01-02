@@ -9,14 +9,18 @@ let HDQ='';// 가까이 보는 그림을 만드는 동안만 켭니다 (softpic.
 const KPAR=[-1,0,1,2,2,4,5,6,0,8,9,10,2,12,13,14,0,16,17,18],CHIN=.57,
 KN=(()=>{const a=[[0,.27,0],[0,.3,0],[0,.43,0],[0,.56,0]],L=s=>[[s*.092,.5,0],[s*.2,.5,0],[s*.305,.5,0],[s*.305,.5,0],[s*.064,.262,0],[s*.066,.165,.003],[s*.068,.07,-.006],[s*.068,.01,.05]];return[...a,...L(1),...L(-1),[0,0,0],[0,0,0],[0,0,0]]})(),
 KO=(()=>{const a=[[0,.519,0],[0,.598,0],[0,.973,0],[0,1.241,0]],L=s=>[[s*.212,1.107,0],[s*.454,1.107,-.014],[s*.787,1.107,0],[s*.787,1.107,0],[s*.171,.519,0],[s*.171,.292,.008],[s*.171,.145,-.019],[s*.171,.026,.096]];return[...a,...L(1),...L(-1)]})(),CP=[];
+PEOPLE.f.Run=[40,8];const srcF=f=>f>=40?f-40+PEOPLE.f.Walking_A[0]:f;
 // 자세 하나: 뼈마다 회전 9개와 관절 자리 3개
-function clayPose(f){const id=f+HDQ;if(CP[id])return CP[id];KM=KM||new Float32Array(u8(PEOPLE.m));const o=f*PEOPLE.b*12,B=[];
+function clayPose(f){const id=f+HDQ;if(CP[id])return CP[id];KM=KM||new Float32Array(u8(PEOPLE.m));const run=f>=PEOPLE.f.Run[0],o=srcF(f)*PEOPLE.b*12,B=[],W=run?clayPose(srcF(f)):0,tw=(b,e,k)=>{const p=W[b].t,q=W[e].t;return-k*Math.atan2(q[2]-p[2],p[1]-q[1])},TW=run?[tw(4,6,.35),tw(8,10,.75),tw(12,14,.35),tw(16,18,.75)]:0;
 const DR=[0,0,0,0];for(const s of[0,1]){const a=o+(s?12:4)*12,x=KM[a]*(s?-1:1),y=KM[a+1]*(s?-1:1);const g=Math.atan2(x,-y);DR[s]=y<-.2?Math.min(.4,Math.max(0,g-(HDQ?.66:.5))):0;const e=a+12,X=KM[e]*(s?-1:1),Y=KM[e+1]*(s?-1:1),h=Math.atan2(X,-Y);DR[2+s]=Y<-.45&&DR[s]?h-Math.max(.2,Math.min(HDQ?.4:.3,h)):0}
 for(let b=0;b<20;b++){const a=o+b*12,mir=HDQ&&b>11&&b<16&&f>=PEOPLE.f.Idle[0]&&f<PEOPLE.f.Idle[0]+PEOPLE.f.Idle[1],R=mir?KM.slice(a-96,a-87).map((v,i)=>(i%3===0)!==(i<3)?-v:v):KM.slice(a,a+9),p=KPAR[b];let t;
 // 늘어뜨린 팔은 몸 쪽으로 더 붙입니다
 if(b>3&&b<8||b>11&&b<16){const s=b>11?1:0,z=mir?0:s,g=(s?1:-1)*DR[b===4||b===12?z:2+z],q=Math.cos(g),n=Math.sin(g);for(let k=0;k<9;k+=3){const x=R[k],y=R[k+1];R[k]=x*q-y*n;R[k+1]=x*n+y*q}}
+// 뛸 때는 걷는 자세에서 팔과 다리를 더 크게 내젓습니다
+if(run&&b>3){const a=TW[(b>>2)-1],c=Math.cos(a),n=Math.sin(a);for(let k=0;k<9;k+=3){const y=R[k+1],z=R[k+2];R[k+1]=y*c-z*n;R[k+2]=y*n+z*c}}
 if(p<0){const k=KO[0],n=KN[0];t=[0,1,2].map(r=>n[r]+(R[r]*k[0]+R[3+r]*k[1]+R[6+r]*k[2]+KM[a+9+r]-k[r])*.52)}else{const P=B[p],d=[0,1,2].map(r=>KN[b][r]-KN[p][r]);t=[0,1,2].map(r=>P.t[r]+P.R[r]*d[0]+P.R[3+r]*d[1]+P.R[6+r]*d[2])}B.push({R,t})}
 const g=o+20*12,h=o+15*12,w=KO[15],hp=[0,1,2].map(r=>KM[h+r]*w[0]+KM[h+3+r]*w[1]+KM[h+6+r]*w[2]+KM[h+9+r]);B.hand=[0,1,2].map(r=>B[15].t[r]+(KM[g+9+r]-hp[r])*.3);
+if(run){const d=.071-Math.min(B[10].t[1],B[18].t[1]);for(const q of B)q.t[1]+=d;B.hand[1]+=d}
 // 치마를 위한 뼈 셋: 골반에 두 다리의 움직임을 나눠 섞어, 걸을 때 가운데가 갈라지지 않고 앉을 때 무릎을 덮습니다
 const sit=f===PEOPLE.f.sitread[0],K=sit?.97:.42,af=(W)=>{const R=new Array(9).fill(0),t=[0,0,0];for(const [b,w] of W){const q=B[b],n=KN[b];for(let k=0;k<9;k++)R[k]+=q.R[k]*w;for(let r=0;r<3;r++)t[r]+=w*(q.t[r]-q.R[r]*n[0]-q.R[3+r]*n[1]-q.R[6+r]*n[2])}
 // 앉으면 치마가 허벅지 위로 납작하게 덮이고 길이도 줄어듭니다

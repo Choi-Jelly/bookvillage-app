@@ -96,8 +96,8 @@ const ZF={Idle:[0,4],walk:[4,6],Cheer:[10,8]};
 const ZBI='NUIY독V벌cr OtfaJ버A';
 function zooPose(B,f){if(B.pose[f])return B.pose[f];const act=f<4?'Idle':f<10?'walk':'Cheer',[s,n]=ZF[act],t=(f-s)/n*6.2832,S=Math.sin(t),two=ZBI.includes(B.zoo),T=[];for(let i=0;i<7;i++)T.push([0,0,0,0]);let up=0,sq=1,roll=0;
 if(act==='Idle'){sq=1+S*.014;T[1]=[S*.02,0,Math.sin(t+.6)*.025,S*.002];T[6]=[0,S*.22,0,0];if(two){T[2][2]=-.05-S*.04;T[3][2]=.05+S*.04}}
-else if(act==='walk'){up=Math.abs(S)*.022;sq=.97+Math.abs(S)*.05;roll=S*.06;T[1]=[0,0,-S*.05,0];T[6]=[0,S*.4,0,0];if(two){T[4]=[S*.6,0,0,Math.max(0,S)*.015];T[5]=[-S*.6,0,0,Math.max(0,-S)*.015];T[2]=[-S*.4,0,-.12,0];T[3]=[S*.4,0,.12,0]}else{T[2][0]=T[5][0]=S*.55;T[3][0]=T[4][0]=-S*.55}}
-else{const q=Math.abs(S);up=q*.085;sq=.93+q*.12;T[1]=[-.12*q,0,S*.06,0];T[6]=[0,Math.sin(t*2)*.5,0,0];if(two){T[2]=[0,0,-.6-q*.7,0];T[3]=[0,0,.6+q*.7,0]}else{T[2][0]=T[3][0]=-.35*q;T[4][0]=T[5][0]=.3*q}}
+else if(act==='walk'){up=S*S*.005;roll=S*.02;T[1]=[0,0,-S*.015,0];T[6]=[0,S*.4,0,0];if(two){T[4]=[S*.6,0,0,Math.max(0,S)*.015];T[5]=[-S*.6,0,0,Math.max(0,-S)*.015];T[2]=[-S*.4,0,-.12,0];T[3]=[S*.4,0,.12,0]}else{T[2][0]=T[5][0]=S*.55;T[3][0]=T[4][0]=-S*.55}}
+else{const q=S*S;up=q*.014;sq=.99+q*.02;T[1]=[-.1*q,0,S*.03,0];T[6]=[0,Math.sin(t*2)*.5,0,0];if(two){T[2]=[0,0,-.6-q*.5,0];T[3]=[0,0,.6+q*.5,0]}else T[2][0]=-.3*q}
 const n0=B.n,P=new Float32Array(n0*3),N=new Float32Array(n0*3),M=T.map(([x,y,z])=>new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(x,y,z)).elements),w=1/Math.sqrt(sq),cr=Math.cos(roll),sr=Math.sin(roll);
 for(let i=0;i<n0;i++){const b=B.J[i],e=M[b],v=B.V[b],j=i*3,x=B.P[j]-v[0],y=B.P[j+1]-v[1],z=B.P[j+2]-v[2];let X=(e[0]*x+e[4]*y+e[8]*z+v[0])*w,Y=(e[1]*x+e[5]*y+e[9]*z+v[1]+T[b][3])*sq,Z=(e[2]*x+e[6]*y+e[10]*z+v[2])*w;if(b<2||b===6||two&&b<4){const a=X*cr-Y*sr;Y=X*sr+Y*cr;X=a}P[j]=X*B.S;P[j+1]=(Y+up)*B.S;P[j+2]=Z*B.S;const a=B.N[j],c=B.N[j+1],d=B.N[j+2];N[j]=e[0]*a+e[4]*c+e[8]*d;N[j+1]=e[1]*a+e[5]*c+e[9]*d;N[j+2]=e[2]*a+e[6]*c+e[10]*d}
 return B.pose[f]={P:f3(P),N:f3(N)}}

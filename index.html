@@ -7,7 +7,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='2713623398';if(!V)return;
+(()=>{const V='1580318488';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -262,7 +262,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="alive.js?v=306339708"></script>
 <script src="homes.js?v=234672625"></script>
 <script src="alley.js?v=3264436106"></script>
-<script src="cozy.js?v=310595015"></script><script src="hood.js?v=643582915"></script><script src="bloom.js?v=3692731530"></script>
+<script src="cozy.js?v=2216303972"></script><script src="hood.js?v=643582915"></script><script src="bloom.js?v=3692731530"></script>
 <script src="halls.js?v=758829769"></script>
 <script src="civic.js?v=2766876047"></script>
 <script src="sea.js?v=2671158374"></script>
@@ -272,9 +272,9 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="places.js?v=3272790540"></script>
 <script src="about.js?v=819753004"></script>
 <script src="comics.js?v=2618849411"></script>
-<script src="clay.js?v=1523664640"></script>
-<script src="folk.js?v=2465529669"></script>
-<script src="clayzoo.js?v=1517837013"></script>
+<script src="clay.js?v=27383626"></script>
+<script src="folk.js?v=1314647657"></script>
+<script src="clayzoo.js?v=374941286"></script>
 <script src="softpic.js?v=471183153"></script>
 <script src="ui.js?v=938494397"></script>
 <script src="play.js?v=316059618"></script>
@@ -284,8 +284,8 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="genre.js?v=4068222295"></script>
 <script src="cover.js?v=340718327"></script>
 <script src="foreign.js?v=3377581899"></script>
-<script src="festival.js?v=2135519968"></script>
-<script src="decor.js?v=4292044518"></script>
+<script src="festival.js?v=3867996905"></script>
+<script src="decor.js?v=3158466107"></script>
 <script src="premium.js?v=3088065551"></script>
 <script src="claysets.js?v=22571401"></script>
 <script src="clayhats.js?v=60623366"></script>
@@ -474,12 +474,12 @@ let KM;
 // 몸과 옷은 clay.js에서 빚습니다
 const kayBody=clayBody;
 // 칸 사이의 자세: 앞뒤 두 칸을 섞어 '나'의 걸음을 매끄럽게 합니다
-const mid2=f=>{const a=Math.floor(f),[s,n]=PEOPLE.f.Walking_A;return[a,a+1>=s+n?s:a+1,f-a]};
+const mid2=f=>{const a=Math.floor(f),[s,n]=Object.values(PEOPLE.f).find(([s,n])=>a>=s&&a<s+n);return[a,a+1>=s+n?s:a+1,f-a]};
 // 자세 하나를 굳혀 두고, 같은 모습의 인물들이 함께 씁니다
 function kayPose(B,f){if(B.pose[f])return B.pose[f];if(f%1){const [a,b,w]=mid2(f),A=kayPose(B,a),C=kayPose(B,b),mx=k=>{const p=A[k].array,q=C[k].array,o=new Float32Array(p.length);for(let i=0;i<o.length;i++)o[i]=p[i]*(1-w)+q[i]*w;return f3(o)};return B.pose[f]={P:mx('P'),N:mx('N')}}return B.pose[f]=clayGeo(B,f)}
 const BP={};
 // 머리와 손이 간 자리: 모자와 손에 든 것이 따라갑니다
-function bonePose(f){if(BP[f])return BP[f];if(f%1){const [a,b,w]=mid2(f),A=bonePose(a),C=bonePose(b),o={};for(const k in A)o[k]=A[k].map((v,i)=>v*(1-w)+C[k][i]*w);return BP[f]=o}const C=clayPose(f),R=C[3].R,rot=a=>{const m=(c,r)=>KM[a+c*3+r];return[Math.atan2(-m(2,1),m(2,2)),Math.asin(Math.max(-1,Math.min(1,m(2,0)))),Math.atan2(-m(1,0),m(0,0))]},o=f*PEOPLE.b*12,n=CHIN-KN[3][1];return BP[f]={at:[0,1,2].map(r=>C[3].t[r]+R[3+r]*n),hr:rot(o+36),hand:C.hand,gr:rot(o+240)}}
+function bonePose(f){if(BP[f])return BP[f];if(f%1){const [a,b,w]=mid2(f),A=bonePose(a),C=bonePose(b),o={};for(const k in A)o[k]=A[k].map((v,i)=>v*(1-w)+C[k][i]*w);return BP[f]=o}const C=clayPose(f),R=C[3].R,rot=a=>{const m=(c,r)=>KM[a+c*3+r];return[Math.atan2(-m(2,1),m(2,2)),Math.asin(Math.max(-1,Math.min(1,m(2,0)))),Math.atan2(-m(1,0),m(0,0))]},o=srcF(f)*PEOPLE.b*12,n=CHIN-KN[3][1];return BP[f]={at:[0,1,2].map(r=>C[3].t[r]+R[3+r]*n),hr:rot(o+36),hand:C.hand,gr:rot(o+240)}}
 const SKIN=[0xffcfa9,0xf5c298,0xdba67c,0xffd8b9],KG={};let KMAT;const skinOf=(x,c)=>x.skin||KWHO[x.k].skin||SKIN[hash(x.k+c)%(KWHO[x.k].c?2:4)];
 const c2Of=x=>num(x.d||KWHO[x.k].d||'#f2efe6');
 function kayLook(x,c,F){const w=KWHO[x.k],list=clayList(x,w,F),B=clayBody(list),skin=skinOf(x,c),hair=x.h?num(x.h):F.hair??w.hair,c2=c2Of(x),id=[HDQ,JSON.stringify(list),c,c2,hair,skin].join();if(KG[id])return KG[id];
@@ -495,9 +495,9 @@ function kayGeo(L,f,far){const k=f+(+far)*1000;if(L.g[k])return L.g[k];const p=(
 // 동물, 식물, 로봇은 clayzoo.js에서 빚습니다
 const PETK=k=>Object.hasOwn(ZOO,k);
 // 자세 고르기: t는 0~1 사이 되풀이
-function pose(g,act,t=0){const k=g.userData.kay;if(k&&k.skip&&k.f>=0)return;if(k&&k.body){k.g=g;if(k.hr)folkMove(k,k.sit?'sitread':act,t)}if(!k){const w=g.userData.walk;if(w){const i=act==='walk'||act==='Walking_A'?Math.round(Math.sin(t*6.283)*2)+2:2;if(w.at!==i){w.at=i;const n=w.make(i);w.mesh.children.forEach((m,j)=>{if(n.children[j])m.geometry=n.children[j].geometry})}}return}
-if(k.L.pet){act={Walking_A:'walk',read:'Idle',sitread:'Idle',work:'Cheer',hold:'Idle',wave:'Cheer'}[act]||act;const [s,n]=k.L.pet.f[act],f=s+Math.floor((t%1+1)%1*n)%n;if(k.f!==f){k.f=f;k.mesh.geometry=kayGeo(k.L,f,k.far)}return}
-if(k.sit)act='sitread';const [s,n]=PEOPLE.f[act],hf=k.smooth&&act==='Walking_A'?4:1,f=s+Math.floor((t%1+1)%1*n*hf)/hf%n;if(k.f===f)return;k.f=f;k.mesh.geometry=kayGeo(k.L,f,k.far);const a=bonePose(f);k.top.position.set(a.at[0]*k.fit[1],a.at[1]*k.fit[2],a.at[2]*k.fit[1]);k.top.rotation.set(...a.hr);if(k.body&&!k.hr){k.hr=a.hr;folkMove(k,act,t)}k.hr=a.hr;if(k.fit){k.top.position.y+=k.up;k.mesh.position.y=k.up}if(k.item){k.item.position.set(...a.hand);if(k.fit){k.item.position.x*=k.fit[1];k.item.position.y*=k.fit[2]||1;k.item.position.y+=k.up}if(k.item.userData.turn)k.item.rotation.set(...a.gr)}}
+function pose(g,act,t=0){const k=g.userData.kay;if(k&&k.skip&&k.f>=0)return;if(k&&k.body){k.g=g;if(k.hr)folkMove(k,k.sit?'sitread':act,t)}if(!k){const w=g.userData.walk;if(w){const i=act==='walk'||act==='Walking_A'||act==='Run'?Math.round(Math.sin(t*6.283)*2)+2:2;if(w.at!==i){w.at=i;const n=w.make(i);w.mesh.children.forEach((m,j)=>{if(n.children[j])m.geometry=n.children[j].geometry})}}return}
+if(k.L.pet){act={Walking_A:'walk',Run:'walk',read:'Idle',sitread:'Idle',work:'Cheer',hold:'Idle',wave:'Cheer'}[act]||act;const [s,n]=k.L.pet.f[act],hf=still.matches||k.far?1:2,f=s+Math.floor((t%1+1)%1*n*hf)/hf%n;if(k.f!==f){k.f=f;k.mesh.geometry=kayGeo(k.L,f,k.far)}return}
+if(k.sit)act='sitread';const [s,n]=PEOPLE.f[act],hf=n<2||still.matches?1:k.smooth?4:k.far?1:2,f=s+Math.floor((t%1+1)%1*n*hf)/hf%n;if(k.f===f)return;k.f=f;k.mesh.geometry=kayGeo(k.L,f,k.far);const a=bonePose(f);k.top.position.set(a.at[0]*k.fit[1],a.at[1]*k.fit[2],a.at[2]*k.fit[1]);k.top.rotation.set(...a.hr);if(k.body&&!k.hr){k.hr=a.hr;folkMove(k,act,t)}k.hr=a.hr;if(k.fit){k.top.position.y+=k.up;k.mesh.position.y=k.up}if(k.item){k.item.position.set(...a.hand);if(k.fit){k.item.position.x*=k.fit[1];k.item.position.y*=k.fit[2]||1;k.item.position.y+=k.up}if(k.item.userData.turn)k.item.rotation.set(...a.gr)}}
 const kept=g=>{g.traverse(o=>{o.userData.keep=true;o.castShadow=false});return g};
 // 표정: 눈, 눈썹, 입을 따로 그려 바꿔 끼웁니다
 function faceMesh(e,hair,brow,iris){const k='face'+HDQ+[e,hair,brow,iris].join();if(FIG[k])return FIG[k].clone();return(FIG[k]=kept(bake(()=>{const D=0x1c1c24,X=.082,Y=EYEY+.002,Z=fz(.082,EYEY)+.003,DY=-.012,Z0=fz(0,.06)+.001,arc=(x,y,r,up,c,w)=>{const m=x===0,q=mesh(new THREE.TorusGeometry(r,w||(m?.0054:.0062),HDQ?12:6,HDQ?36:12,2.44),c||(m?0x9a3c33:0x2c1c17),x,y+(m?DY:0),m?Z0+.001:Z-.001);q.rotation.z=up?.35:3.49;q.scale.set(1,.9,.6);if(!m){const g=new THREE.Group();world.add(g);g.add(q)}},eye=(s,k=1,dx=0,dy=0)=>{const q=fkBall(.0222*k,.0318*k,.0128,0x2c1c17,s*X+dx,Y+dy-.002,Z-.0045);q.rotation.y=s*.36;const h=fkBall(.0052*k,.0066*k,.002,0x6e5a50,s*X+dx-.0055,Y+dy+.0135*k,Z+.0078);h.rotation.y=s*.3},eyes=(k,dx,dy)=>{eye(-1,k,dx,dy);eye(1,k,dx,dy)},one=(s,y,t)=>{if(!brow)return;bw(s,y,t)},bw=(s,y,t)=>{const x=s*X*1.02,Y1=y+.014,q=mesh(new THREE.TorusGeometry(.03,.0046,HDQ?12:5,HDQ?24:8,1.3),blend(hair,0xc98a68,.4),0,0,0);q.geometry.rotateZ(.946);q.geometry.translate(0,-.03,0);q.scale.set(.85,.75,.9);q.rotation.set(-.22,s*.36,t);q.position.set(x,Y1,fz(x,Y1)+.0015)},
@@ -854,7 +854,7 @@ const OWNACT={경:['마을을 순찰하고 있어요',null,'Idle','둘러보기'
 function lend(a,n){const k=a.g.userData.kay;if(!k||!k.top||k.L.pet)return;if(a.lent){a.g.userData.inner.remove(a.lent);k.item=a.own1;if(k.item)k.item.visible=true;a.lent=null}if(!n||!ITEMS[n])return;const id='item'+n+thOn();if(!FIG[id])FIG[id]=kept(bake(ITEMS[n]));a.own1=k.item;if(k.item)k.item.visible=false;const q=new THREE.Group();q.add(FIG[id].clone());a.g.userData.inner.add(q);k.item=q;a.lent=q;k.f=-1}
 function busy(a,i){const own=OWNACT[a.x.k];a.act=own&&Math.random()<.7?own:ACTS[i??Math.random()*ACTS.length|0];a.f0=a.face;if(a.x.t&&a.x.t!=='없음'&&a.act[1])a.act=[a.act[0],null,'hold'];lend(a,a.act[1])}
 function idle(a){if(!a.act)return;a.act=null;lend(a,null);const n=a.g.userData.inner;if(n)n.rotation.y=0}
-function doAct(a,dt){const [,,p,how]=a.act,n=a.g.userData.inner,t=a.ph+=dt;if(a.lent)a.lent.visible=!(a.px<20);pose(a.g,p,t*(p==='work'?.6:p==='Idle'?.45:p==='hold'?.4:.75));n.rotation.z=0;n.rotation.y=how==='춤'?Math.sin(t*2.2)*.9:how==='둘러보기'?Math.sin(t*.8)*.7:how==='흔들'?Math.sin(t*2.6)*.18:0;n.position.y=how==='뛰기'?Math.abs(Math.sin(t*5))*.13:how==='춤'?Math.abs(Math.sin(t*4.4))*.05:0}
+function doAct(a,dt){const [,,p,how]=a.act,n=a.g.userData.inner,t=a.ph+=dt;if(a.lent)a.lent.visible=!(a.px<20);pose(a.g,p,t*(p==='work'?.6:p==='Idle'?.45:p==='hold'?.4:.75));n.rotation.z=0;n.rotation.y=how==='춤'?Math.sin(t*2.2)*.9:how==='둘러보기'?Math.sin(t*.8)*.7:how==='흔들'?Math.sin(t*2.6)*.18:0;n.position.y=how==='뛰기'?(1-Math.cos(t*8))*.025:how==='춤'?(1-Math.cos(t*4.4))*.008:0}
 // 누르면 나를 보고 손을 흔들며 인사합니다
 let hiT=0;
 function greet(a){a.hi=4.2;a.ph=0;hiT=4.2}
@@ -863,13 +863,15 @@ function place(a){if(a.fix){a.g.position.set(a.fix[0],a.sit?a.g.userData.kay?(a.
 const FEEL={낮:'기본 기본 웃음 웃음 활짝 궁금 신남 부끄 놀람 뾰로통 윙크 메롱 눈웃음',밤:'기본 기본 웃음 웃음 궁금 활짝 졸림 부끄 놀람',책:'기본 웃음 궁금 놀람 감동 활짝 신남 사랑 기본 슬픔',일:'기본 웃음 활짝 궁금 신남 뾰로통'};for(const k in FEEL)FEEL[k]=FEEL[k].split(' ');
 function mood(a,dt){const k=a.g.userData.kay;if(!k||!k.faces)return;a.bl=(a.bl??1+Math.random()*4)-dt;if(a.bl<-.12)a.bl=2.5+Math.random()*4;a.ft=(a.ft??0)-dt;const w=a.job?'일':a.sit||a.read?'책':env.night?'밤':'낮';if(!(a.ft>0)||a.fw!==w){const L=FEEL[w];a.fi=((a.fi??Math.random()*L.length|0)+1+(Math.random()*(L.length-1)|0))%L.length;a.fw=w;a.ft=4+Math.random()*6}setFace(a.g,sel===a?'활짝':a.see?'눈웃음':a.bl<0?'감음':k.e!=='기본'?k.e:FEEL[w][a.fi])}
 function step(dt){if(hiT>0)hiT-=dt;for(const a of actors){const fly='SQGI'.includes(a.x.k),inn=a.g.userData.inner;
-const man=!!a.g.userData.kay;mood(a,dt);if(yayStep(a,dt)||notice(a,dt))continue;if(sel===a&&a.hi!==undefined&&(a.hi-=dt)<=0){a.hi=undefined;sel=null;if(a.act)a.ph=0}if(sel===a){if(a.act)inn.rotation.y=0;if(a.fix&&!a.f1)a.f1=a.fix.slice();if(man){a.face=angle;pose(a.g,'wave',(a.ph+=dt*1.1));inn.position.y=0;inn.rotation.z=0;place(a);a.g.rotation.y=angle;continue}a.face=angle;inn.position.y=Math.abs(Math.sin(a.ph+=dt*6))*.12;place(a);continue}
+const man=!!a.g.userData.kay;mood(a,dt);if(yayStep(a,dt)||notice(a,dt))continue;if(sel===a&&a.hi!==undefined&&(a.hi-=dt)<=0){a.hi=undefined;sel=null;if(a.act)a.ph=0}if(sel===a){if(a.act)inn.rotation.y=0;if(a.fix&&!a.f1)a.f1=a.fix.slice();if(man){a.face=angle;pose(a.g,'wave',(a.ph+=dt*1.1));inn.position.y=0;inn.rotation.z=0;place(a);a.g.rotation.y=angle;continue}a.face=angle;inn.position.y=(1-Math.cos(a.ph+=dt*6))*.015;place(a);continue}
 if(a.pw){stroll(a,dt);continue}if(a.fix){a.ph+=dt;if(man){if(a.job)pose(a.g,a.job==='farm'?'work':'hold',a.ph*.55);else if(a.act&&!a.sit){a.ph-=dt;doAct(a,dt);place(a);inn.rotation.x=0;continue}else if(a.npc)pose(a.g,'Idle',a.ph*.4);else pose(a.g,a.sit?'sitread':'read');inn.rotation.x=0;inn.position.y=0;continue}inn.rotation.x=.04+Math.sin(a.ph*1.3)*.03;inn.position.y=0;continue}
 if(a.t>=1){a.pause-=dt;inn.position.y=fly?Math.sin(a.ph+=dt*2)*.05+.05:0;inn.rotation.z=0;if(a.pause>0&&a.act){doAct(a,dt);place(a);continue}if(a.pause>0){pose(a.g,a.read?'read':a.g.userData.umb.visible&&man?'hold':'Idle',man?(a.ph+=dt*.45):0);place(a);continue}if(a.read){a.read=false;a.g.userData.book.visible=false}
 const o=stepsOf(a.rg,a.to).filter(p=>Math.abs(p[0]-a.home[0])<5&&Math.abs(p[1]-a.home[1])<4.2);
 a.at=a.to;if(!o.length){a.pause=9;continue}a.to=o[Math.random()*o.length|0];a.t=0;a.pause=Math.random()<.5?1+Math.random()*3:0;idle(a);if(a.pause){a.pause+=5;if(canRead(a.x)&&Math.random()<.12)a.want=true;else a.todo=1}}
-a.t=Math.min(1,a.t+dt*a.speed/S*1.5/Math.max(.12,Math.hypot(a.to[0]-a.at[0],a.to[1]-a.at[1])));if(a.t>=1&&a.todo){a.todo=0;a.ph=0;busy(a)}if(a.t>=1&&a.want){a.want=false;a.read=true;a.g.userData.book.visible=true;a.face=.3}const p0=pathAt(a,a.t-.04),p1=pathAt(a,a.t+.04),want=Math.atan2(p1[0]-p0[0],p1[1]-p0[1]);let d=(want-a.face)%6.283;if(d>3.1416)d-=6.283;if(d<-3.1416)d+=6.283;a.face+=d*Math.min(1,dt*8);
-a.ph+=dt*9;pose(a.g,man?'Walking_A':'walk',a.ph/6.283);if(man){inn.position.y=Math.abs(Math.sin(a.ph))*.035;inn.rotation.z=Math.sin(a.ph)*.035;place(a);continue}inn.position.y=fly?.06+Math.sin(a.ph*.3)*.06:Math.abs(Math.sin(a.ph))*.05;inn.rotation.z=fly?0:Math.sin(a.ph)*.06;place(a)}}
+a.t=Math.min(1,a.t+dt*a.speed/S*1.15/Math.max(.12,Math.hypot(a.to[0]-a.at[0],a.to[1]-a.at[1])));if(a.t>=1&&a.todo){a.todo=0;a.ph=0;busy(a)}if(a.t>=1&&a.want){a.want=false;a.read=true;a.g.userData.book.visible=true;a.face=.3}const p0=pathAt(a,a.t-.04),p1=pathAt(a,a.t+.04),want=Math.atan2(p1[0]-p0[0],p1[1]-p0[1]);let d=(want-a.face)%6.283;if(d>3.1416)d-=6.283;if(d<-3.1416)d+=6.283;a.face+=d*Math.min(1,dt*8);
+a.ph+=dt*(man?stepRate(a.speed*1.15,a.g,.36):6);pose(a.g,man?'Walking_A':'walk',a.ph/6.283);if(man){inn.position.y=inn.rotation.z=0;place(a);continue}inn.position.y=fly?.06+Math.sin(a.ph*.3)*.04:(1-Math.cos(a.ph*2))*.006;inn.rotation.z=fly?0:Math.sin(a.ph)*.02;place(a)}}
+// 발이 미끄러져 보이지 않게, 걸음 빠르기를 나아가는 빠르기와 몸 크기에 맞춥니다
+function stepRate(v,g,l){return Math.max(3.5,Math.min(12.5,6.283*v/(l*g.scale.y)))}
 let last=0;const still=matchMedia('(prefers-reduced-motion:reduce)');
 // ---------- 책이 많아도 느려지지 않게 ----------
 // 화면에 보이는 크기에 맞춰 인물을 자세히, 가볍게, 또는 그리지 않게 합니다. Qn은 휴대폰이 힘들어할 때 올라가는 절약 단계입니다
@@ -1850,9 +1852,9 @@ const out1=!room,top=view==='all'&&out1?5.4:out1?3.5:2.7,inn=me.g.userData.inner
 me.vx=(me.vx||0)+(vx*top-(me.vx||0))*e1;me.vz=(me.vz||0)+(vz*top-(me.vz||0))*e1;const v1=Math.hypot(me.vx,me.vz),run=Math.min(1,v1/top);
 if(v1>.12){let [x,z]=collide(me.x+me.vx*dt,me.z+me.vz*dt);if(out1&&view!=='all')for(const t of TREES){const dx=x-t[0],dz=z-t[1],d=Math.hypot(dx,dz);if(d<.42&&d>.001){x=t[0]+dx/d*.42;z=t[1]+dz/d*.42;if(!me.bump&&run>.6)shakeTree(t,false);me.bump=.5}}me.bump=Math.max(0,(me.bump||0)-dt);
 const moved=Math.hypot(x-me.x,z-me.z);me.stuck=me.path.length&&moved<top*dt*.2?me.stuck+dt:0;if(me.stuck>.6)me.path=[];me.x=x;me.z=z;let d=(Math.atan2(me.vx,me.vz)-me.face)%6.283;if(d>3.1416)d-=6.283;if(d<-3.1416)d+=6.283;const tn=d*Math.min(1,dt*13);me.face+=tn;me.lean=(me.lean||0)+(Math.max(-.2,Math.min(.2,-tn*2.2))-(me.lean||0))*Math.min(1,dt*9);
-const ph0=me.ph;me.ph+=dt*(5+run*9.5);pose(me.g,man?'Walking_A':'walk',me.ph/6.283);const up=Math.abs(Math.sin(me.ph));inn.position.y=up*(man?.02+run*.055:.07);inn.rotation.x=out1?run*run*.13:0;inn.rotation.z=me.lean+Math.sin(me.ph)*(man?.03:.07);
+const ph0=me.ph,fast=me.fast=run>(me.fast?.6:.72);me.ph+=dt*stepRate(v1,me.g,fast?.62:.36);pose(me.g,man?fast?'Run':'Walking_A':'walk',me.ph/6.283);inn.position.y=man?0:(1-Math.cos(me.ph*2))*.01;inn.rotation.x=out1?run*run*.09:0;inn.rotation.z=me.lean*.6+(man?0:Math.sin(me.ph)*.025);
 if(out1&&view!=='all'&&run>.75&&!still.matches&&Math.floor(ph0/3.1416)!==Math.floor(me.ph/3.1416))puffAt(me.x-me.vx*.05,me.z-me.vz*.05)}
-else{me.vx=me.vz=0;if(man)me.ph+=dt*.45;pose(me.g,man&&man.item?'hold':'Idle',man?me.ph:0);const e=Math.min(1,dt*10);inn.position.y=man?Math.abs(Math.sin(me.ph*5))*.012:0;inn.rotation.x-=inn.rotation.x*e;inn.rotation.z-=inn.rotation.z*e;me.lean=0}
+else{me.vx=me.vz=0;if(man)me.ph+=dt*.45;pose(me.g,man&&man.item?'hold':'Idle',man?me.ph:0);const e=Math.min(1,dt*10);inn.position.y=0;inn.rotation.x-=inn.rotation.x*e;inn.rotation.z-=inn.rotation.z*e;me.lean=0}
 putMe(dt);petStep(me.pet,me.x,me.z,me.face,0,dt,me.g);if((nearAt-=dt)<0){nearAt=.2;lookAround()}}
 function lookAround(){if(room||PL.box&&PL.box.t||findNear())return;
 if(view==='all'){let s=nearLib(me.x,me.z,LIBR+1.3)&&!visit?LIB:null;if(!s)s=townAt(me.x,me.z,1.3)||null;if(s!==near){near=s;if(s===LIB)card('책마을 도서관',['읽은 책을 모아 보고 새 책을 구경해요.'],[['들어가기',()=>enterLib(),'go']]);else if(s)card(`${s.v.g} 마을 입구`,[`책 건물 ${s.v.bs.length}채가 있어요.`],[['들어가기',()=>goVillage(s.v.g),'go']]);else $('card').hidden=true}return}
@@ -2734,7 +2736,7 @@ cyl(1.55,1.55,.025,0xf2c9a0,-2.75,0,4.85,32);cyl(1.3,1.3,.03,0x8fc7b8,-2.75,0,4.
 for(const [x,z] of[[-6.3,4.3],[6.3,4.3],[-6.3,7],[6.3,7]]){cyl(.24,.18,.36,0xd9cdb4,x,0,z,14);for(let i=0;i<5;i++){const l=ball(.2,snowy(0x4e9a55,0),x+Math.sin(i*1.26)*.16,.62+(i%2)*.18,z+Math.cos(i*1.26)*.16);l.scale.set(.75,1.35,.75)}}}
 // 정해진 자리 사이를 걷다가 멈춰 서서 책을 봅니다
 function stroll(a,dt){const n=a.g.userData.inner,to=a.pw[a.pi],dx=to[0]-a.fix[0],dz=to[1]-a.fix[1],d=Math.hypot(dx,dz),turn=w=>{let q=(w-a.fix[2])%6.283;if(q>3.1416)q-=6.283;if(q<-3.1416)q+=6.283;a.fix[2]+=q*Math.min(1,dt*7)};n.rotation.x=n.rotation.y=n.rotation.z=n.position.y=0;
-if(d>.05){const s=Math.min(d,a.sp*dt);a.fix[0]+=dx/d*s;a.fix[1]+=dz/d*s;turn(Math.atan2(dx,dz));a.ph+=dt*1.25;pose(a.g,a.g.userData.kay?'Walking_A':'walk',a.ph)}else{a.wait-=dt;turn(to[2]);a.ph+=dt*.4;pose(a.g,a.g.userData.book.visible?'read':'Idle',a.ph);if(a.wait<=0){a.wait=2.5+Math.random()*4;a.pi=(a.pi+1)%a.pw.length}}place(a)}
+if(d>.05){const s=Math.min(d,a.sp*dt);a.fix[0]+=dx/d*s;a.fix[1]+=dz/d*s;turn(Math.atan2(dx,dz));a.ph+=dt*stepRate(a.sp,a.g,.36)/6.283;pose(a.g,a.g.userData.kay?'Walking_A':'walk',a.ph)}else{a.wait-=dt;turn(to[2]);a.ph+=dt*.4;pose(a.g,a.g.userData.book.visible?'read':'Idle',a.ph);if(a.wait<=0){a.wait=2.5+Math.random()*4;a.pi=(a.pi+1)%a.pw.length}}place(a)}
 // ---------- 친구 마을로 가는 경치 기차 ----------
 const RAILX=84,railCam=[[0,-7,3.2,9.5,1.5,2.1],[.14,-3,3,11,1.5,2.3],[.3,1.5,4.6,14.5,1,1.9],[.46,-4.5,2.1,10,2,2.3],[.56,-1.75,1.75,4.6,-1.6,1.6],[.7,-1.45,1.7,4.8,-1.6,1.6],[.8,4.5,3.4,12.5,1,2.4],[1,1.5,3.1,11.5,-.6,2.2]];
 function coach(c,n){const cr=0xfdf3de,dk=blend(c,0,.3);box(2.7,.16,1.06,0x33404d,0,.3,0);box(2.7,.5,.07,c,0,.44,.5);box(2.7,.5,.07,c,0,.44,-.5);box(2.7,.05,.09,0xf0c23c,0,.88,.51);for(const x of[-1.33,-.45,.45,1.33])for(const z of[-.5,.5])box(.1,.72,.07,cr,x,.92,z);for(const s of[-1,1])box(.07,1.2,1.02,c,s*1.33,.44,0);box(2.7,.1,1.06,cr,0,1.62,0);const r=cyl(.62,.62,2.86,dk,0,0,0,20);r.rotation.z=1.571;r.scale.set(.42,1,1);r.position.set(0,1.7,0);box(2.5,.06,.9,0xa8743f,0,.46,0);for(const x of[-.9,0,.9])box(.5,.3,.3,0xc0503f,x,.5,-.28);for(const x of[-.9,-.55,.55,.9])for(const z of[-.42,.42]){const w=cyl(.17,.17,.08,0x2b2f36,0,0,0,16);w.rotation.x=1.571;w.position.set(x,.19,z);const h=cyl(.06,.06,.1,0xf0c23c,0,0,0,8);h.rotation.x=1.571;h.position.set(x,.19,z)}if(n)box(.5,.08,.12,0x33404d,1.5,.36,0)}
