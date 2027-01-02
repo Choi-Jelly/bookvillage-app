@@ -7,7 +7,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='2934249578';if(!V)return;
+(()=>{const V='2896742527';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -178,7 +178,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <nav id="libseg" class="seg"><button id="vcase" aria-pressed="true">책장</button><button id="vbooks" aria-pressed="false">목록</button><button id="vcol" aria-pressed="false">도감</button><button id="vach" aria-pressed="false">업적</button><button id="vstat" aria-pressed="false">통계</button></nav>
 <button id="dupb" hidden></button>
 <div id="achbox" hidden></div>
-<div id="casebox"><input id="cq" type="search" enterkeyhint="search" aria-label="내 책에서 찾기" placeholder="내 책에서 찾기: 제목이나 작가"><nav id="casenav"></nav><div id="caserow"><p id="casemsg"></p><nav id="casemode" class="seg" hidden><button aria-pressed="true">장르별</button><button aria-pressed="false">월별</button><button aria-pressed="false">연도별</button><button aria-pressed="false">넘겨 보기</button></nav></div><div id="soon1" class="soon" hidden></div><div id="casebook" class="hit" hidden></div><div id="case"></div><div id="piles" hidden></div></div>
+<div id="casebox"><input id="cq" type="search" enterkeyhint="search" aria-label="내 책에서 찾기" placeholder="내 책에서 찾기: 제목이나 작가"><nav id="casenav"></nav><div id="caserow"><p id="casemsg"></p><nav id="casemode" class="seg" hidden><button aria-pressed="true">넘겨 보기</button><button aria-pressed="false">장르별</button><button aria-pressed="false">월별</button><button aria-pressed="false">연도별</button></nav></div><div id="soon1" class="soon" hidden></div><div id="casebook" class="hit" hidden></div><div id="case"></div><div id="piles" hidden></div></div>
 <div id="colbox" hidden><p id="colmsg"></p><div class="meter" id="colbar"><i></i></div><nav id="colnav"></nav><p id="coltip" aria-live="polite"></p><div id="cells"></div></div>
 <div id="books" hidden>
 <input id="q" placeholder="읽었는지 확인: 제목이나 작가">
@@ -2606,10 +2606,10 @@ function spine(b,on,fn){const h=hash(b.title+(b.author||'')),e=el('button','','s
 // 월별과 연도별: 책을 눕혀 책등만 보이게 쌓습니다. 먼저 읽은 책이 맨 아래, 두께는 쪽수를 따릅니다
 // [책등 색, 글자 색]. 한 장르만 읽어도 더미가 알록달록하도록 장르 색을 쓰지 않습니다
 const CLOTH=[['#b5483a','#fff3e2'],['#2f5d7c','#eef6fb'],['#e3b04b','#3d2a08'],['#3f7a5c','#f0f8f1'],['#efe3cb','#4a3423'],['#6a4c86','#f6effb'],['#d9805a','#341609'],['#27374d','#f2dfae'],['#8fb9ae','#14342d'],['#a63d5b','#fff0f3'],['#c9cfd6','#26313c'],['#6b4a32','#f7e6c8'],['#f1b8ad','#4d1d1a'],['#5b8fb9','#08202f']];
-const MODES=['장르별','월별','연도별','넘겨 보기'];
+const MODES=['넘겨 보기','장르별','월별','연도별'];
 // pileY: 보는 해. ''는 전체이고 끝낸 날이 없는 책도 맨 아래에 함께 쌓입니다
-let caseBy2='장르별',pileY=null;try{const k=localStorage.getItem('caseby');if(MODES.includes(k))caseBy2=k}catch(e){}
-function caseMode(k){caseBy2=k;try{localStorage.setItem('caseby',k)}catch(e){}casePick=null;bookcase()}
+let caseBy2=MODES[0],pileY=null;try{const k=localStorage.getItem('caseview');if(MODES.includes(k))caseBy2=k}catch(e){}
+function caseMode(k){caseBy2=k;try{localStorage.setItem('caseview',k)}catch(e){}casePick=null;bookcase()}
 [...$('casemode').children].forEach((b,i)=>b.onclick=()=>caseMode(MODES[i]));
 // 쪽마다 0.06mm와 표지 1mm로 어림합니다(300쪽이면 1.9cm). 쪽수를 모르면 250쪽으로 봅니다
 const pgOf=b=>+b.pages||250,thick=b=>.1+pgOf(b)*.006;
@@ -2641,7 +2641,7 @@ $('piles').replaceChildren(...out);if(flip)flipGo()}
 // 넘겨 보기: 책등이 빈틈없이 붙어 선 책장. 밀거나 누르면 그 책이 아코디언처럼 넓게 펼쳐져 표지와 기록을 보여 줍니다
 // 미는 것은 휴대폰의 스크롤에 맡기고(책 한 권이 FSTEP px), 책은 제자리에 붙은 무대(.fstage) 위에서 스크롤 값에 따라 다시 놓습니다. 보이는 책만 만듭니다
 const FSTEP=70,FH=400,FC=332;let flipAt=null,flipGo=()=>{};
-function flipShelf(a,dye){const W=document.documentElement.clientWidth,N=a.length,box=el('div','','flip'),run=el('div','','frun'),st=el('div','','fstage'),on=new Map(),side=Math.ceil(W/20)+1;let now=-1,tick=0;
+function flipShelf(a,dye){const W=document.documentElement.clientWidth,N=a.length,box=el('div','','flip'),run=el('div','','frun'),st=el('div','','fstage'),on=new Map(),side=Math.ceil(W/20)+1;let now=-1,tick=0,ready=false;
 run.style.width=W+(N-1)*FSTEP+'px';st.style.width=W+'px';run.append(st);for(let i=0;i<N;i++){const k=el('i','');k.style.left=W/2+i*FSTEP+'px';run.append(k)}box.append(run);box.tabIndex=-1;
 const wide=q=>Math.max(20,Math.min(64,FH*q)),size=a.map(b=>({ws:wide(SIDEQ.get(b.yg)||thick(b)/20),wo:FC*.68}));
 const open=i=>{casePick=casePick===a[i]?null:a[i];bookcase()};
@@ -2651,7 +2651,7 @@ e.append(s);e.onclick=()=>{if(i===now)open(i);else box.scrollTo({left:i*FSTEP,be
 // 펼친 면: 위에 표지, 아래에 제목과 기록. 펼쳐질 때가 가까워지면 만듭니다
 function front(i,o){const b=a[i],f=el('span','','fc'),c=coverEl(b),t=el('span','','ft'),m=c.querySelector('img'),[y,n]=endOf(b).split('-').map(Number);if(m){const fit=()=>{if(m.naturalWidth){size[i].wo=Math.max(190,Math.min(270,FC*m.naturalWidth/m.naturalHeight));ask()}};m.complete?fit():m.addEventListener('load',fit)}
 t.append(el('b',b.title),el('small',[b.author,y?`${y}년 ${n}월`:''].filter(Boolean).join(', ')));if(b.star)t.append(el('small','★'.repeat(b.star)));f.append(c,t);o.e.prepend(f);o.c=f}
-function lay(){tick=0;if(!N||!box.isConnected)return;const f=Math.max(0,Math.min(N-1,box.scrollLeft/FSTEP)),i0=Math.floor(f),R=f-i0,at=[],lo=Math.max(0,i0-side),hi=Math.min(N-1,i0+side);let x=0,cen=[0,0];
+function lay(){tick=0;if(!N||!box.clientWidth)return;if(!ready)return flipGo();const f=Math.max(0,Math.min(N-1,box.scrollLeft/FSTEP)),i0=Math.floor(f),R=f-i0,at=[],lo=Math.max(0,i0-side),hi=Math.min(N-1,i0+side);let x=0,cen=[0,0];
 for(let i=lo;i<=hi;i++){const z=size[i],k=Math.max(0,1-Math.abs(i-f)),t=k*k*(3-2*k),w=z.ws+(z.wo-z.ws)*t;if(i===i0)cen[0]=x+w/2;if(i===i0+1)cen[1]=x+w/2;at.push([i,x,t,w]);x+=w}
 // 펼친 책을 가운데에 두되, 첫 책과 마지막 책에서는 빈 곳이 생기지 않게 가장자리에 붙입니다
 let off=W/2-(R?cen[0]*(1-R)+cen[1]*R:cen[0]);if(x<W)off=lo===0&&hi===N-1?(W-x)/2:off;else{if(lo===0)off=Math.min(0,off);if(hi===N-1)off=Math.max(W-x,off)}
@@ -2661,7 +2661,9 @@ for(const [i,o] of on)if(i<lo||i>hi){o.e.remove();on.delete(i)}
 const n=Math.round(f);if(n!==now){now=n;flipAt=a[n];for(const [i,o] of on)o.e.setAttribute('aria-expanded',i===n);if(casePick&&casePick!==flipAt){casePick=null;$('casebook').hidden=true}}}
 const ask=()=>{if(!tick)tick=requestAnimationFrame(lay)};box.addEventListener('scroll',ask,{passive:true});
 // 처음에는 가장 나중에 읽은 책. 다시 그려도 보던 책에 머뭅니다
-flipGo=()=>{const i=a.indexOf(flipAt);box.scrollLeft=(i<0?N-1:i)*FSTEP;lay()};
+flipGo=()=>{if(!box.clientWidth)return;ready=true;const i=a.indexOf(flipAt);box.scrollLeft=(i<0?N-1:i)*FSTEP;lay()};
+// 다른 화면에 가려져 있는 동안에는 밀 수 없어, 다시 보일 때 자리를 잡습니다
+if(window.ResizeObserver)new ResizeObserver(()=>{if(!box.clientWidth)ready=false;else if(!ready)flipGo()}).observe(box);
 return[box,$('casebook')]}
 function bookcase(){$('case').before($('casebook'));const done=books.filter(b=>(b.status||'완독')==='완독'),gs=order().filter(g=>done.some(b=>b.genre===g));if(caseBy!=='전체'&&!gs.includes(caseBy))caseBy='전체';
 $('casenav').replaceChildren(...['전체',...gs].map(g=>{const b=el('button',`${g} ${g==='전체'?done.length:done.filter(x=>x.genre===g).length}`);b.setAttribute('aria-pressed',caseBy===g);b.onclick=()=>{caseBy=g;casePick=null;bookcase()};return b}));
