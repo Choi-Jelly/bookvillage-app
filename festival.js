@@ -3,7 +3,7 @@
 // 화면을 누르면 바로 넘어갑니다. 기록은 장면보다 먼저 저장하므로 중간에 앱을 꺼도 잃지 않습니다.
 // 집은 bookHouse가 그린 부품을 그대로 받아 쌓습니다. 집 모양을 바꾸거나 더해도 이 파일은 고치지 않아도 됩니다.
 let FE=null,feAt=0;
-const F_BUILD=3,F_MOVE=1,F_END=7.8;
+const F_BUILD=3,F_MOVE=1,F_SHOT=6.75,F_END=8.6;
 
 // 장면을 보여 줄 때인지. direct는 읽는 중을 거치지 않고 바로 완독으로 등록한 책입니다.
 // 전에 읽은 책을 이어서 등록할 때 장면이 되풀이되지 않게, 바로 등록한 책은 10분에 한 번만 보여 줍니다
@@ -23,7 +23,7 @@ const feClear=(x,z)=>!!FE&&feFront(x,z);
 function festival(b,then){
   const q=FE={b,then,t:0,front:[],at:null,shells:[],n:0,was:{tab:document.querySelector('#tabs [aria-pressed=true]')?.dataset.t||'마을',y:scrollY,card:$('card').hidden?null:[...$('card').childNodes],me:me&&[me.x,me.z,me.face],room,view,pick,mode,pan:[...pan],zoom,angle}};
   document.activeElement?.blur?.();
-  const s=$('stage'),o=el('div','','festo'),nm=el('p',''),x=el('button','건너뛰기');nm.append(el('b',b.title),el('span','완독'));o.append(nm,x);const sky=q.night=el('div','','fsky');s.prepend(sky);s.append(o);q.o=o;s.classList.add('fest');
+  const s=$('stage'),o=el('div','','festo'),nm=el('p',''),x=el('button','건너뛰기');nm.append(el('b',b.title),el('span','완독'));const sh=q.sh1=el('button','이 순간 공유하기','fshare');sh.hidden=true;sh.onclick=()=>{const th=q.then;q.then=()=>finishCard(b,th);feEnd()};o.append(nm,sh,x);const sky=q.night=el('div','','fsky');s.prepend(sky);s.append(o);q.o=o;s.classList.add('fest');
   try{
     room=null;mode=null;view=pick=b.genre;pan=[0,0];zoom=1;tab('마을');draw();
     if(!q.at)throw 0;
@@ -33,7 +33,7 @@ function festival(b,then){
   x.focus({preventScroll:true})}
 
 function feEnd(){
-  const q=FE;if(!q)return;FE=null;clearTimeout(q.stop);
+  const q=FE;if(!q)return;if(q.run&&!q.shot)feCatch(q);FE=null;clearTimeout(q.stop);
   $('stage').classList.remove('fest');q.o.remove();q.night.remove();$('stage').style.background='';R.localClippingEnabled=false;cam.fov=38;world?.children.forEach(o=>{if(o.isPoints){o.geometry.dispose();o.material.dispose()}});
   const w=q.was;({room,view,pick,mode,zoom,angle}=w);pan=w.pan;
   draw();if(w.me&&me){[me.x,me.z,me.face]=w.me;putMe()}pan=w.pan;if(mode==='deco')palette();
@@ -179,8 +179,14 @@ function feShow(q,dt){
   const n=feEase((t-F_BUILD+.1)/1.1),fl=feFly(q,dt),c=blend(q.sky,0x5a4876,n*(env.night?.5:.95));
   q.night.style.opacity=n*(env.night?.6:.96);scene.fog.color.setHex(c);
   sun.intensity=q.sun*(1-(env.night?0:.7)*n)+fl*.18;hemi.intensity=q.hemi*(1-(env.night?0:.35)*n)+fl*.28;
-  liveTick(dt);liveNow();step(dt);flowDrops(dt);rollCars(dt);flyOn(dt);lod(...look);signs.forEach(g=>g.rotation.y=0);R.render(scene,cam);
+  liveTick(dt);liveNow();step(dt);flowDrops(dt);rollCars(dt);flyOn(dt);lod(...look);signs.forEach(g=>g.rotation.y=0);if(q.quiet)return;if(t>F_SHOT){if(!q.shot)feShoot(q);q.sh1.hidden=false}R.render(scene,cam);
   if(t>F_END)feEnd()}
+
+// 책 모양 불꽃이 활짝 핀 순간을 세로 그림으로 찍어 둡니다. 공유하기(share.js의 finishCard)가 씁니다
+function feShoot(q){q.shot=true;try{const W=1080,H=1920,asp=cam.aspect,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),n=q.night.style.opacity||0;x.fillStyle=hex(q.sky);x.fillRect(0,0,W,H);x.globalAlpha=+n;const g=x.createLinearGradient(0,0,0,H);[[0,'#070b22'],[.45,'#1b2350'],[.72,'#5b4a78'],[1,'#b9728a']].forEach(a=>g.addColorStop(...a));x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1;
+const f=[];noFlock(o=>{if(o.visible){o.visible=false;f.push(o)}});try{R.setPixelRatio(1);R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();feCam(q);cam.fov=59;cam.updateProjectionMatrix();R.render(scene,cam);x.drawImage(R.domElement,0,0,W,H)}finally{f.forEach(o=>o.visible=true);cam.aspect=asp;cam.updateProjectionMatrix();resize();feCam(q)}feShotC={b:q.b,c}}catch(e){console.error(e)}}
+// 건너뛰면 그 순간까지 화면 없이 넘긴 뒤 찍습니다
+function feCatch(q){try{q.quiet=true;while(q.t<F_SHOT+.02)feShow(q,Math.min(.2,F_SHOT+.03-q.t));feShoot(q)}catch(e){console.error(e);q.shot=true}}
 
 // 부품이 내려앉을 때 이는 먼지
 function fePuff(q,n,r){for(let i=0;i<n;i++){const a=Math.random()*6.283;q.dp.push({x:q.at[0]+Math.sin(a)*r,z:q.at[1]+Math.cos(a)*r,a,l:0})}q.dp=q.dp.slice(-48)}
