@@ -29,7 +29,7 @@ const puff=(X,Y,s)=>{x.beginPath();for(const [a,b,c] of[[-1.3,.1,.55],[-.6,-.2,.
 [[.055,.42,2.1,.4],[.032,.7,3.7,2]].forEach(([h,m,k,o])=>{x.fillStyle=hex2(blend(blend(sk,0xffffff,n?0:.25),haze,m));x.beginPath();x.moveTo(0,H);for(let i=0;i<=60;i++){const a=i/60;x.lineTo(a*W,hy-W*h*(.62+.38*Math.sin(a*6.28*k*.5+o)+.16*Math.sin(a*6.28*k*1.3+o*2)))}x.lineTo(W,H);x.fill()})}
 // ---------- 찍을 준비와 정리 ----------
 // 마을을 사진용으로 바꿔 둡니다: 말풍선과 구름 그림자와 문장 팻말과 놀이 물건은 빼고, 사람은 모두 보이게
-function snapSet(all){const S0=snapS,back=[],off=o=>{if(o&&o.visible){o.visible=false;back.push(()=>o.visible=true)}};if(S0)S0.back.forEach(f=>f());snapOn=false;houseWork(true);if(BL.new.length){BL.t=9;blTick(0)}pan=[0,0];zoom=1;if(findG)off(findG.g);off(PL.box?.g);PL.coins.forEach(o=>off(o.m));
+function snapSet(all){const S0=snapS,back=[],off=o=>{if(o&&o.visible){o.visible=false;back.push(()=>o.visible=true)}};if(S0)S0.back.forEach(f=>f());snapOn=false;houseWork(true);if(BL.new.length){BL.t=9;blTick(0)}pan=[0,0];zoom=1;if(findG)off(findG.g);
 const P=snapPts(all),S=snapSeat(P),r0=reach;angle=S.az;reach=Math.max(reach,66);wilds();reach=r0;render();snapOn=true;
 for(const a of actors){a.g.visible=true;const q=a.g.userData.kay,sh=a.g.userData.sh;if(q){far1(a,actors.length>16?1:0);if(q.faceOn!==true){q.faceOn=true;for(const n in q.faces)q.faces[n].visible=n===q.fe}}if(sh)sh.visible=true}
 if(hero)off(hero.tag);clouds.forEach(c=>off(c.g));const Qs=signs.filter(g=>g.position.y<1&&g.visible);Qs.forEach(off);
