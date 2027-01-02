@@ -7,7 +7,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='112768164';if(!V)return;
+(()=>{const V='1299092618';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -2169,6 +2169,23 @@ async function kdFill(){if(!WEB||visit)return 0;let T={},n=0;try{T=JSON.parse(lo
 const id=b=>norm(b.title)+'|'+norm(b.author),L=books.filter(b=>!b.kd&&kdHead(b).length>1&&!T[id(b)]&&!catOf(b)?.look).slice(0,20);
 for(const b of L){const k=id(b);try{await libRows(kdHead(b))}catch(e){break}if(!books.includes(b)||id(b)!==k)continue;T[k]=1;n+=kdSet(b)}
 if(L.length)try{localStorage.setItem('kdtry',JSON.stringify(T))}catch(e){}if(n&&store()&&calm())redraw();return n}
+// 작가를 안 적은 책의 작가를 찾습니다. 집이 엉뚱한 작가 동네로 가지 않게, 확실하지 않으면 빈칸으로 둡니다. 예스24의 상품 정보는 약관에 따라 쓰지 않습니다
+const auName=a=>norm(auOf({author:a})),auReal=a=>!!auKey({author:a});
+// '궤변 말하기 대회-김동식 연작소설'처럼 제목 끝에 작가가 적힌 책. 이미 아는 작가 이름일 때만 믿습니다
+function auTitle(t,known){const m=String(t||'').match(/[-–—:：(\[（,\s]\s*([가-힣]{2,4})\s*(?:작가\s*)?(?:의\s*)?(?:첫\s*)?[가-힣]{0,4}\s?(?:소설집?|에세이집?|산문집?|시집|단편집|동화집?|만화|지음|저|글)\s*[)\]）]?\s*$/);return m&&known.has(m[1])?m[1]:''}
+// 같은 제목의 책들 R 가운데 작가가 한 사람으로 모이거나, 제목 끝, 이 마을의 다른 책, 널리 알려진 책 목록이 한 사람을 가리킬 때만 고릅니다
+function auPick(b,R){const t=norm(b.title),hd=yHead(b.title),h=norm(hd),tail=norm(String(b.title).replace(hd,'')),K=CAT.filter(c=>c.author&&(norm(c.title)===t||norm(c.title)===h)),M=new Map(),whole=new Set();for(const c of[...R,...K]){if(!auReal(c.author)||c.t&&c.t!==t&&c.t!==h)continue;const k=auName(c.author);if(!M.has(k))M.set(k,c.author);if((c.t||norm(c.title))===t)whole.add(k)}
+if(!M.size||K.some(c=>!auReal(c.author)))return'';const pick1=f=>{const a=[...M.keys()].filter(f);return a.length===1?M.get(a[0]):''};
+const said=tail&&pick1(k=>k.length>1&&tail.includes(k));if(said)return said;
+const plain=!tail||/^(개정|증보|양장|반양장|특별|합본|완역|리커버|큰글자|큰글씨|무선|초판|에디션|판|본|제?\d+권?|상|중|하|전\d+권)+$/.test(tail);if(whole.size===1)return M.get([...whole][0]);if(whole.size&&!plain)return'';
+if(M.size===1)return plain||h.length>5?[...M.values()][0]:'';if(!plain)return'';
+const same1=new Set(books.filter(o=>o!==b&&o.genre===b.genre&&auReal(o.author)).map(o=>auName(o.author))),mine=pick1(k=>same1.has(k));if(mine)return mine;
+const C=[...new Set(K.filter(c=>c.genre===b.genre).map(c=>auName(c.author)))];return C.length===1&&K.length===1?K[0].author:''}
+async function auFill(){if(!WEB||visit||!CATOK)return 0;let T={},n=0;try{T=JSON.parse(localStorage.getItem('autry'))||{}}catch(e){}const L=books.filter(b=>!String(b.author||'').trim()&&!b.anon&&norm(b.title).length>1&&!T[norm(b.title)]).slice(0,400);if(!L.length)return 0;
+const known=new Set([...CAT,...books].map(c=>auOf(c)).filter(a=>a&&auReal(a))),save=()=>{try{localStorage.setItem('autry',JSON.stringify(T))}catch(e){}return!n||store()};
+for(const [i,b] of L.entries()){const k=norm(b.title);let a=auTitle(b.title,known);if(i%25===24)save();if(!a){L.slice(i+1,i+4).forEach(x=>libRows(norm(yHead(x.title))).catch(()=>{}));let R;try{const h=norm(yHead(b.title));R=await libRows(k);if(libKey(h)!==libKey(k))R=[...R,...await libRows(h)]}catch(e){break}a=auPick(b,R)}
+if(!books.includes(b)||editing===b||b.author||norm(b.title)!==k)continue;T[k]=1;if(a){b.author=a;n++}}
+if(save()&&n){list();stats();if(calm())redraw()}return n}
 // 출판사(pu): 작가가 한 권뿐이거나 비어 있는 책을 마을에서 출판사끼리 모을 때 씁니다. 화면에는 적지 않습니다. 한 번 찾은 책은 다시 찾지 않습니다
 async function puFill(){if(!WEB||visit)return 0;let T={},n=0;try{T=JSON.parse(localStorage.getItem('putry'))||{}}catch(e){}const id=b=>norm(b.title)+'|'+norm(b.author),C={},ck=b=>b.genre+'|'+norm(auKey(b));for(const b of books)if(auKey(b))C[ck(b)]=(C[ck(b)]||0)+1;
 const L=books.filter(b=>!b.pu&&!T[id(b)]&&kdHead(b).length>1&&!(C[ck(b)]>1)).slice(0,400);
@@ -2185,7 +2202,7 @@ if(L.length)try{localStorage.setItem('libtry',JSON.stringify(tried))}catch(e){}
 if(n&&store()){list();stats();if(calm())redraw()}return n}
 fetch('books.json?v=570559013').then(r=>r.ok?r.json():Promise.reject()).then(a=>{
 CAT=index(a.filter(x=>Array.isArray(x)&&x[0]).map(([title,author,genre,publisher,pages,cast,look])=>({cast,look,title:String(title),author:String(author||''),genre:Object.hasOwn(G,genre)?genre:'',publisher:publisher||'',pages:pages||0})).concat(LBOOKS));
-keyed();CATOK=true;plKept();draw();if($('title').value&&!editing&&!finding)$('title').oninput()}).catch(()=>{}).then(()=>{if(sync().life.length)redraw();setTimeout(()=>libFill().then(puFill).then(kdFill),4000)});
+keyed();CATOK=true;plKept();draw();if($('title').value&&!editing&&!finding)$('title').oninput()}).catch(()=>{}).then(()=>{if(sync().life.length)redraw();setTimeout(()=>libFill().then(auFill).then(puFill).then(kdFill),4000)});
 function store(){ySoon();uiSoon();try{localStorage.setItem('books',JSON.stringify(books));return true}catch(e){return false}}
 let cover='';
 $('photo').onchange=()=>{const f=$('photo').files[0];cover='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
