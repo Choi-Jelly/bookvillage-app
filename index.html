@@ -7,7 +7,7 @@
 // ---------- 새 버전 확인: 켤 때와 다시 돌아왔을 때 version.json을 보고, 바뀌었으면 말없이 새로 엽니다 ----------
 // 휴대폰은 전에 받은 화면을 다시 쓰고, 아이폰 홈 화면 앱은 껐다 켜지 않으면 옛 화면을 그대로 이어 보여 줍니다.
 // V는 publish.sh가 채웁니다. 비어 있으면(Claude 안, 앱, 개발 중) 아무 일도 하지 않습니다. 책 기록은 건드리지 않습니다.
-(()=>{const V='1040698520';if(!V)return;
+(()=>{const V='2337419095';if(!V)return;
 let next='',last=0,busy=false,touched=false;
 const boot=()=>{const b=document.getElementById('boot');return b?!b.dataset.e:document.readyState==='loading'};
 // 여는 그림이 떠 있거나, 돌아온 뒤 아직 손대지 않았고 하던 일이 없을 때만 바꿉니다
@@ -30,7 +30,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)touched=fal
 addEventListener('pageshow',back);addEventListener('focus',back);look()})();
 </script>
 <script src="i18n.js?v=4186691787"></script>
-<script>{const f={en:'lang/en.js?v=3997305376',ja:'lang/ja.js?v=3318456193',zh:'lang/zh.js?v=390598682'}[LANG];if(f)document.write('<script src="'+f+'"><\/script>')}</script>
+<script>{const f={en:'lang/en.js?v=1213834555',ja:'lang/ja.js?v=3449195863',zh:'lang/zh.js?v=807668550'}[LANG];if(f)document.write('<script src="'+f+'"><\/script>')}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -262,7 +262,7 @@ const c=b.querySelectorAll('.cl');c[1].src=c[2].src=c[0].src;const t0=Date.now()
 <script src="alive.js?v=306339708"></script>
 <script src="homes.js?v=234672625"></script>
 <script src="alley.js?v=3264436106"></script>
-<script src="cozy.js?v=310595015"></script><script src="hood.js?v=3852817801"></script><script src="bloom.js?v=3583885685"></script>
+<script src="cozy.js?v=310595015"></script><script src="hood.js?v=3326921855"></script><script src="bloom.js?v=3583885685"></script>
 <script src="halls.js?v=758829769"></script>
 <script src="civic.js?v=2766876047"></script>
 <script src="sea.js?v=2671158374"></script>
@@ -976,7 +976,7 @@ function village(g,bs,l){LAY=layout(bs,g);tilt=.7+Math.min(.28,Math.max(0,bs.red
 world.add(bake(()=>{groundSheet(groundColor(),...mid,span/2+74);if(hidden)secretMeshes(hidden,hidden.found);
 if(hasRoad()&&bs.length){const p=roadLine(g,LAY);if(cozyOn())trail(p,1.35,DIRT(),-.001,true);else{strip(p,1.35,0x8f949a,-.004,true);dashes(p,0xf2e3a0,-.001,true)}roadbridge(g,LAY)}}));
 inside(g,bs,l,rg,world,LAY);if(mode!=='deco')birds(BL.v,...midOf(g,LAY),rad*.8,3.6,1);decoVillage();
-const lab=[];bs.forEach((b,i)=>{const [x,z]=lotAt(g,LAY[i]),t=lotTurn(g,LAY[i]);spots.push({b,x,z,t,r:S*.4});if(!b.anon)lab.push([short(b.title,13),x+Math.sin(t)*.87,.2,z+Math.cos(t)*.87,t])});labels(lab);
+const lab=[];bs.forEach((b,i)=>{const [x,z]=lotAt(g,LAY[i]),t=lotTurn(g,LAY[i]);spots.push({b,x,z,t,r:S*.4});if(!b.anon)lab.push([short(b.title,13),x+Math.sin(t)*.87,.2,z+Math.cos(t)*.87,t])});labels(lab);bookNames(g,LAY);
 rgN=LAY;[...bs.keys()].reverse().forEach(i=>spawn(bs[i],i,LAY[i],world));for(const a of actors)a.g.scale.multiplyScalar(1.22); /* 집과 나무에 견준 사람 크기 */
 seat([...decoSeats(g),{x:-1.45,z:2.8,r:0},{x:-1.12,z:2.8,r:0},...(mode!=='walk'&&heroBook()?[]:[{x:1.3,z:2.8,r:0}])]);jobs(g,world);restPeople(g,LAY);if(th()&&th().cats&&bs.length)for(let i=0;i<th().cats;i++){const a=i*.9+.4,q=1.4+(i%3)*.6,x=Math.sin(a)*q*S,z=Math.cos(a)*q*S;if(spots.some(s=>Math.hypot(s.x-x,s.z-z)<1.05))continue;const n=person({k:'C'},['#e39a45','#f0912f','#f4b266','#d97a2b'][i%4]);n.position.set(x,0,z);world.add(n);const w=[x,z,a];actors.push({g:n,x:{k:'C'},b:null,npc:'고양이 마을의 고양이',fix:w,ph:i,pw:[[x,z,a],[x*.8+.3,z*.8,a+2],[x*.95-.4,z*.9+.2,a+4]],pi:0,wait:i%4,sp:.5})}
 if(hasRoad()&&bs.length)drive([roadLine(g,LAY)],Math.min(3,1+Math.floor(rides().filter(l=>l[2]==='길').length/4)),1,names.indexOf(g));if(hasRoad()&&bs.length){const q=carLoops(g,LAY,Math.min(8,Math.ceil(LAY.hoods.length/3)));drive(q,q.length,.62,names.indexOf(g)+1,true)}if(bs.length){if(mode!=='deco')fly(...mid,Math.min(rad*.75,9),4.3,1.15);wildlife(...mid,rad*.9,1,4.6)}}

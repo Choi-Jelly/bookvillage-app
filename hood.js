@@ -32,19 +32,36 @@ const alleyLot=(L,p)=>Array.isArray(p)&&L.cells.has(p[0]+','+p[1]);
 let LAYC=null;
 // 꾸며 둔 빈 자리(cfg.yard)는 되도록 비워 둡니다. 배치가 바뀐 뒤 처음 한 번만 적습니다. 뒤에 놓는 물건 때문에 집이 움직이지는 않습니다
 function yards(){if(cfg.yard&&cfg.yv===3)return;const Y={},put=(g,x,z)=>{const p=slotNear(g,x,z,1.25);if(p)(Y[g]=Y[g]||new Set()).add(String(p))};for(const g in cfg.deco||{})for(const d of cfg.deco[g])if(!DECO[d[0]]?.flat)put(g,d[1]*Q,d[2]*Q);for(const g in cfg.way||{})for(const k in cfg.way[g]){const a=cfg.way[g][k];for(let i=0;i+1<a.length;i+=2)put(g,a[i]*WC,a[i+1]*WC)}const o={};for(const g in Y)o[g]=[...Y[g]];cfg.yard=o;cfg.yv=3;keep()}
-// ---------- 이웃 정하기: 같은 작가, 작가가 한 권뿐이거나 비어 있으면 같은 출판사, 남은 책은 비슷한 이야기끼리 ----------
+// ---------- 이웃 정하기: 같은 시리즈(세 권부터), 같은 작가, 작가가 한 권뿐이거나 비어 있으면 같은 출판사, 남은 책은 비슷한 이야기끼리 ----------
 const puKey=b=>norm(String(b.pu||'').replace(/\(주\)|㈜|주식회사|도서출판|출판사$/g,''));
 const auKey=b=>{const a=auOf(b);return/^(작자|저자|작가|지은이)?\s*(미상|불명|미정)$|편집부$|^(anonymous|unknown)$/i.test(a)?'':a};
-function neighbors(bs,idx){const out=[],left=new Set(idx),real=b=>!b.anon&&b.title,take=(f,kind)=>{const m=new Map();for(const i of left){const k=real(bs[i])&&f(bs[i]);if(!k)continue;m.has(k)?m.get(k).push(i):m.set(k,[i])}for(const a of[...m.values()].sort((x,y)=>y.length-x.length||x[0]-y[0]))if(a.length>1){a.forEach(i=>left.delete(i));out.push({a,kind})}};
+// ---------- 시리즈 알아보기: 같은 시리즈가 세 권부터 작가보다 먼저 모입니다 ----------
+// 권마다 제목이 아주 다른 시리즈만 차례와 함께 적어 둡니다. 나머지는 제목의 앞부분이 같은지로 찾습니다
+const SERLIST={'해리 포터':'마법사의 돌,비밀의 방,아즈카반의 죄수,불의 잔,불사조 기사단,혼혈 왕자,죽음의 성물'.split(',').map(t=>'해리 포터와 '+t),'나니아 연대기':['마법사의 조카','사자와 마녀와 옷장','말과 소년','캐스피언 왕자','새벽 출정호의 항해','은의자','마지막 전투'],'헝거 게임':['헝거 게임','캣칭 파이어','모킹제이','노래하는 새와 뱀의 발라드'],'트와일라잇':['트와일라잇','뉴문','이클립스','브레이킹 던'],'반지의 제왕':['반지 원정대','두 개의 탑','왕의 귀환'],'파운데이션':['파운데이션','파운데이션과 제국','제2파운데이션','파운데이션의 끝','파운데이션과 지구','파운데이션의 서막','파운데이션을 향하여'],'밀레니엄':['여자를 증오한 남자들','불을 가지고 노는 소녀','벌집을 발로 찬 소녀','거미줄에 걸린 소녀','받은 만큼 복수하는 소녀','두 번 사는 소녀'],'얼음과 불의 노래':['왕좌의 게임','왕들의 전쟁','검의 폭풍','까마귀의 향연','드래곤과의 춤']};
+const SERMAP=new Map();
+// 권수를 뗀 제목과 권수. '세상'의 '상'이나 '1984'처럼 제목인 글자는 떼지 않습니다
+function volOf(t){const bare=String(t||'').replace(/[(\[（【「].*$/,'').split(/\s*[:：]\s*|\s+[-–—]\s*/)[0].trim();let s=bare,v=0;for(let i=0;i<2;i++){const m=s.match(/^(.*?\S)(?:\s*[,.]?\s*(?:제\s*|vol\.?\s*|part\s*|season\s*|시즌\s*)?(\d{1,4})\s*(?:권|부|편|집|巻|卷)?|\s+(상|중|하)(?:권|편)?)$/i);if(!m||!/[^\d\s./]/.test(m[1]))break;v=m[2]?+m[2]:'상중하'.indexOf(m[3])+1;s=m[1]}return[s,v]}
+function serCands(b){if(!SERMAP.size)for(const n in SERLIST)SERLIST[n].forEach((t,i)=>SERMAP.set(norm(t),[n,i+1]));const [s,v]=volOf(b.title),C=[],add=(n,w)=>{n=n.replace(/\s+(and|of|the|&)(\s+the)?$/i,'');if(norm(n)!==norm(auOf(b)))C.push({k:norm(n),n,w,v})};for(const t of[String(b.title).replace(/[(\[（【].*$/,''),String(b.title).split(/[:：]/).pop(),s]){const q=SERMAP.get(norm(t));if(q){C.push({k:norm(q[0]),n:q[0],w:1,v:q[1]});break}}
+add(s,1);const W=s.split(/\s+/);for(let k=1;k<W.length;k++){const t=W.slice(0,k).join(' '),m=t.match(/^(.+)(와|과|의)$/),n=m?m[1]:t,l=norm(n).length;if(m?m[2]==='의'?k>1&&l>3:l>2:k>1&&l>4)add(n,1);else if(m&&m[2]==='의')add(n,0)}
+const e=s.match(/^(.{4,}?)と.{2,}|^(.{3,}?)[与與].{2,}/);if(e)add(e[1]||e[2],1);return C.filter(c=>c.k)}
+function seriesGroups(bs,idx){const A=idx.map(i=>({i,a:lastN(auKey(bs[i])),t:norm(bs[i].title),c:serCands(bs[i])})),used=new Set(),out=[];for(;;){const M=new Map();for(const q of A)if(!used.has(q.i)){const seen=new Set();for(const c of q.c)if(!seen.has(c.k)){seen.add(c.k);M.has(c.k)?M.get(c.k).push([q,c]):M.set(c.k,[[q,c]])}}
+let best=null;for(const [k,l] of M){if(l.length<3)continue;
+// 작가가 다르면 다른 책입니다. 작가가 빈 책은 가장 많은 쪽에 붙입니다
+const n=new Map();for(const [q] of l)if(q.a)n.set(q.a,(n.get(q.a)||0)+1);const top=[...n].sort((x,y)=>y[1]-x[1])[0]?.[0]||'',m=l.filter(([q])=>!q.a||q.a===top);if(m.length<3||!m.some(([,c])=>c.w)||new Set(m.map(([q])=>q.t)).size<2)continue;if(!best||m.length>best.m.length||m.length===best.m.length&&k.length>best.k.length)best={k,m}}
+if(!best)return out;best.m.forEach(([q])=>used.add(q.i));const n=new Map();for(const [,c] of best.m)n.set(c.n,(n.get(c.n)||0)+1);out.push({a:best.m.sort(([p,x],[q,y])=>(x.v||999)-(y.v||999)||(p.t<q.t?-1:p.t>q.t?1:p.i-q.i)).map(([q])=>q.i),kind:'시리즈',name:[...n].sort((x,y)=>y[1]-x[1])[0][0]})}}
+// 책 조각상에 적는 이름. 적는 법이 여럿이면 가장 많이 쓴 것
+function nameOf(bs,a){const n=new Map();for(const i of a){const t=auOf(bs[i]);n.set(t,(n.get(t)||0)+1)}return[...n].sort((x,y)=>y[1]-x[1]||x[0].length-y[0].length)[0][0]}
+function neighbors(bs,idx){const out=[],left=new Set(idx),real=b=>!b.anon&&b.title,take=(f,kind)=>{const m=new Map();for(const i of left){const k=real(bs[i])&&f(bs[i]);if(!k)continue;m.has(k)?m.get(k).push(i):m.set(k,[i])}for(const a of[...m.values()].sort((x,y)=>y.length-x.length||x[0]-y[0]))if(a.length>1){a.forEach(i=>left.delete(i));out.push({a,kind,name:kind==='작가'?nameOf(bs,a):''})}};
+for(const q of seriesGroups(bs,idx.filter(i=>real(bs[i])))){q.a.forEach(i=>left.delete(i));out.push(q)}
 // 외국 작가는 이름을 적는 법이 여럿이라(J.K. 롤링, 조앤 K. 롤링) 영어 머리글자가 섞인 이름은 성으로 견줍니다
 const ini=new Set(idx.map(i=>auKey(bs[i])).filter(a=>/[A-Za-z]\.?\s*[A-Za-z]?\.?\s*[가-힣]/.test(a)).map(lastN).filter(k=>k.length>1));
 take(b=>{const a=auKey(b),l=lastN(a);return ini.has(l)?l:norm(a)},'작가');
 // 한 작가의 책은 시리즈 차례로 섭니다
-for(const g of out)g.a.sort((i,j)=>{const x=baseOf(bs[i].title),y=baseOf(bs[j].title);return x===y?headOf(bs[i].title).localeCompare(headOf(bs[j].title),'ko',{numeric:true}):x<y?-1:1});
+for(const g of out)if(g.kind==='작가')g.a.sort((i,j)=>{const x=baseOf(bs[i].title),y=baseOf(bs[j].title);return x===y?headOf(bs[i].title).localeCompare(headOf(bs[j].title),'ko',{numeric:true}):x<y?-1:1});
 take(puKey,'출판사');
 const tie=i=>real(bs[i])?ALLEYH[storyOf(bs[i]).a??'']||'~':'~~',R=[...left].sort((i,j)=>tie(i)<tie(j)?-1:tie(i)>tie(j)?1:i-j);if(R.length)out.push({a:R,kind:'이웃'});return out}
 // 무리를 동네에 나누어 담습니다. 여덟 권부터는 나란한 두 동네에 고르게 나누고, 세 권까지의 작은 무리는 한 동네에 함께 삽니다(무리를 쪼개지는 않습니다)
-function hoodBins(G){const bins=[];for(const g of G){const n=Math.ceil(g.a.length/(g.kind==='이웃'?6:HMAX));let k=0;for(let i=0;i<n;i++){const m=Math.ceil((g.a.length-k)/(n-i)),a=g.a.slice(k,k+m);k+=m;const o=n===1&&m<4&&bins.find(b=>b.small&&b.kind===g.kind&&b.a.length+m<=6);if(o)o.a.push(...a);else bins.push({a,kind:g.kind,small:n===1&&m<4,g,part:i})}}return bins}
+function hoodBins(G){const bins=[];for(const g of G){const n=Math.ceil(g.a.length/(g.kind==='이웃'?6:HMAX));let k=0;for(let i=0;i<n;i++){const m=Math.ceil((g.a.length-k)/(n-i)),a=g.a.slice(k,k+m);k+=m;const sm=n===1&&m<4&&g.kind!=='시리즈',o=sm&&bins.find(b=>b.small&&b.kind===g.kind&&b.a.length+m<=6);if(o)o.a.push(...a);else bins.push({a,kind:g.kind,small:sm,g,part:i})}}return bins}
 function layout(bs,g){g=g||bs[0]?.genre||pick;const yard=new Set(!visit&&cfg.yard&&cfg.yard[g]||[]),key=g+'\n'+[...yard].join(';')+'\n'+bs.map(b=>[b.title,b.author,b.pu,b.anon?1:0,visit?b.lot:b.am,storyOf(b).a].join('|')).join('\n');LAYC=LAYC||new Map();const old=LAYC.get(key);if(old)return old;
 const H=bendOf(g).s,out=[],pinOf=b=>{const p=visit?b.lot:b.am;return Array.isArray(p)&&p.length===2&&p.every(Number.isInteger)&&p[0]!==AX&&Math.abs(p[0])<60&&Math.abs(p[1])<60?p:null};
 // 가까운 동네부터 차례로 엽니다. 앞쪽을 조금 먼저 엽니다
@@ -56,7 +73,8 @@ const front=at.get('0,1'),use=new Set([front]),taken=new Set(),free=o=>o.all.fil
 // 직접 옮긴 집은 그 자리에
 for(const exact of[1,0])for(const [i,[p,o]] of pins){if(out[i])continue;const q=lotP(g,p),s=o.all.filter(s=>!taken.has(String(s))&&(!exact||String(s)===String(p))).map(s=>{const r=lotP(g,s);return[Math.hypot(r[0]-q[0],r[1]-q[1]),s]}).sort((a,b)=>a[0]-b[0])[0];if(s)put(i,s[1],o)}
 // 옮긴 집이 있으면 같은 무리의 새 책은 먼저 그 동네의 빈자리로 갑니다
-const G=neighbors(bs,bs.map((_,i)=>i));if(pins.size)for(const q of G){if(q.kind!=='이웃')for(const o of new Set(q.a.filter(i=>out[i]).map(i=>ord.find(o=>o.own.includes(i)))))for(const i of q.a)if(!out[i]){const s=free(o)[0];if(s)put(i,s,o)}q.a=q.a.filter(i=>!out[i])}
+const G=neighbors(bs,bs.map((_,i)=>i)),GN=new Map();for(const q of G)if(q.name)for(const i of q.a)GN.set(i,q);
+if(pins.size)for(const q of G){if(q.kind!=='이웃')for(const o of new Set(q.a.filter(i=>out[i]).map(i=>ord.find(o=>o.own.includes(i)))))for(const i of q.a)if(!out[i]){const s=free(o)[0];if(s)put(i,s,o)}q.a=q.a.filter(i=>!out[i])}
 const last=new Map();for(const q of hoodBins(G.filter(q=>q.a.length))){let todo=q.a;while(todo.length){const was=q.kind!=='이웃'&&last.get(q.g),L=ord.filter(o=>o.all.length&&!o.own.length&&free(o).length),o=was?L.filter(o=>free(o).length>=Math.min(5,todo.length)).sort((a,b)=>Math.hypot(a.x-was.x,a.z-was.z)+a.d*.6-Math.hypot(b.x-was.x,b.z-was.z)-b.d*.6)[0]||L[0]:L.find(o=>free(o).length>=todo.length)||L[0];if(!o)break;
 const F=free(o),n=Math.min(todo.length,F.length),want=F.length===HMAX?LFILL[n].map(k=>o.all[k]):F.slice(0,n);want.forEach((s,k)=>put(todo[k],s,o));todo=todo.slice(n);last.set(q.g,o)}}
 // 자리가 모자라면(꾸민 물건이 많을 때) 남은 어느 자리든 씁니다
@@ -67,7 +85,9 @@ const B=[...use];out.g=g;out.w=N;out.cells=new Map();out.hoods=B;
 const bx=B.map(o=>o.x),bz=B.map(o=>o.z);out.i0=Math.min(-1.9,Math.min(...bx)-PHALF-.4);out.i1=Math.max(2.9,Math.max(...bx)+PHALF-.45);out.j0=Math.min(-1.9,Math.min(...bz)-PHALF+.4);out.j1=Math.max(...bz)+PHALF-.55;
 for(const o of B)for(const s of o.all)out.cells.set(String(s),o.k);
 // 마당, 낚시터, 큰 쉼터. 자리는 칸 좌표입니다
-out.rests=[{k:'낚시터',x:1,z:front.z,s:1}];out.parks=[];let yk=H%YARDK.length,pk=H%3;for(const o of B){if(o.park){out.parks.push({k:PARKK[pk++%3],x:o.x,z:o.z});continue}out.rests.push({k:o.yk=YARDK[yk++%YARDK.length],x:o.x,z:o.z,s:0})}
+out.rests=[{k:'낚시터',x:1,z:front.z,s:1}];out.parks=[];let yk=H%YARDK.length,pk=H%3;for(const o of B){if(o.park){out.parks.push({k:PARKK[pk++%3],x:o.x,z:o.z});continue}// 한 작가나 한 시리즈의 책만 모인 동네의 마당에는 그 이름을 적은 책 조각상이 섭니다. 여러 작가나 출판사로 모인 동네에는 이름을 적지 않습니다(2027-01-02 요청)
+const q=GN.get(o.own[0]);if(o.own.length>1&&q&&o.own.every(i=>GN.get(i)===q)){out.rests.push({k:o.yk='책동상',x:o.x,z:o.z,s:0,nm:q.name});continue}
+out.rests.push({k:o.yk=YARDK[yk++%YARDK.length],x:o.x,z:o.z,s:0})}
 // 다리는 마을마다 둘입니다
 out.br=[1,-3];
 // 빈자리는 나무와 꽃으로. 네모난 마을 안에서 아직 열리지 않은 동네는 작은 숲이 됩니다
@@ -166,6 +186,21 @@ at3(1.7,0,-2.75,()=>{const w=snowy(0xfff6e4,.3);cyl(.3,.44,1.35,w,0,0,0,10);cyl(
 function parkMeshes(g,L){for(const r of L.parks){const [x,z]=warp(g,r.x*S,r.z*S),h=hash(g+r.x+r.k+r.z);if(feClear(x,z))continue;const t=tiltOf(g,r.x*S,r.z*S-.9);at3(x,0,z,()=>{world.rotation.y=t;PARK[r.k](h)},1.35);if(r.k==='과수원')for(const q of ORCH)treeIn(g,r,...q);
 if(r.k==='큰 연못')for(const [a,b] of[[-3.1,-2.5],[2.9,-2.7],[3.2,1.2]])treeIn(g,r,a,b)}}
 const treeIn=(g,r,a,b)=>{const p=warp(g,r.x*S+a*1.35,r.z*S+b*1.35);if(!feClear(...p))leafy(...p,1)};
+// ---------- 작가 이름을 적은 책 조각상(2027-01-02 네 가지 가운데 고른 모양) ----------
+// 마당 가운데에 펼친 책이 비스듬히 기대어 섭니다. 글자는 bookNames가 한 장에 모아 그립니다
+const BSTAT={r:.5,k:1.22,y:1,z:.1,tilt:-.62,open:.2,w:.92,h:1.12},BCLOTH=[0xa8453f,0x2f5d62,0x3f4f7f,0xb07a35,0x56713a];
+REST['책동상']=(h,r)=>at3(0,0,0,()=>{const B=BSTAT,a=BCLOTH[hash(r.nm)%5];world.rotation.y=B.r;cyl(.78,.86,.16,snowy(0xd8cdb6,.5),0,0,0,24);cyl(.5,.62,.3,snowy(0xe8dec9,.4),0,.16,0,20);at3(0,B.y,B.z,()=>{world.rotation.x=B.tilt;for(const s of[-1,1])at3(0,0,0,()=>{world.rotation.y=-s*B.open;box(.98,1.2,.05,a,s*.49,-.6,-.07);box(B.w,B.h,.1,0xfff6e0,s*B.w/2,-B.h/2,0);if(view==='all')for(let i=0;i<4;i++)box(.66,i?.05:.12,.02,i?0xc4b596:0x6a5440,s*B.w/2,.3-i*.2,.05)});box(.07,.62,.02,0xd9534f,.3,-.86,.075)})},BSTAT.k);
+RESTACT['책동상']=[[-1,.85,2.4,'책 조각상을 바라보고 있어요',null,'hold','둘러보기']];
+function bookNames(g,L){const A=L.rests.filter(r=>r.nm);for(let i=0;i<A.length;i+=40)bookNames1(g,A.slice(i,i+40))}
+function bookNames1(g,A){const B=BSTAT,cw=400,ch=244,co=5,c=document.createElement('canvas');c.width=cw*co;c.height=ch*Math.ceil(A.length/co);const t=c.getContext('2d'),P=[],N=[],U=[],X=[],font='"책마을 제목",sans-serif';
+// 긴 이름은 띄어 쓴 곳에서 두 줄로 나눕니다
+const two=n=>{if(n.length<6||!n.includes(' '))return[n];const w=n.split(' ');let b=null;for(let i=1;i<w.length;i++){const q=[w.slice(0,i).join(' '),w.slice(i).join(' ')],m=Math.max(q[0].length,q[1].length);if(!b||m<b[0])b=[m,q]}return b[1]};
+const draw=()=>{t.clearRect(0,0,c.width,c.height);t.textAlign='center';t.textBaseline='middle';A.forEach((r,i)=>{t.save();t.translate(i%co*cw,(i/co|0)*ch);if(env.night){t.fillStyle='#f6e9c8';t.fillRect(0,0,cw,ch)}t.fillStyle='#4a3526';const put=(s,x,y,w,z)=>{t.font=z+'px '+font;const q=t.measureText(s).width;if(q>w)t.font=z*w/q+'px '+font;t.fillText(s,x,y)},l=two(r.nm),n=l.length;l.forEach((s,j)=>put(s,cw/2,(n===1?78:62)+j*84,cw*.86,n===1?98:76));
+t.strokeStyle='rgba(90,70,40,.3)';t.lineWidth=5;for(const [a,b] of[[.07,.43],[.57,.93]])for(let j=n===1?0:2;j<4;j++){const y=ch*(.56+j*.11);t.beginPath();t.moveTo(cw*a,y);t.lineTo(cw*(j===3?(a+b)/2:b),y);t.stroke()}t.restore()})};draw();
+const M=new THREE.Matrix4(),R=new THREE.Matrix4(),v=new THREE.Vector3();A.forEach((r,i)=>{const [x,z,q]=restOf(g,r),u0=i%co*cw,v0=(i/co|0)*ch;if(feClear(x,z))return;for(const s of[-1,1]){M.makeTranslation(x,0,z).multiply(R.makeRotationY(q+B.r)).multiply(R.makeScale(B.k,B.k,B.k)).multiply(R.makeTranslation(0,B.y,B.z)).multiply(R.makeRotationX(B.tilt)).multiply(R.makeRotationY(-s*B.open));const k=P.length/3;for(const [a,b] of[[0,0],[1,0],[1,1],[0,1]]){const e=s<0?a-1:a;v.set(e*B.w,(b-.5)*B.h,.062).applyMatrix4(M);P.push(v.x,v.y,v.z);N.push(0,0,1);U.push((u0+(e+1)/2*cw)/c.width,1-(v0+(1-b)*ch)/c.height)}X.push(k,k+1,k+2,k,k+2,k+3)}});if(!X.length)return;
+const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(X);const T=new THREE.CanvasTexture(c);T.anisotropy=4;const m=new THREE.Mesh(G,new THREE.MeshBasicMaterial({map:T,transparent:true,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.userData.own=true;world.add(m);
+// 제목 글꼴이 아직 없으면 받은 뒤 다시 적습니다
+const f='40px '+font,s=A.map(r=>r.nm).join('');if(document.fonts&&!document.fonts.check(f,s))document.fonts.load(f,s).then(()=>{if(m.parent){draw();T.needsUpdate=true;render()}},()=>{})}
 // ---------- 동네를 도는 차 ----------
 // 마당을 한 바퀴 돌고, 집 사이와 어귀를 지나 이웃 동네의 마당까지 갔다가 돌아오는 길. 오른쪽으로 달려 마주 오는 차와 비켜 갑니다
 function carLoops(g,L,n){const H=L.hoods.filter(o=>!o.park),key=p=>nk(p[0],p[1]),out=[];// 절반은 광장 가까이, 나머지는 마을에 고루
